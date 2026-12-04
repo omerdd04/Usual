@@ -1,0 +1,4 @@
+*.json.bak
+backup*.json
+usual-backup*.json
+.DS_Store

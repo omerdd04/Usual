@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Usual</title>
+<meta name="theme-color" content="#1A120F">
+<meta name="description" content="יומן לקוחות חוזרים">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Usual">
+<style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);background:#1A120F}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#1A120F;color:#F3F1EE}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: RTL app shell. Glass bottom tab bar on phones (centre button adds), glass side rail on desktop. Light porcelain ground with soft mint / periwinkle / peach glow behind frosted panels. */
+:root{
+  --bg:#EAF3F4; --m1:#9FE3D4; --m2:#BCCDFF; --m3:#FFC8AC;
+  --ink:#12222B; --muted:#5B6E78; --line:rgba(18,34,43,.10);
+  --glass:rgba(255,255,255,.22); --glass-strong:rgba(255,255,255,.46); --glass-edge:rgba(255,255,255,.7); --ind-bg:rgba(255,255,255,.62);
+  --shadow:0 12px 36px rgba(24,70,90,.14); --shadow-sm:0 4px 14px rgba(24,70,90,.08);
+  --a1:#0E9F8A; --a2:#2F6FDB; --on-acc:#ffffff;
+  --acc-soft:rgba(14,159,138,.13); --acc-ink:#0A7A6A;
+  --coral:#E8643F; --coral-soft:rgba(232,100,63,.14); --coral-ink:#B8431F;
+  --ok:#1E8E5A; --ok-soft:rgba(30,142,90,.13);
+  --c1:#0E9F8A; --c2:#2F6FDB; --c3:#E8643F; --c4:#8A55D8;
+  --f-display:"Rubik","Heebo",system-ui,sans-serif;
+  --f-body:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A141C; --m1:#0F3B3A; --m2:#1B2A5E; --m3:#4A2A22;
+  --ink:#E9F1F4; --muted:#93A6B0; --line:rgba(233,241,244,.12);
+  --glass:rgba(40,62,80,.22); --glass-strong:rgba(44,66,86,.46); --glass-edge:rgba(255,255,255,.2); --ind-bg:rgba(255,255,255,.16);
+  --shadow:0 10px 32px rgba(0,0,0,.45); --shadow-sm:0 4px 14px rgba(0,0,0,.35);
+  --a1:#17A08A; --a2:#4A82E8; --acc-soft:rgba(23,160,138,.2); --acc-ink:#5FD6C0;
+  --coral:#EC7A58; --coral-soft:rgba(236,122,88,.2); --coral-ink:#FF9C7F;
+  --ok:#5FD39A; --ok-soft:rgba(95,211,154,.16);
+  --c1:#17A08A; --c2:#4A82E8; --c3:#E4603C; --c4:#9C74E8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A141C; --m1:#0F3B3A; --m2:#1B2A5E; --m3:#4A2A22;
+  --ink:#E9F1F4; --muted:#93A6B0; --line:rgba(233,241,244,.12);
+  --glass:rgba(40,62,80,.22); --glass-strong:rgba(44,66,86,.46); --glass-edge:rgba(255,255,255,.2); --ind-bg:rgba(255,255,255,.16);
+  --shadow:0 10px 32px rgba(0,0,0,.45); --shadow-sm:0 4px 14px rgba(0,0,0,.35);
+  --a1:#17A08A; --a2:#4A82E8; --acc-soft:rgba(23,160,138,.2); --acc-ink:#5FD6C0;
+  --coral:#EC7A58; --coral-soft:rgba(236,122,88,.2); --coral-ink:#FF9C7F;
+  --ok:#5FD39A; --ok-soft:rgba(95,211,154,.16);
+  --c1:#17A08A; --c2:#4A82E8; --c3:#E4603C; --c4:#9C74E8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 45% at 85% 5%,var(--m1) 0%,transparent 70%),radial-gradient(55% 45% at 5% 30%,var(--m2) 0%,transparent 70%),radial-gradient(60% 50% at 80% 95%,var(--m3) 0%,transparent 70%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;font-weight:600;text-wrap:balance}
+.app{padding-block:20px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1100px;margin:0 auto}
+.tab{display:none;gap:18px}
+.tab.on{display:grid}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-size:1.7rem;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:.92rem;margin:2px 0 0}
+
+/* glass */
+.glass{position:relative;isolation:isolate;background:linear-gradient(145deg,var(--glass-strong),var(--glass));border:1px solid var(--glass-edge);border-radius:var(--radius);box-shadow:var(--shadow),inset 0 1.5px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.2);-webkit-backdrop-filter:blur(32px) saturate(2) brightness(1.05);backdrop-filter:blur(32px) saturate(2) brightness(1.05)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%)}
+.card{padding:16px}
+.card h3{font-size:1.05rem;margin-bottom:10px}
+
+/* hero */
+.hero{padding:20px;background:linear-gradient(135deg,rgba(14,159,138,.92),rgba(47,111,219,.9));color:#fff;border:1px solid rgba(255,255,255,.35);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:-40% -10% auto auto;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);pointer-events:none}
+.hero .big{font-family:var(--f-display);font-weight:700;font-size:3.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.hero .lbl{opacity:.9;font-size:.95rem}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero .chip{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:500;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* segmented control */
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-sm);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);width:100%}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:999px;font-weight:600;font-size:.92rem;transition:background .2s,color .2s}
+.seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-acc);box-shadow:0 4px 12px rgba(47,111,219,.3)}
+
+/* rows */
+.list{display:grid}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .name{font-weight:700;flex:1 1 140px;min-width:0}
+.num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem;direction:ltr;unicode-bidi:plaintext}
+.pill{font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.p-due{background:var(--acc-soft);color:var(--acc-ink)}
+.p-warn{background:var(--coral-soft);color:var(--coral-ink)}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-miss{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.empty{padding:22px 16px;color:var(--muted);text-align:center}
+.note{font-size:.86rem;color:var(--muted);margin:0}
+.sum{margin:0;font-weight:600}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+pre{margin:0;padding:14px 16px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;direction:ltr;text-align:left;white-space:pre}
+.meta{color:var(--muted);font-size:.88rem}
+
+/* buttons */
+.btn{border:0;border-radius:999px;padding:9px 18px;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-acc);box-shadow:0 4px 14px rgba(47,111,219,.28)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--glass-edge);box-shadow:none}
+.btn.danger{background:transparent;color:var(--coral-ink);border:1px solid var(--coral)}
+.btn.danger.armed{background:var(--coral);color:#fff}
+.btn.sm{padding:5px 14px;font-size:.85rem}
+.btn-wa{display:inline-block;text-decoration:none;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;margin-inline-start:auto}
+.btn-wa.done{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.lost-item.sent .name,.lost-item.sent .num{opacity:.55}
+.fc-btn{border:0;background:var(--acc-soft);color:var(--acc-ink);font-weight:700;border-radius:10px;padding:2px 9px;min-width:30px}
+.fc-btn.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+
+/* tables (forecast) */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:10px 8px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.8rem;border-top:0}
+td:first-child,th:first-child{text-align:right;padding-inline-start:16px}
+td.n{font-variant-numeric:tabular-nums}
+
+/* clients */
+.search{display:flex;gap:8px;align-items:center}
+.search input[type=search]{flex:1;min-width:0;border:1px solid var(--glass-edge);background:var(--glass-strong);border-radius:999px;padding:11px 18px;box-shadow:var(--shadow-sm);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px}
+.crow{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+.crow:first-child{border-top:0}
+.crow:hover{background:rgba(127,127,127,.08)}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--f-display);font-weight:600;font-size:1.05rem;grid-row:1/3;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px rgba(0,0,0,.12)}
+.crow .cn{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.crow .cs{color:var(--muted);font-size:.84rem;grid-column:2;min-width:0}
+.crow .cx{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:8px}
+.crow .cols{display:none}
+.cnote{font-size:.8rem;color:var(--muted)}
+.lm{border:0;background:var(--coral-soft);color:var(--coral-ink);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;animation:glow 1.8s ease-in-out infinite}
+.lm svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lm.done{animation:none;opacity:.55}
+.seg.sm button{padding:6px 10px;font-size:.86rem}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 var(--coral-soft)}50%{box-shadow:0 0 0 6px var(--coral-soft)}}
+.bdg{display:inline-grid;place-items:center;vertical-align:-3px;margin-inline-start:4px}
+.bdg svg{width:19px;height:19px}
+.bdg.star svg{fill:#E8A317;stroke:#B97A0B;stroke-width:1}
+.bdg.crown svg{fill:url(#silverG);stroke:#7D8A93;stroke-width:1}
+.streak{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);margin:-6px 0 10px}
+@media (prefers-reduced-motion: reduce){.lm{animation:none}*{transition:none!important}}
+
+/* nav */
+.nav{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;padding:8px 10px;border-radius:999px;background:linear-gradient(145deg,var(--glass-strong),var(--glass));border:1px solid var(--glass-edge);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.55);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.nav button{background:transparent;border:0;display:grid;justify-items:center;gap:2px;padding:6px 10px;border-radius:18px;color:var(--muted);font-size:.7rem;font-weight:600;min-width:58px;transition:color .2s}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--a1)}
+.nav button.on svg{stroke:var(--a1)}
+.nav .plus{width:54px;height:54px;min-width:54px;border-radius:50%;padding:0;margin-top:-22px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 8px 22px rgba(47,111,219,.4),inset 0 1px 0 rgba(255,255,255,.5);border:3px solid var(--glass-strong)}
+.nav .plus svg{stroke:#fff;width:26px;height:26px}
+.nav .plus span{display:none}
+
+/* sheet */
+.backdrop[hidden]{display:none}
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(10,20,28,.35);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,var(--glass-strong),var(--glass));border:1px solid var(--glass-edge);box-shadow:0 -10px 40px rgba(0,0,0,.22),inset 0 1.5px 1px rgba(255,255,255,.7);-webkit-backdrop-filter:blur(40px) saturate(2);backdrop-filter:blur(40px) saturate(2);animation:rise .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sh-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sh-head .avatar{grid-row:auto}
+.sh-head h3{font-size:1.2rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:.82rem;color:var(--muted);min-width:0}
+label.f.full{grid-column:1/-1}
+.sheet input:not([type=checkbox]),.sheet select,.sheet textarea,.fgrid input,.fgrid select,.prefs input:not([type=checkbox]),.prefs select,.prefs textarea,.exp-form input{width:100%;border:1px solid var(--line);background:var(--glass-strong);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.sheet textarea,.prefs textarea{resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink)}
+.chk input{width:18px;height:18px;accent-color:var(--a1)}
+.box{border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--glass);display:grid;gap:10px;margin-block:12px}
+.box h4{font-size:.98rem}
+.out{font-size:.84rem;min-height:1.2em;direction:ltr;text-align:right;color:var(--muted)}
+.out.bad{color:var(--coral-ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}
+.acts>div{display:flex;gap:8px}
+.vh{font-size:.85rem;color:var(--muted);display:grid;gap:2px}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow);max-width:90vw}
+.bigact{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:16px;border:1px solid var(--glass-edge);border-radius:20px;background:var(--glass);margin-bottom:10px}
+.bigact b{display:block;font-size:1.02rem}
+.bigact span{color:var(--muted);font-size:.86rem}
+.bigact .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),var(--a2));flex:none}
+.bigact .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kpi{padding:14px 16px}
+.kpi .v{font-family:var(--f-display);font-weight:700;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .d{font-size:.8rem;font-weight:600}
+.d.up{color:var(--ok)} .d.down{color:var(--coral-ink)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mnav b{font-family:var(--f-display);font-size:1.15rem}
+.mnav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--glass-edge);background:var(--glass);font-size:1.1rem}
+.charts{display:grid;gap:12px}
+.donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut svg{width:150px;height:150px;flex:none}
+.legend{display:grid;gap:6px;flex:1 1 150px;min-width:0}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.legend i{width:11px;height:11px;border-radius:4px;flex:none}
+.legend em{margin-inline-start:auto;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.barsvg{width:100%;height:auto;display:block}
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.82rem;font-weight:600;padding:5px 10px;border-radius:10px;white-space:nowrap}
+.hint{background:var(--coral-soft);color:var(--coral-ink);border-radius:16px;padding:10px 14px;font-size:.88rem}
+
+/* prefs */
+.prefs{display:grid;gap:12px}
+.svc{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end}
+.svc label.f span{white-space:nowrap}
+
+/* phone small */
+@media (max-width:420px){.svc{grid-template-columns:1fr 1fr}.svc label.f:first-child{grid-column:1/-1}.hero .big{font-size:2.8rem}}
+
+/* desktop: side rail + wide layouts */
+@media (min-width:900px){
+  .app{padding-block:28px 40px;padding-right:max(130px,env(safe-area-inset-right,0px));padding-left:max(24px,env(safe-area-inset-left,0px))}
+  .nav{left:auto;top:50%;transform:translateY(-50%);right:max(18px,env(safe-area-inset-right,0px));bottom:auto;flex-direction:column;border-radius:34px;padding:14px 8px;gap:6px;width:84px}
+  .nav .plus{margin-top:0;order:-1;margin-bottom:6px}
+  .nav button{min-width:64px}
+  .toast{bottom:28px}
+  .backdrop{align-items:center}
+  .sheet{border-radius:28px;max-height:88vh}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .charts.two{grid-template-columns:1fr 1fr}
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .crow{grid-template-columns:44px minmax(160px,1.4fr) 90px 90px 90px 150px 70px;gap:12px;padding:10px 18px}
+  .crow .cs{display:none}
+  .crow .cols{display:block;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .crow .cx{grid-column:7;grid-row:1/3}
+  .crow .cn{grid-column:2}
+  .crow .cols.ph{direction:ltr;text-align:right}
+  .chead{display:grid;grid-template-columns:44px minmax(160px,1.4fr) 90px 90px 90px 150px 70px;gap:12px;padding:10px 18px;color:var(--muted);font-size:.78rem;font-weight:600;border-bottom:1px solid var(--line)}
+}
+@media (max-width:899px){.chead{display:none}}
+
+/* sliding glass indicators, view transitions, extra components */
+.nav button,.seg button{position:relative;z-index:1}
+.ind{position:absolute;z-index:0;border-radius:999px;background:var(--ind-bg);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 3px 12px rgba(30,80,100,.16);opacity:0;pointer-events:none;transition:left .45s cubic-bezier(.3,1.25,.4,1),top .45s cubic-bezier(.3,1.25,.4,1),width .35s ease,height .35s ease,opacity .2s}
+.seg .ind{background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 4px 14px rgba(47,111,219,.32),inset 0 1px 1px rgba(255,255,255,.45)}
+.seg button.on{background:none;box-shadow:none;color:#fff}
+.nav .ind{border-radius:22px}
+.tab.on{animation:tabIn .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+#hv-sat,#hv-late,#hv-lost,#hv-fc{animation:tabIn .38s cubic-bezier(.2,.8,.2,1)}
+.backdrop{animation:fadeIn .25s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.btn,.crow,.row,.bigact,.fc-btn{transition:transform .15s,background .2s,box-shadow .2s}
+.bigact:active,.crow:active{transform:scale(.985)}
+.wk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wk button:not(.btn){width:34px;height:34px;border-radius:50%;border:1px solid var(--glass-edge);background:var(--glass);font-size:1.05rem}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.x{border:0;background:transparent;color:var(--coral-ink);font-size:.8rem;font-weight:600;text-decoration:underline;padding:2px 4px}
+.mini{display:flex;flex-direction:column;align-items:flex-start}
+.mini b{font-family:var(--f-display);font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.mini span{color:var(--muted);font-size:.82rem}
+.minis{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:8px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.kpi.neg .v{color:var(--coral-ink)} .kpi.pos .v{color:var(--ok)}
+.exr{display:grid;grid-template-columns:1.6fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.exp-form{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+.exp-form label{display:grid;gap:4px;font-size:.82rem;color:var(--muted);min-width:0}
+@media (max-width:520px){.exp-form{grid-template-columns:1fr 1fr}.exp-form label:first-child{grid-column:1/-1}}
+
+/* ===== TITANIUM THEME ===== */
+:root{
+  --bg:#F4F5F6; --ink:#000000; --muted:#555B61; --line:#D9DCDF;
+  --glass:#FFFFFF; --glass-strong:#FFFFFF; --glass-edge:#D9DCDF; --ind-bg:#000000;
+  --shadow:0 1px 2px rgba(0,0,0,.04); --shadow-sm:none;
+  --a1:#000000; --a2:#000000; --on-acc:#FFFFFF;
+  --acc-soft:#ECEEF0; --acc-ink:#1F2427;
+  --coral:#B3261E; --coral-soft:#F7E4E2; --coral-ink:#B3261E;
+  --ok:#1E7A4E; --ok-soft:#E1F0E8;
+  --f-display:"Karantina","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Hebrew",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:16px;
+  --metal:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,rgba(255,255,255,0) 1px 3px),linear-gradient(115deg,#E2E5E7 0%,#F8F9F9 38%,#D3D7DA 62%,#ECEEF0 100%);
+  --metal-edge:#C3C8CC; --metal-ink:#2B3035; --metal-sub:#3E444A; --etch:0 1px 0 rgba(255,255,255,.95),0 -1px 0 rgba(0,0,0,.18);
+  --nav-bg:#000000; --nav-ink:#A9AFB4;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1012; --ink:#F2F3F4; --muted:#9AA1A7; --line:#2A2F33;
+  --glass:#16191C; --glass-strong:#1B1F22; --glass-edge:#2A2F33; --ind-bg:#F2F3F4;
+  --a1:#F2F3F4; --a2:#F2F3F4; --on-acc:#000000; --acc-soft:#22272B; --acc-ink:#D9DDE0;
+  --coral:#F0817A; --coral-soft:#3A1E1C; --coral-ink:#FF9C94; --ok:#6FD3A0; --ok-soft:#173327;
+  --metal:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,rgba(255,255,255,0) 1px 3px),linear-gradient(115deg,#2A2F34 0%,#3B4147 38%,#22272B 62%,#33393E 100%);
+  --metal-edge:#41484E; --metal-ink:#E6E9EB; --metal-sub:#B9C0C5; --etch:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08);
+  --nav-bg:#000000; --nav-ink:#8E959B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1012; --ink:#F2F3F4; --muted:#9AA1A7; --line:#2A2F33;
+  --glass:#16191C; --glass-strong:#1B1F22; --glass-edge:#2A2F33; --ind-bg:#F2F3F4;
+  --a1:#F2F3F4; --a2:#F2F3F4; --on-acc:#000000; --acc-soft:#22272B; --acc-ink:#D9DDE0;
+  --coral:#F0817A; --coral-soft:#3A1E1C; --coral-ink:#FF9C94; --ok:#6FD3A0; --ok-soft:#173327;
+  --metal:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,rgba(255,255,255,0) 1px 3px),linear-gradient(115deg,#2A2F34 0%,#3B4147 38%,#22272B 62%,#33393E 100%);
+  --metal-edge:#41484E; --metal-ink:#E6E9EB; --metal-sub:#B9C0C5; --etch:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08);
+  --nav-bg:#000000; --nav-ink:#8E959B; color-scheme:dark}
+body{background:var(--bg)}
+body::before{display:none}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--radius)}
+.glass::before{display:none}
+.top h1{font-family:var(--f-display);font-weight:700;font-size:2.6rem;line-height:1;letter-spacing:0}
+h3,h4{font-family:var(--f-body);font-weight:600}
+.metal{background:var(--metal);border:1px solid var(--metal-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 16px 30px -20px rgba(0,0,0,.4);color:var(--metal-ink)}
+.etch{text-shadow:var(--etch)}
+.hero{background:var(--metal)!important;color:var(--metal-ink);border:1px solid var(--metal-edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 18px 34px -20px rgba(0,0,0,.4);min-height:200px;display:flex;flex-direction:column;justify-content:space-between}
+.hero::after{display:none}
+.hero .lbl{color:var(--metal-sub);font-weight:500;opacity:1;font-size:.86rem;padding-inline-end:100px}
+.hero .big{font-family:var(--f-display);font-size:7rem;line-height:.8;color:var(--metal-ink);text-shadow:var(--etch);margin-top:10px}
+.hero .chips{gap:6px}
+.hero .chip{background:transparent;border:1px solid var(--metal-edge);color:var(--metal-sub);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero .brand{position:absolute;top:16px;left:18px;font-family:var(--f-display);font-size:1.4rem;color:var(--metal-sub);text-shadow:var(--etch)}
+.seg{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:18px}
+.seg button{flex:0 0 auto;border-radius:0;padding:6px 0 10px;color:var(--muted)}
+.seg .ind{border-radius:0;background:var(--ink);box-shadow:none;height:2px!important;top:auto!important;bottom:-1px}
+.seg button.on{color:var(--ink)}
+.btn{background:var(--a1);color:var(--on-acc);box-shadow:none;border-radius:12px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-wa{background:var(--a1);color:var(--on-acc);border-radius:10px}
+.fc-btn{border-radius:8px}
+.fc-btn.on{background:var(--a1);color:var(--on-acc)}
+.pill{border-radius:6px}
+.avatar{background:var(--metal)!important;color:var(--metal-ink)!important;border:1px solid var(--metal-edge);font-family:var(--f-display);font-weight:400;font-size:1.3rem;box-shadow:none;text-shadow:var(--etch)}
+.search input[type=search]{border-radius:12px;background:var(--glass);border:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav{left:0;right:0;bottom:0;border-radius:0;background:var(--nav-bg);border:0;border-top:1px solid #000;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+.nav button{color:var(--nav-ink)}
+.nav button.on,.nav button.on svg{color:#FFFFFF;stroke:#FFFFFF}
+.nav .ind{background:rgba(255,255,255,.1);box-shadow:none;border-radius:12px}
+.nav .plus{margin-top:0;background:var(--metal);border:1px solid var(--metal-edge);box-shadow:none;color:#000}
+.nav .plus svg{stroke:#000}
+.sheet{background:var(--glass-strong);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);border-radius:22px 22px 0 0}
+.sheet input:not([type=checkbox]),.sheet select,.sheet textarea,.fgrid input,.fgrid select,.prefs input:not([type=checkbox]),.prefs select,.prefs textarea,.exp-form input{background:var(--bg);border-radius:10px}
+.box{background:var(--bg);border-radius:14px}
+.kpi .v,.mini b{font-family:var(--f-display);font-size:2.6rem;line-height:.9;font-weight:700}
+.mnav b{font-family:var(--f-body);font-weight:600}
+.app{padding-block:18px 110px}
+@media (min-width:900px){.nav{top:0;bottom:0;transform:none;right:0;left:auto;width:92px;border-radius:0;border-top:0;border-left:1px solid #000;padding:20px 8px;justify-content:center}.app{padding-right:max(124px,env(safe-area-inset-right,0px))}}
+/* week focus */
+.wf{padding:16px 16px 6px}
+.wf-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.wf-top .k{font-family:var(--f-display);font-weight:700;font-size:6rem;line-height:.78}
+.wf-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink);margin-top:12px}
+.wf-strip button{background:none;border:0;border-top:3px solid transparent;margin-top:-2px;padding:9px 0 4px;display:grid;justify-items:center;gap:1px;color:var(--muted);font:inherit}
+.wf-strip button .k{font-family:var(--f-display);font-weight:700;font-size:1.9rem;line-height:1}
+.wf-strip button.on{border-top-color:var(--ink);color:var(--ink)}
+.wf-strip button.zero .k{opacity:.4}
+.wf-list .row{padding-inline:0}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{border-radius:14px;min-height:108px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:right;font:inherit;cursor:pointer;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile b{font-size:.84rem;font-weight:600}
+.tile .k{font-family:var(--f-display);font-weight:700;font-size:3rem;line-height:.8;text-shadow:var(--etch)}
+.tile small{font-size:.72rem;color:var(--metal-sub)}
+.tile.red .k{color:var(--coral-ink)}
+/* flip panel */
+.fscrim{position:fixed;inset:0;z-index:35;background:rgba(10,12,14,.45);display:flex;align-items:center;justify-content:center;perspective:1300px;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px))}
+.fscrim[hidden]{display:none}
+.flipper{position:relative;width:min(620px,100%);height:min(88vh,860px);transform-style:preserve-3d;will-change:transform;transform-origin:50% 50%}
+.tile.lift,.hero.lift{visibility:hidden}
+.flipper.in{animation:flipIn .8s cubic-bezier(.2,.75,.25,1) both}
+.flipper.out{animation:flipOut .5s cubic-bezier(.5,0,.75,.3) both}
+@keyframes flipIn{0%{transform:translateY(160px) scale(.4) rotateY(180deg)}55%{transform:translateY(30px) scale(.82) rotateY(70deg)}100%{transform:none}}
+@keyframes flipOut{0%{transform:none;opacity:1}100%{transform:translateY(160px) scale(.4) rotateY(-180deg);opacity:.2}}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.back{transform:rotateY(180deg);display:grid;place-items:center;font-family:var(--f-display);font-size:3rem;color:var(--metal-sub)}
+.face.front{background:var(--glass);border:1px solid var(--metal-edge);display:flex;flex-direction:column;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.ph{padding:16px 18px;border-bottom:1px solid var(--metal-edge);display:grid;gap:4px;border-radius:0}
+.ph-top{display:flex;justify-content:space-between;align-items:center}
+.ph-top b{font-size:.95rem}
+.ph .k{font-family:var(--f-display);font-weight:700;font-size:5rem;line-height:.8;text-shadow:var(--etch)}
+.ph.red .k{color:var(--coral-ink)}
+.ph small{font-size:.82rem;color:var(--metal-sub)}
+.ph .x-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--metal-edge);background:transparent;display:grid;place-items:center;color:var(--metal-ink)}
+.ph .x-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.pbody{flex:1;overflow-y:auto;padding:10px 12px 16px;display:grid;align-content:start;gap:10px}
+.pbody .glass{border-radius:12px}
+@media (prefers-reduced-motion: reduce){.flipper.in,.flipper.out{animation-duration:.01s}}
+
+/* ===== cleanup layout ===== */
+.hero{gap:12px;justify-content:flex-start;min-height:0;padding:16px 18px}
+.hero .brand{position:static}
+.hero .lbl{padding-inline-end:0;font-size:.95rem;color:var(--metal-ink)}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h-top .wk{gap:4px}
+.h-top .wk button:not(.h-today){width:32px;height:32px;border-radius:50%;border:1px solid var(--metal-edge);background:transparent;color:var(--metal-ink);font-size:1rem}
+.h-range{font-size:.88rem;font-weight:600;color:var(--metal-ink);padding:0 4px}
+.h-today{border:0;background:transparent;color:var(--metal-ink);text-decoration:underline;font-size:.82rem;padding:0 4px}
+.h-mid{display:flex;align-items:flex-end;gap:10px}
+.hero .big{margin-top:0;font-size:6.4rem}
+.h-mid .lbl{padding-bottom:6px}
+.h-line{font-size:.8rem;color:var(--metal-sub)}
+.hero .wf-strip{margin-top:0;border-top-color:var(--metal-ink)}
+.hero .wf-strip button{color:var(--metal-sub)}
+.hero .wf-strip button.on{border-top-color:var(--metal-ink);color:var(--metal-ink)}
+.hero .wf-strip button .k{text-shadow:var(--etch)}
+.h-acts{display:flex;gap:8px}
+.h-acts .btn{flex:1;padding:10px 12px}
+.h-acts .btn.ghost{border-color:var(--metal-edge);color:var(--metal-ink)}
+#wfBox .bar b{font-size:1rem}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
+.tile{min-height:96px;padding:10px 12px}
+.tile .k{font-size:2.6rem}
+.tile b{font-size:.8rem}
+.tile small{font-size:.68rem}
+/* booked */
+.row .bk{margin-inline-start:auto;border:0;cursor:pointer;font:inherit;font-size:.8rem}
+.row .btn.bk{border:1px solid var(--line)}
+/* sheet tabs */
+.stabs{margin:4px 0 6px}
+.stabs button{position:relative}
+.stabs button.on{box-shadow:inset 0 -2px 0 var(--ink)}
+.sheet [data-sec][hidden]{display:none!important}
+/* iPhone fit: never let a wide child stretch a column past the screen */
+.tab.on,.st-pane,.charts,.prefs,.pbody{grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.charts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tab>*,.st-pane>*,.charts>*,.card{min-width:0}
+.barsvg{max-height:200px;margin-inline:auto}
+.donut svg{width:132px;height:132px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}}
+.kpi .v{font-size:2.2rem;overflow-wrap:anywhere}
+.tbl{max-width:100%}
+.top h1{font-size:clamp(2rem,9vw,2.6rem)}
+.hero .big{font-size:clamp(4.6rem,22vw,6.4rem)}
+input,select,textarea{font-size:16px}
+/* stats tabs */
+#statSeg button.on{box-shadow:inset 0 -2px 0 var(--ink)}
+.st-pane{display:grid;gap:18px}
+.st-pane[hidden]{display:none}
+
+/* ===== Usual theme (espresso + ice blue), one look in every mode ===== */
+:root{--bg:#1A120F; --ink:#F3F1EE; --muted:#B9AEA6; --line:#33251E;
+  --glass:#241914; --glass-strong:#2A1D17; --glass-edge:#33251E; --ind-bg:#8CCBEA;
+  --shadow:0 10px 28px rgba(0,0,0,.4); --shadow-sm:none;
+  --a1:#8CCBEA; --a2:#8CCBEA; --on-acc:#14100E; --acc-soft:rgba(140,203,234,.14); --acc-ink:#8CCBEA;
+  --coral:#F08A72; --coral-soft:rgba(240,138,114,.16); --coral-ink:#F6A893; --ok:#7FD6A4; --ok-soft:rgba(127,214,164,.14);
+  --f-display:"Familjen Grotesk","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --metal:linear-gradient(140deg,#2E2019 0%,#3A2A21 100%);
+  --metal-edge:#4A372D; --metal-ink:#F3F1EE; --metal-sub:#B9AEA6; --etch:none;
+  --nav-bg:#120C0A; --nav-ink:#8E827A; color-scheme:dark;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1A120F; --ink:#F3F1EE; --muted:#B9AEA6; --line:#33251E;
+  --glass:#241914; --glass-strong:#2A1D17; --glass-edge:#33251E; --ind-bg:#8CCBEA;
+  --shadow:0 10px 28px rgba(0,0,0,.4); --shadow-sm:none;
+  --a1:#8CCBEA; --a2:#8CCBEA; --on-acc:#14100E; --acc-soft:rgba(140,203,234,.14); --acc-ink:#8CCBEA;
+  --coral:#F08A72; --coral-soft:rgba(240,138,114,.16); --coral-ink:#F6A893; --ok:#7FD6A4; --ok-soft:rgba(127,214,164,.14);
+  --f-display:"Familjen Grotesk","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --metal:linear-gradient(140deg,#2E2019 0%,#3A2A21 100%);
+  --metal-edge:#4A372D; --metal-ink:#F3F1EE; --metal-sub:#B9AEA6; --etch:none;
+  --nav-bg:#120C0A; --nav-ink:#8E827A; color-scheme:dark;}}
+:root[data-theme="dark"],:root[data-theme="light"]{--bg:#1A120F; --ink:#F3F1EE; --muted:#B9AEA6; --line:#33251E;
+  --glass:#241914; --glass-strong:#2A1D17; --glass-edge:#33251E; --ind-bg:#8CCBEA;
+  --shadow:0 10px 28px rgba(0,0,0,.4); --shadow-sm:none;
+  --a1:#8CCBEA; --a2:#8CCBEA; --on-acc:#14100E; --acc-soft:rgba(140,203,234,.14); --acc-ink:#8CCBEA;
+  --coral:#F08A72; --coral-soft:rgba(240,138,114,.16); --coral-ink:#F6A893; --ok:#7FD6A4; --ok-soft:rgba(127,214,164,.14);
+  --f-display:"Familjen Grotesk","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --metal:linear-gradient(140deg,#2E2019 0%,#3A2A21 100%);
+  --metal-edge:#4A372D; --metal-ink:#F3F1EE; --metal-sub:#B9AEA6; --etch:none;
+  --nav-bg:#120C0A; --nav-ink:#8E827A; color-scheme:dark;}
+body{background:var(--bg);color:var(--ink)}
+.nav{border-top:1px solid var(--line)}
+@media (min-width:900px){.nav{border-left:1px solid var(--line)}}
+.nav button.on,.nav button.on svg{color:var(--a1);stroke:var(--a1)}
+.nav .plus{background:var(--a1);border:0;color:var(--on-acc);box-shadow:0 10px 24px -8px rgba(140,203,234,.7)}
+.nav .plus svg{stroke:var(--on-acc)}
+.seg button.on{color:var(--ink)}
+.seg .ind{background:var(--a1)!important}
+.fc-btn.on{background:var(--a1);color:var(--on-acc)}
+.avatar{color:var(--a1);background:#33251E!important}
+.hero .big,.kpi .v{font-family:var(--f-display);letter-spacing:-.02em}
+.brandmark{display:inline-flex;align-items:center;gap:8px;direction:ltr;font-family:"Familjen Grotesk",sans-serif;font-weight:700;letter-spacing:-.03em}
+.brandmark svg{width:28px;height:28px}
+
+/* ===== Usual home layout ===== */
+.tab #sub:empty{display:none}
+#tab-home{gap:10px}
+.u-top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 6px}
+.u-top .brandmark{font-size:1.5rem}
+.u-icons{display:flex;gap:8px}
+.u-ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--glass-strong);color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer}
+.u-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.u-badge{position:absolute;top:-3px;left:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--a1);color:var(--on-acc);font-size:.7rem;font-weight:700;display:grid;place-items:center}
+.u-hero{border-radius:24px;padding:18px;background:var(--metal);border:1px solid var(--metal-edge);margin-top:8px}
+.u-wk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.88rem}
+.u-wk button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.u-wk .u-today{width:auto;border-radius:999px;padding:0 12px;font-size:.78rem;background:rgba(140,203,234,.14);color:var(--a1);margin-inline-start:auto}
+.u-big{font-family:var(--f-display);font-weight:700;font-size:5rem;line-height:.95;letter-spacing:-.03em;color:var(--a1);margin-top:8px}
+.u-lbl{color:var(--muted);font-size:.92rem;margin-top:2px}
+.u-stats{display:flex;gap:18px;margin-top:14px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.u-stats b{display:block;color:var(--ink);font-size:1.15rem;font-family:var(--f-display)}
+.u-acts{display:flex;gap:8px;margin-top:16px}
+.u-btn{flex:1;border:0;border-radius:14px;padding:12px 10px;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.u-btn.p{background:var(--a1);color:var(--on-acc)}
+.u-btn.s{background:rgba(255,255,255,.07);color:var(--ink)}
+.u-btn:disabled{opacity:.45}
+.u-seg{display:flex;gap:6px;margin:16px 0 6px}
+.u-seg button{flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:9px 6px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.u-seg button.on{background:var(--a1);border-color:var(--a1);color:var(--on-acc)}
+.u-day{color:var(--muted);font-size:.8rem;padding:14px 4px 6px;display:flex;justify-content:space-between}
+.u-grp{background:var(--glass);border-radius:18px;overflow:hidden}
+.u-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-inline:0;border-top:0;color:inherit;font:inherit;text-align:start}
+.u-grp .u-row:last-child{border-bottom:0}
+.u-av{width:38px;height:38px;border-radius:50%;background:#33251E;color:var(--a1);display:grid;place-items:center;font-weight:700;font-size:.82rem;flex:none}
+.u-nm{min-width:0;flex:1}
+.u-nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-nm small{color:var(--muted);font-size:.76rem}
+.u-pill{font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(140,203,234,.14);color:var(--a1);font-weight:600;white-space:nowrap;flex:none}
+.u-pill.warn{background:var(--coral-soft);color:var(--coral-ink)}
+.u-pill.mute{background:rgba(255,255,255,.06);color:var(--muted)}
+.u-empty{color:var(--muted);text-align:center;padding:26px 10px}
+.u-more{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.u-more button{flex:1 1 auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:14px;padding:10px;font:inherit;font-size:.86rem;cursor:pointer}
+.u-more b{color:var(--ink)}
+.u-q h3{margin:4px 0 2px;font-size:1.35rem}
+.u-q p{margin:0 0 16px;color:var(--muted);font-size:.88rem}
+.u-two{display:flex;gap:8px}
+.u-q .u-btn.s{background:var(--glass-strong)}
+.u-sug{background:rgba(140,203,234,.08);border:1px solid rgba(140,203,234,.25);border-radius:14px;padding:12px;margin:0 0 12px;font-size:.88rem}
+.u-sug .u-two{margin-top:10px}
+.u-sugi{padding:12px 0;border-bottom:1px solid var(--line)}
+.u-sugi:last-child{border:0}
+.u-link{display:block;width:100%;margin-top:10px;background:none;border:0;color:var(--a1);font:inherit;font-weight:600;padding:10px;cursor:pointer}
+@media (max-width:899px){
+  .nav{left:calc(max(16px,env(safe-area-inset-left,0px)) + 70px);right:max(16px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:999px;background:#241914;border:1px solid var(--line);padding:6px;justify-content:space-around;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .nav button{min-width:0;padding:6px 8px;border-radius:999px}
+  .nav .ind{border-radius:999px;background:rgba(140,203,234,.14)}
+  .nav .plus{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:60px;height:60px;min-width:60px;margin:0;border-radius:50%;display:grid;place-items:center}
+  .app{padding-block:14px 120px}
+}
+</style>
+<div id="splash" role="status" aria-label="טוען"><style>
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#1A120F;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp{display:grid;justify-items:center;gap:20px}
+#splash svg{width:104px;height:104px;overflow:visible}
+#splash .sp-w{font:700 34px/1 "Familjen Grotesk",system-ui,sans-serif;color:#F3F1EE;letter-spacing:-.02em;opacity:0;animation:spin .5s ease .35s forwards}
+@keyframes spin{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .sp-w{opacity:1;animation:none}}
+</style><div class="sp"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2A1D17"/><path id="spTrack" d="M45 16v18a13 13 0 0 1 -26 0V16" fill="none" stroke="#3A2A21" stroke-width="8" stroke-linecap="round"/><g id="spTrail" fill="none" stroke="#8CCBEA" stroke-width="8" stroke-linecap="round"></g><circle id="spBall" r="5.2" fill="#C6EAFA"/></svg><div class="sp-w">usual</div></div></div>
+<script>
+{ // a ball of paint runs along the U and back; the paint it leaves behind fades as it goes
+  const track = document.getElementById("spTrack"), trail = document.getElementById("spTrail"), ball = document.getElementById("spBall");
+  const L = track.getTotalLength(), LEG = 1100, D = track.getAttribute("d");
+  const segs = [[.04,1],[.08,.8],[.13,.6],[.19,.42],[.26,.27],[.34,.15],[.43,.07]].map(([f,o])=>{ const p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d",D); p.setAttribute("opacity",o); trail.appendChild(p); return f*L; });
+  const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  const RM = (()=>{ try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } })();
+  const t0 = performance.now(); window.__spT0 = t0; window.__spLEG = LEG;
+  function frame(now){
+    if (!document.getElementById("splash")) return;
+    const k = (now - t0) / LEG, leg = Math.floor(k), fwd = leg % 2 === 0;
+    const u = ease(k - leg), s = (fwd ? u : 1 - u) * L;
+    const pt = track.getPointAtLength(s); ball.setAttribute("cx", pt.x); ball.setAttribute("cy", pt.y);
+    [...trail.children].forEach((p,i)=>{
+      const len = segs[i]; let a = fwd ? s - len : s, b = fwd ? s : s + len;
+      a = Math.max(0, a); b = Math.min(L, b);
+      p.setAttribute("stroke-dasharray", Math.max(0.001, b - a) + " " + (L * 2));
+      p.setAttribute("stroke-dashoffset", -a);
+    });
+    if (!RM) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+
+
+<div class="app" dir="rtl">
+
+  <section class="tab on" id="tab-home">
+    <div class="u-top">
+      <span class="brandmark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2A1D17"/><path d="M19 16v18a13 13 0 0 0 26 0V16" fill="none" stroke="#8CCBEA" stroke-width="8" stroke-linecap="round"/></svg>usual</span>
+      <span class="u-icons">
+        <button type="button" class="u-ic" id="uSearch" aria-label="חיפוש לקוח"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button type="button" class="u-ic" id="uBell" aria-label="מאחרים"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/></svg><span class="u-badge" id="uBellN" hidden></span></button>
+      </span>
+    </div>
+    <p class="sub" id="sub"></p>
+    <div class="u-hero" id="hero">
+      <div class="u-wk"><button type="button" id="wk-prev" aria-label="שבוע קודם">&#8250;</button><span id="satLabel"></span><button type="button" id="wk-next" aria-label="שבוע הבא">&#8249;</button><button type="button" class="u-today" id="wk-today" hidden>חזרה לשבוע הזה</button></div>
+      <div class="u-big" id="heroN">0</div>
+      <div class="u-lbl">צריכים להסתפר בשבוע הזה</div>
+      <div class="u-stats"><span><b id="uRemind">0</b>מקבלים הודעה</span><span><b id="uLate">0</b>מאחרים</span><span><b id="uMonth">0</b>תספורות החודש</span></div>
+      <div class="u-acts"><button type="button" class="u-btn p" id="copyHero">העתק הודעות</button><button type="button" class="u-btn s" id="listHero">פרטי השבוע</button></div>
+    </div>
+    <div class="u-seg" id="uSeg" role="tablist"><button type="button" data-v="w0" class="on">השבוע</button><button type="button" data-v="w1">שבוע הבא</button><button type="button" data-v="late">מאחרים <span id="uSegLate"></span></button></div>
+    <div class="u-list" id="uList"></div>
+    <div class="u-more"><button type="button" data-more="lost">אבודים <b id="uLost"></b></button><button type="button" data-more="old">לקוחות ישנים <b id="uOld"></b></button><button type="button" data-more="fc">תחזית 4 שבועות</button><button type="button" data-more="sug" id="uSugBtn">הצעות קצב <b id="uSug"></b></button></div>
+    <div hidden><span id="heroLbl"></span><div id="heroChips"></div><div id="wfStrip"></div><div id="wfBox"><b id="wfName"></b><span id="wfNum"></span><div id="wfList"></div></div><div id="tiles"></div></div>
+    <div id="panelStore" hidden>
+    <p class="note" id="wkNote"></p>
+    <div id="hv-sat" class="home-grid">
+      <div class="glass list" id="dueList"><div class="empty">טוען את רשימת הלקוחות…</div></div>
+      <div style="display:grid;gap:10px">
+        <div class="glass">
+          <div class="bar"><span class="meta" id="pasteCount"></span><button class="btn sm" id="copyBtn" type="button">העתק</button></div>
+          <pre id="paste"></pre>
+        </div>
+        <p class="note">להדבקה בפעולה 5 בקיצור (Text). רק לקוחות שמסתפרים כל שבועיים ומעלה. לקוחות שמסתפרים כל שבוע מופיעים ברשימה בלי הודעה. בערך 1 מכל 5 מוגרל לקבוצת השוואה ולא נכנס לרשימה, כדי לבדוק אם ההודעות באמת עובדות. לחיצה על "העתק" רושמת את השבוע בניסוי.</p>
+      </div>
+    </div>
+
+    <div id="hv-late" hidden style="display:grid;gap:10px">
+      <p class="note" id="lateNote"></p>
+      <div class="glass list" id="lateList"><div class="empty">טוען…</div></div>
+    </div>
+
+    <div id="hv-lost" hidden style="display:grid;gap:10px">
+      <p class="note" id="lostNote"></p>
+      <div class="glass list" id="lostList"><div class="empty">טוען…</div></div>
+    </div>
+
+    <div id="hv-fc" hidden style="display:grid;gap:10px">
+      <div class="glass tbl">
+        <table>
+          <thead><tr><th>שבוע</th><th>סה״כ</th><th>א׳</th><th>ב׳</th><th>ג׳</th><th>ד׳</th><th>ה׳</th><th>ו׳</th></tr></thead>
+          <tbody id="fcBody"></tbody>
+        </table>
+      </div>
+      <div class="glass list" id="fcDetail" hidden></div>
+      <p class="note" id="fcMeta"></p>
+    </div>
+
+    <div id="hv-old" style="display:grid;gap:10px">
+      <p class="note">לקוחות שהפסיקו להגיע. לא נספרים ברשימות, בתזכורות ובנתונים. לחיצה על שם פותחת את הכרטיס, ושם אפשר להחזיר לפעילים.</p>
+      <div class="glass list" id="oldList"></div>
+    </div>
+    </div>
+  </section>
+  <div class="fscrim" id="fscrim" hidden>
+    <div class="flipper" id="flipper">
+      <div class="face back metal" aria-hidden="true"><span class="etch">usual</span></div>
+      <div class="face front" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+        <div class="ph metal" id="ph">
+          <div class="ph-top"><b id="pTitle"></b><button type="button" class="x-close" id="pClose" aria-label="סגור"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+          <span class="k" id="pNum"></span>
+          <small id="pSub"></small>
+        </div>
+        <div class="pbody" id="pbody"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="tab" id="tab-clients">
+    <div class="top"><div><h1>לקוחות</h1><p class="sub" id="clientCount"></p></div></div>
+    <div class="seg sm" id="clientSeg"><i class="ind"></i><button type="button" data-cv="active" class="on">פעילים</button><button type="button" data-cv="old">לקוחות ישנים</button></div>
+    <div class="search">
+      <input id="f-q" type="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off">
+      <button type="button" class="btn ghost" id="f-toggle">סינון</button>
+    </div>
+    <div class="glass" id="f-panel" hidden>
+      <div class="fgrid">
+        <label class="f">כל כמה זמן<select id="f-weeks">
+          <option value="">הכל</option><option value="none">בלי תדירות</option>
+          <option value="1">כל שבוע</option><option value="2">כל שבועיים</option><option value="3">כל 3 שבועות</option>
+          <option value="4">כל 4 שבועות</option><option value="5">כל 5+ שבועות</option></select></label>
+        <label class="f">התור הבא<select id="f-due">
+          <option value="">הכל</option><option value="week">השבוע הקרוב</option><option value="next">בשבוע שאחריו</option>
+          <option value="late">באיחור</option><option value="missed">לא הגיעו בשבוע שעבר</option></select></label>
+        <label class="f">טלפון<select id="f-phone"><option value="">הכל</option><option value="yes">עם טלפון</option><option value="no">בלי טלפון</option></select></label>
+        <label class="f">הסתפר מתאריך<input id="f-from" type="date"></label>
+        <label class="f">עד תאריך<input id="f-to" type="date"></label>
+        <label class="f">לא הסתפר יותר מ<select id="f-ago"><option value="">—</option><option value="14">שבועיים</option><option value="21">3 שבועות</option><option value="28">4 שבועות</option><option value="42">6 שבועות</option></select></label>
+      </div>
+      <div class="bar" style="border-top:1px solid var(--line);border-bottom:0"><span class="meta" id="f-count"></span><button type="button" class="btn ghost sm" id="f-clear">נקה סינון</button></div>
+    </div>
+    <div class="glass">
+      <div class="chead"><span></span><span>שם</span><span>תספורת אחרונה</span><span>תדירות</span><span>הבאה</span><span>טלפון</span><span></span></div>
+      <div id="clist"><div class="empty">טוען…</div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-stats">
+    <div class="top"><div><h1>נתונים</h1><p class="sub" id="statSub"></p></div></div>
+    <div class="mnav"><button type="button" id="m-next" aria-label="חודש הבא">&#8249;</button><b id="mLabel"></b><button type="button" id="m-prev" aria-label="חודש קודם">&#8250;</button></div>
+    <div class="seg" id="statSeg"><i class="ind"></i><button type="button" data-st="money" class="on">כסף</button><button type="button" data-st="people">לקוחות</button></div>
+    <div class="st-pane" id="st-money">
+      <div class="seg" id="modeSeg"><i class="ind"></i><button type="button" data-mode="gross" class="on">הכנסות</button><button type="button" data-mode="net">אחרי הוצאות</button></div>
+      <div id="priceHint" class="hint" hidden></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="glass card" id="expCard"></div>
+      <p class="note" id="statNote"></p>
+    </div>
+    <div class="st-pane" id="st-people" hidden>
+      <div class="glass card"><h3>ביקורים לפי חודש</h3><div id="barChart"></div></div>
+      <div class="charts two">
+        <div class="glass card"><h3>הלקוחות שלי לפי סוג</h3><div id="donutBase"></div></div>
+        <div class="glass card"><h3>ביקורים בחודש לפי שירות</h3><div id="donutSvc"></div></div>
+      </div>
+      <div class="glass card" id="absCard"></div>
+      <div class="glass card" id="trialCard"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-prefs">
+    <div class="top"><div><h1>הגדרות</h1><p class="sub">ברירות מחדל שחלות על כל הלקוחות. אפשר לשנות לכל לקוח בנפרד.</p></div></div>
+    <div class="prefs" id="prefsBox"></div>
+    <button type="button" class="btn ghost" id="backupBtn" style="justify-self:start">שמור גיבוי של כל הנתונים</button>
+    <button type="button" class="btn ghost" id="signOut" style="justify-self:start">התנתק מהחשבון</button>
+  </section>
+</div>
+
+<nav class="nav glass" id="nav" aria-label="ניווט ראשי"><i class="ind"></i>
+  <button type="button" data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>בית</button>
+  <button type="button" data-tab="clients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.4 3.4 0 0 1 0 6.4"/><path d="M18 14.9c2 .6 3.2 2.3 3.5 5.1"/></svg>לקוחות</button>
+  <button type="button" class="plus" id="plusBtn" aria-label="הוסף"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>הוסף</span></button>
+  <button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>נתונים</button>
+  <button type="button" data-tab="prefs"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>הגדרות</button>
+</nav>
+
+<style>
+.imp-drop{position:relative;display:grid;gap:4px;place-items:center;text-align:center;padding:22px 14px;border:1.5px dashed var(--glass-edge);border-radius:20px;background:var(--glass);cursor:pointer;margin-bottom:10px}
+.imp-drop.on{border-color:var(--a1)}
+.imp-drop input{position:absolute;width:1px;height:1px;opacity:0}
+.imp-drop span{color:var(--muted);font-size:.86rem}
+.imp-day{margin-top:16px}.imp-day h4{margin:0 0 8px;font-size:.95rem}
+.imp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.imp-row.off .imp-raw{opacity:.5;text-decoration:line-through}
+.imp-raw{font-size:.95rem;overflow-wrap:anywhere}
+.imp-ctl{display:grid;gap:6px}
+.imp-ctl select,.imp-ctl input{width:100%;font-size:16px}
+.imp-foot{position:sticky;bottom:-22px;background:var(--glass-strong);box-shadow:0 -10px 16px var(--glass-strong);padding-block:12px;margin-top:12px}
+@media(max-width:520px){.imp-row{grid-template-columns:1fr}}
+</style>
+<div class="backdrop" id="backdrop" hidden dir="rtl"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="silverG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7F9"/><stop offset=".5" stop-color="#C3CCD3"/><stop offset="1" stop-color="#97A3AC"/></linearGradient></defs></svg>
+
+
+<div id="login" hidden dir="rtl"><style>
+#login{position:fixed;inset:0;z-index:10000;background:#1A120F;color:#F3F1EE;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));font-family:"IBM Plex Sans Hebrew",system-ui,sans-serif}
+#login .lg{width:min(360px,100%);display:grid;gap:14px;justify-items:stretch}
+#login svg{width:72px;height:72px;justify-self:center}
+#login h1{margin:0 0 6px;text-align:center;font:700 34px/1 "Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
+#login label{display:grid;gap:6px;font-size:14px;color:#B9AEA6}
+#login input{font:inherit;font-size:16px;color:#F3F1EE;background:#241914;border:1px solid #33251E;border-radius:14px;padding:13px 14px;direction:ltr;text-align:left}
+#login input:focus{outline:2px solid #8CCBEA;outline-offset:1px}
+#login button{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:14px;padding:14px;cursor:pointer}
+#lg-go{background:#8CCBEA;color:#14100E}
+#lg-go:disabled{opacity:.6}
+#lg-switch{background:none;color:#B9AEA6;text-decoration:underline;padding:6px}
+#lg-msg{min-height:1.4em;font-size:14px;color:#F6A893;text-align:center;margin:0}
+</style><form class="lg" id="lg-form" novalidate>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2A1D17"/><path d="M19 16v18a13 13 0 0 0 26 0V16" fill="none" stroke="#8CCBEA" stroke-width="8" stroke-linecap="round"/></svg>
+  <h1>usual</h1>
+  <label>אימייל<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+  <label>סיסמה<input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+  <button type="submit" id="lg-go">כניסה</button>
+  <p id="lg-msg" aria-live="polite"></p>
+  <button type="button" id="lg-switch">אין לך חשבון? יצירת חשבון</button>
+</form></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script>
+const DAY = 86400000;
+function parse(s){ const [y,m,d]=String(s).split("-").map(Number); return Date.UTC(y,m-1,d); }
+function today(){ const n=new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()); }
+function fmt(t){ const d=new Date(t); return d.getUTCDate()+"."+(d.getUTCMonth()+1); }
+function iso(t){ return new Date(t).toISOString().slice(0,10); }
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const $ = id => document.getElementById(id);
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const MSHORT = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"];
+function money(n){ return "₪"+Math.round(n).toLocaleString("he-IL"); }
+
+// ---------- state
+let DB = null, ALL = [], clients = [], clientView = "active", showCheckedLate = false, visits = [], absences = [], expenses = [], editingId = null, armedDelete = false, homeView = "sat", fcSel = null, lastWeeks = [];
+let statMonth = null, prefsDirty = false, statMode = "gross";
+try { statMode = localStorage.getItem("statMode")==="net" ? "net" : "gross"; } catch(e){}
+const LOST_DEFAULT = "היי {שם}, עבר זמן מאז התספורת האחרונה. רוצה שנקבע לך תור?";
+function defaultSettings(){ return { services:[{id:"cut",name:"תספורת",price:null,soldierPrice:null}], defaultServiceId:"cut", defaultWeeks:3, lostWeeks:5, soldierLostWeeks:3, lostMsg:LOST_DEFAULT, expenses:[] }; }
+let S = defaultSettings();
+let SAVED_SVCS = []; // services as last saved, to detect price changes
+function svcById(id){ return S.services.find(s=>s.id===id) || S.services[0]; }
+const CASUAL_ID = "casual";
+// price history: svc.history = [{until:"YYYY-MM-DD", price, soldierPrice}] = the prices that applied up to and including `until`
+function svcPriceAt(svc, date){
+  if (date && Array.isArray(svc.history) && svc.history.length){
+    const h = [...svc.history].sort((a,b)=>a.until<b.until?-1:a.until>b.until?1:0).find(x=>date<=x.until);
+    if (h) return h;
+  }
+  return svc;
+}
+function priceFor(c, svc, date){
+  svc = svc || svcById(S.defaultServiceId);
+  if (c && c.price!=null) return c.price;
+  if (!svc) return null;
+  const p = svcPriceAt(svc, date);
+  if (c && c.soldier && p.soldierPrice!=null) return p.soldierPrice;
+  return p.price;
+}
+function ctype(c){ return c.price!=null ? "special" : c.soldier ? "soldier" : "regular"; }
+const TYPE_LABEL = {regular:"לקוח רגיל", soldier:"חייל", special:"מחיר מיוחד"};
+
+// ---------- window logic (unchanged rules)
+const T = today();
+const dow = new Date(T).getUTCDay();
+// The list switches on Friday (the day the week's notes come in): Friday to Thursday shows the week starting the coming Sunday.
+const BASE_SAT = dow>=5 ? T + (6 - dow) * DAY : T - (dow + 1) * DAY;
+let weekOffset = 0, SAT = BASE_SAT, SUN = SAT + DAY;
+function setWeek(n){ weekOffset = n; SAT = BASE_SAT + n*7*DAY; SUN = SAT + DAY; }
+function nextDue(c){
+  if(!c.weeks || !c.lastCut) return null;
+  const P = c.weeks*7, last = parse(c.lastCut);
+  let k = Math.max(1, Math.ceil((T - last)/ (P*DAY)));
+  return last + k*P*DAY;
+}
+function dueByRhythm(c){
+  if(!c.weeks || !c.lastCut) return false;
+  const P = c.weeks*7, D = Math.round((SUN - parse(c.lastCut))/DAY);
+  if (D + 6 < 0) return false;
+  return ((D + 6) % P) < 7;
+}
+function dueDateInWindow(c){ const P=c.weeks*7*DAY, last=parse(c.lastCut); let t=last; while(t<SUN) t+=P; return t; }
+function lastWeek(){ const back = dow===6 ? 0 : (((dow+1)%7) || 7); const sat = T - back*DAY; return {start: sat-6*DAY, end: sat}; }
+function missedInfo(c){
+  if(!c.weeks || !c.lastCut) return null;
+  const W = lastWeek(), last = parse(c.lastCut);
+  if (last >= W.start) return null;
+  const P = c.weeks*7*DAY; let t = last + P;
+  while (t < W.start) t += P;
+  return t <= W.end ? t : null;
+}
+// lost = past the general threshold AND at least two weeks past the client's own due date (so an 8-week client is not lost at week 5)
+const isLost = c => { if(!c.lastCut) return false; const d=(T-parse(c.lastCut))/DAY, own=(c.weeks||0)*7+14; return c.soldier ? d>Math.max(S.soldierLostWeeks*7, own) : d>=Math.max(S.lostWeeks*7, own); };
+
+// ---------- experiment: comparison group + message log (stored in the "messages" collection)
+let messages = [];
+const HOLD_PCT = 20;
+function hash(s){ let h=2166136261; for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function isBooked(c){ return !!c.bookedFor && c.bookedFor===iso(SAT); }
+function skippedWeek(c){ const m = messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.id); return !!m && m.group==="skip"; }
+function inExperiment(c){ return c.phone && c.weeks>=2 && !c.noWa && !skippedWeek(c); }
+function bookBtn(c){ return isBooked(c) ? `<button type="button" class="pill p-ok bk" data-book="${esc(c.id)}" title="לחץ כדי לבטל">קבע תור ✓</button>` : `<button type="button" class="btn ghost sm bk" data-book="${esc(c.id)}">קבע כבר</button>`; }
+// Every week a fresh random 20% of the clients due for a reminder get no message.
+function isHold(c){ const m = messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.id); if (m) return m.group==="hold"; return hash(c.id+"|"+iso(SAT)) % 100 < HOLD_PCT; }
+function remindLogged(c){ return messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.id); }
+async function logReminderBatch(list){
+  if (!DB) return 0;
+  let n = 0;
+  for (const c of list){
+    const id = "r_"+iso(SAT)+"_"+c.id;
+    if (messages.some(x=>x.id===id)) continue;
+    const doc = { kind:"remind", group: isHold(c)?"hold":"msg", client:c.id, sat:iso(SAT), due:iso(dueDateInWindow(c)), weeks:c.weeks, lastCut:c.lastCut, loggedAt:iso(T) };
+    await DB.collection("messages").doc(id).set(doc);
+    messages = messages.filter(x=>x.id!==id).concat([{id, ...doc}]); n++;
+  }
+  return n;
+}
+// ---------- sent-marks for lost list (saved in the database, with the old on-device marks as fallback)
+function lostSentGet(id){
+  const m = messages.filter(x=>x.kind==="lost" && x.client===id).sort((a,b)=>b.sent.localeCompare(a.sent))[0];
+  if (m) return m.sent;
+  try { return localStorage.getItem("lostSent_"+id); } catch(e){ return null; }
+}
+async function lostSentSet(id){
+  try { localStorage.setItem("lostSent_"+id, iso(T)); } catch(e){}
+  const c = ALL.find(x=>x.id===id); if (!DB || !c) return;
+  const mid = "l_"+iso(T)+"_"+id;
+  const doc = { kind:"lost", client:id, sent:iso(T), lastCut:c.lastCut||null };
+  try { await DB.collection("messages").doc(mid).set(doc); messages = messages.filter(x=>x.id!==mid).concat([{id:mid, ...doc}]); } catch(e){}
+}
+// first visit after a given date (exclusive)
+function firstVisitAfter(cid, d){ const vs = visits.filter(v=>v.client===cid && v.date && v.date>d).map(v=>v.date).sort(); return vs[0]||null; }
+function lostText(c){ return (S.lostMsg||LOST_DEFAULT).replace(/\{שם\}/g, (c.name||"").trim().split(/\s+/)[0]); }
+
+// ---------- on-time streaks and lateness
+// A cut is "on time" when the gap from the previous cut is at most the client's rhythm plus a small margin.
+function tolDays(P){ return Math.max(3, Math.round(P*0.25)); }
+function cutDates(c){ const s = new Set(visits.filter(v=>v.client===c.id && v.date).map(v=>v.date)); if (c.lastCut) s.add(c.lastCut); return [...s].sort(); }
+function dueDate(c){ return (c.weeks && c.lastCut) ? parse(c.lastCut) + c.weeks*7*DAY : null; }
+// the expected day is a recommendation: a client is late only after the whole week of his expected day has passed (Sunday-Saturday)
+function satOf(t){ return t + (6 - new Date(t).getUTCDay())*DAY; }
+function lateBy(c){ const d = dueDate(c); if (d==null || T <= satOf(d)) return 0; return Math.floor((T-d)/DAY); }
+// One delay per half year is forgiven: it does not break the streak and does not count toward it.
+function streakInfo(c){
+  if (!c.weeks) return null;
+  const P = c.weeks*7, lim = P + tolDays(P);
+  const ds = cutDates(c).map(parse); if (!ds.length) return null;
+  const forgiven = [];
+  const late = at => { if (forgiven.some(f=>Math.abs(f-at) < 182*DAY)) return false; forgiven.push(at); return true; };
+  let streak = 0;
+  const inWeek = (prev, at) => at <= Math.max(satOf(prev + P*DAY), prev + lim*DAY);
+  if (!inWeek(ds[ds.length-1], T) && !late(T)) return {streak:0, forgiven:forgiven.length};
+  for (let i=ds.length-1; i>0; i--){
+    if (inWeek(ds[i-1], ds[i])) streak++;
+    else if (!late(ds[i])) break;
+  }
+  return {streak, forgiven:forgiven.length};
+}
+const ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const ICON_CROWN = '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+const ICON_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function lateChecked(c){ const d = dueDate(c); return !!(d!=null && c.lateCheckedFor===iso(d)) || !!(missedInfo(c) && c.missChecked); }
+function lateMark(c){
+  if (!(lateBy(c)>=1 || missedInfo(c))) return "";
+  const done = lateChecked(c);
+  return `<button type="button" class="lm${done?" done":""}" data-open="${esc(c.id)}" title="${done?"באיחור, נבדק":"לא הגיע בזמן שלו"}" aria-label="${done?"באיחור, נבדק":"לא הגיע בזמן שלו"}">${ICON_CLOCK}</button>`;
+}
+function loyalBadge(c){
+  const s = streakInfo(c); if (!s) return "";
+  if (s.streak >= 24) return ` <span class="bdg crown" title="כתר כסף: ${s.streak} תספורות ברצף בזמן">${ICON_CROWN}</span>`;
+  if (s.streak >= 10) return ` <span class="bdg star" title="כוכב: ${s.streak} תספורות ברצף בזמן">${ICON_STAR}</span>`;
+  return "";
+}
+
+// ---------- small helpers
+function avatar(c, cls){
+  let h=0; for (const ch of c.name) h=(h*31+ch.charCodeAt(0))%360;
+  const h1 = 150 + (h%90), h2 = h1+35;
+  const parts = c.name.trim().split(/\s+/);
+  const ini = (parts[0]||"")[0] + (parts[1]? parts[1][0] : "");
+  return `<span class="avatar" style="background:linear-gradient(135deg,hsl(${h1} 58% 46%),hsl(${h2} 62% 42%))">${esc(ini)}</span>`;
+}
+function wk(c){ return c.weeks ? (c.weeks==1?"כל שבוע":"כל "+c.weeks+" שבועות") : "—"; }
+let toastT;
+function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{el.hidden=true;},2800); }
+function normPhone(raw){
+  let d = String(raw||"").replace(/\D/g,"");
+  if (!d) return {ok:true, value:""};
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("9720")) d = "972" + d.slice(4);
+  if (d.startsWith("0")) d = "972" + d.slice(1);
+  else if (!d.startsWith("972") && (d.length===9 || d.length===8)) d = "972" + d;
+  const ok = d.startsWith("972") && (d.length===12 || d.length===11);
+  return {ok, value:d};
+}
+function phoneHint(inp, out){
+  const r = normPhone(inp.value);
+  out.classList.toggle("bad", !r.ok);
+  out.textContent = !inp.value.trim() ? "" : r.ok ? "יישמר כ: "+r.value : "המספר לא נראה ישראלי תקין. בדוק שיש 10 ספרות, למשל 052-123-4567.";
+}
+
+// ---------- tabs
+const TABS = ["home","clients","stats","prefs"];
+function showTab(t){
+  if (typeof closePanelNow==='function') closePanelNow();
+  if (!TABS.includes(t)) t = "home";
+  TABS.forEach(x=>{ $("tab-"+x).classList.toggle("on", x===t); });
+  document.querySelectorAll("#nav [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
+  try { history.replaceState(null,"","#"+t); } catch(e){}
+  window.scrollTo(0,0);
+  syncInds();
+}
+$("nav").addEventListener("click", e=>{ const b=e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+window.addEventListener("hashchange", ()=>showTab(location.hash.slice(1)));
+function applyHomeView(){}
+
+function moveInd(box, btn){ const ind = box && box.querySelector(":scope > .ind"); if(!ind||!btn||!btn.offsetWidth) return; ind.style.left=btn.offsetLeft+"px"; ind.style.top=btn.offsetTop+"px"; ind.style.width=btn.offsetWidth+"px"; ind.style.height=btn.offsetHeight+"px"; ind.style.opacity=1; }
+function syncInds(){ moveInd($("nav"), document.querySelector("#nav [data-tab].on")); moveInd($("modeSeg"), document.querySelector("#modeSeg button.on")); moveInd($("statSeg"), document.querySelector("#statSeg button.on")); moveInd($("clientSeg"), document.querySelector("#clientSeg button.on")); }
+window.addEventListener("resize", syncInds);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncInds);
+
+// ---------- HOME
+const DN = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+function renderHome(){
+  $("satLabel").textContent = "\u2066"+fmt(SUN)+"–"+fmt(SUN+6*DAY)+"\u2069";
+  $("heroLbl").textContent = "צריכים להסתפר";
+  $("wkNote").textContent = weekOffset===0 ? "הרשימה לפי התאריך של היום: עד מוצ״ש היא מציגה את השבוע הקרוב, ומחצות במוצ״ש היא עוברת לשבוע שאחריו. אפשר לדפדף בין שבועות עם החצים." : "מציג שבוע אחר מהרגיל.";
+  $("wk-today").hidden = weekOffset===0;
+  const dueAll = clients.filter(dueByRhythm).sort((a,b)=>dueDateInWindow(a)-dueDateInWindow(b));
+  const expAll = dueAll.filter(inExperiment);
+  const holdSet = new Set(expAll.filter(isHold).map(c=>c.id));
+  const logged = expAll.length>0 && expAll.every(remindLogged);
+  const dueRow = (c, extra) => `<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-due">${DN[new Date(dueDateInWindow(c)).getUTCDay()]} ${fmt(dueDateInWindow(c))}</span>${extra||""}${c.phone?`<span class="num">${esc(c.phone)}</span>`:""}</div>`;
+  const gMsg = expAll.filter(c=>!holdSet.has(c.id)), gHold = expAll.filter(c=>holdSet.has(c.id)), gOther = dueAll.filter(c=>!inExperiment(c));
+  const why = c => !c.phone ? '<span class="pill p-warn">אין טלפון</span>' : c.noWa ? '<span class="pill p-warn">אין ווצאפ</span>' : skippedWeek(c) ? '<span class="pill p-miss">הוצא מהבדיקה השבוע</span>' : c.weeks===1 ? '<span class="pill p-miss">כל שבוע</span>' : "";
+  const grp = (title, note, list, extra) => `<div class="bar"><span><b>${title}</b> <span class="meta">· ${list.length}</span></span></div>${note?`<p class="note" style="padding:8px 16px 0">${note}</p>`:""}${list.length ? list.map(c=>dueRow(c, extra?extra(c):"")).join("") : '<div class="empty">אין.</div>'}`;
+  $("dueList").innerHTML = dueAll.length ? [
+    grp("מקבלים הודעה", "", gMsg),
+    grp("קבוצת השוואה, לא מקבלים הודעה", "הוגרלו השבוע. לא לשלוח להם, כדי שאפשר יהיה לבדוק אם ההודעות עובדות.", gHold),
+    grp("בלי הודעה מסיבה אחרת", "", gOther, why)
+  ].join("") : `<div class="empty">אף לקוח רשום לא צריך תזכורת השבוע.</div>`;
+  const nWeekly = dueAll.filter(c=>c.weeks===1).length, nNoPhone = dueAll.filter(c=>c.weeks>=2 && !c.phone).length;
+  const remind = expAll.filter(c=>!holdSet.has(c.id));
+  $("heroN").textContent = dueAll.length;
+  $("heroChips").textContent = `${remind.length} מקבלים הודעה · ${holdSet.size} בקבוצת השוואה · ${nWeekly} כל שבוע`+(nNoPhone?` · ${nNoPhone} בלי טלפון`:"");
+  $("paste").textContent = remind.map(c=>[c.name,c.phone,c.weeks,c.lastCut].join(",")).join("\n") || "אף לקוח לא צריך תזכורת השבוע.";
+  $("pasteCount").textContent = remind.length+" לקוחות למוצ״ש "+fmt(SAT)+(logged?" · נרשם בניסוי":"");
+
+  // forecast
+  const reg = clients.filter(c=>c.weeks && c.lastCut);
+  const weeks = [0,1,2,3].map(i=>({start:SUN+i*7*DAY, days:[[],[],[],[],[],[],[]]}));
+  const end = SUN+28*DAY;
+  for (const c of reg){
+    const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P;
+    while (t<SUN) t+=P;
+    for (; t<end; t+=P){ const wi=Math.floor((t-SUN)/(7*DAY)); weeks[wi].days[new Date(t).getUTCDay()].push({c,t}); }
+  }
+  lastWeeks = weeks;
+  $("fcMeta").textContent = `לפי הקצב של כל לקוח קבוע, ${reg.length} מתוך ${clients.length} לקוחות עם תדירות. לחץ על מספר כדי לראות מי הלקוחות.`;
+  const fcBtn = (n, key) => n ? `<button type="button" class="fc-btn${fcSel===key?" on":""}" data-fc="${key}">${n}</button>` : "·";
+  $("fcBody").innerHTML = weeks.map((w,wi)=>{
+    const tot=w.days.reduce((a,b)=>a+b.length,0);
+    return `<tr><td class="n">${fmt(w.start)}–${fmt(w.start+6*DAY)}</td><td class="n">${fcBtn(tot, wi+":all")}</td>${[0,1,2,3,4,5].map(d=>`<td class="n">${fcBtn(w.days[d].length, wi+":"+d)}</td>`).join("")}</tr>`;
+  }).join("");
+  renderFcDetail();
+
+  // late: due date already passed and no cut since
+  const lateAll0 = clients.filter(c=>lateBy(c)>=1).sort((a,b)=>lateBy(b)-lateBy(a));
+  const nChk = lateAll0.filter(lateChecked).length;
+  const lateAll = showCheckedLate ? lateAll0 : lateAll0.filter(c=>!lateChecked(c));
+  const lostN = lateAll.filter(isLost).length;
+  $("lateNote").innerHTML = esc(`${lateAll0.length-nChk} לקוחות שהתור שלהם לפי הקצב כבר עבר, עדיין לא הסתפרו ועוד לא נבדקו. ${lostN} מהם כבר נחשבים אבודים.`) + (nChk ? ` <button type="button" class="x" id="lateShowChk" style="color:var(--acc-ink)">${showCheckedLate?"הסתר":"הצג"} ${nChk} שנבדקו</button>` : "");
+  $("lateList").innerHTML = lateAll.length ? lateAll.map(c=>{
+    const d = lateBy(c), due = dueDate(c);
+    return `<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">באיחור ${d} ${d===1?"יום":"ימים"}</span>${isLost(c)?'<span class="pill p-miss">אבוד</span>':""}<span class="num">היה אמור ב-${fmt(due)} · ${wk(c)}</span>${lateChecked(c)?'<span class="pill p-ok">נבדק</span>':`<button type="button" class="btn ghost sm" data-lchk="${esc(c.id)}" style="margin-inline-start:auto">נבדק</button>`}</div>`;
+  }).join("") : `<div class="empty">כל הלקוחות עם תדירות הגיעו בזמן.</div>`;
+  HS.late = lateAll.length; HS.lateTop = lateAll.length ? lateBy(lateAll[0]) : 0;
+
+  // lost
+  $("lostNote").textContent = `${S.lostWeeks} שבועות ומעלה בלי תספורת, וגם לפחות שבועיים אחרי התור הצפוי לפי הקצב של הלקוח. חיילים: מעל ${S.soldierLostWeeks} שבועות. את נוסח ההודעה אפשר לערוך בהגדרות.`;
+  const lost = clients.filter(isLost).sort((a,b)=>parse(a.lastCut)-parse(b.lastCut));
+  $("lostList").innerHTML = lost.length ? lost.map(c=>{
+    const w = Math.floor((T-parse(c.lastCut))/DAY/7);
+    const sent = lostSentGet(c.id);
+    const wa = c.phone ? `<a class="btn-wa${sent?" done":""}" data-wa="${esc(c.id)}" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(lostText(c))}" target="_blank" rel="noopener">${sent?"נשלח, שלח שוב":"שלח הודעה"}</a>` : `<span class="pill p-miss">אין טלפון</span>`;
+    return `<div class="lost-item${sent?" sent":""}"><div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">${w} שבועות</span><span class="num">אחרונה ${fmt(parse(c.lastCut))}</span>${wa}<button type="button" class="btn ghost sm" data-arch="${esc(c.id)}" title="העבר ללקוחות ישנים">לישנים</button></div></div>`;
+  }).join("") : `<div class="empty">אין לקוחות אבודים כרגע.</div>`;
+  HS.lost = lost.length; HS.remind = remind.length;
+  renderWeekFocus(); renderTiles();
+}
+let HS = {late:0, lateTop:0, lost:0, remind:0}, wfSel = null, openPanelKey = null;
+const DFULL = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function renderWeekFocus(){
+  const w = lastWeeks[0]; if (!w) return;
+  if (wfSel==null){ const ti = Math.floor((T - w.start)/DAY); wfSel = (ti>=0 && ti<7) ? ti : w.days.findIndex(d=>d.length) ; if (wfSel<0) wfSel = 0; }
+  const day = w.days[wfSel].slice().sort((a,b)=>a.c.name.localeCompare(b.c.name,"he"));
+  $("wfName").textContent = DFULL[wfSel]+" "+fmt(w.start+wfSel*DAY);
+  $("wfNum").textContent = day.length+" לקוחות";
+  $("wfStrip").innerHTML = w.days.map((d,i)=>`<button type="button" data-wd="${i}" class="${i===wfSel?"on":""}${d.length?"":" zero"}" aria-label="${DFULL[i]} ${d.length}"><span class="k">${d.length}</span><span style="font-size:.72rem">${DN[i]}</span></button>`).join("");
+  $("wfList").innerHTML = day.length ? day.map(({c})=>`<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-ok">${wk(c)}</span>${c.phone?`<span class="num">${esc(c.phone)}</span>`:'<span class="pill p-warn">אין טלפון</span>'}</div>`).join("") : `<div class="empty">אין לקוחות צפויים ביום הזה.</div>`;
+}
+function monthVisits(){ const k = iso(T).slice(0,7); return visits.filter(v=>v.date && v.date.startsWith(k)).length; }
+function tileData(){
+  const fcTot = lastWeeks.reduce((a,w)=>a+w.days.reduce((x,d)=>x+d.length,0),0);
+  const oldN = ALL.filter(c=>c.archived).length;
+  return {
+    sat:{t:"השבוע", n:Number($("heroN").textContent)||0, s:HS.remind+" מקבלים הודעה במוצ״ש", el:"hv-sat"},
+    late:{t:"באיחור", n:HS.late, s:HS.late?`הכי ותיק −${HS.lateTop} ימים`:"כולם בזמן", red:HS.late>0, el:"hv-late"},
+    lost:{t:"אבודים", n:HS.lost, s:"לפי ההגדרות שלך", el:"hv-lost"},
+    old:{t:"לקוחות ישנים", n:oldN, s:"בארכיון", el:"hv-old"},
+    fc:{t:"תחזית", n:fcTot, s:"4 השבועות הקרובים", el:"hv-fc"},
+    month:{t:MONTHS[new Date(T).getUTCMonth()], n:monthVisits(), s:"תספורות החודש", el:null}
+  };
+}
+function renderTiles(){
+  const D = tileData();
+  $("copyHero").textContent = HS.remind ? "העתק "+HS.remind+" הודעות" : "אין הודעות השבוע"; $("copyHero").disabled = !HS.remind;
+  $("tiles").innerHTML = ["late","lost","old"].map(k=>[k,D[k]]).map(([k,d])=>`<button type="button" class="tile metal${d.red?" red":""}${k===openPanelKey?" lift":""}" data-panel="${k}"><b>${esc(d.t)}</b><span class="k">${d.n}</span><small>${esc(d.s)}</small></button>`).join("");
+  const old = ALL.filter(c=>c.archived).sort((a,b)=>(b.lastCut||"").localeCompare(a.lastCut||""));
+  $("oldList").innerHTML = old.length ? old.map(c=>`<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}</span><span class="num">${c.lastCut?"אחרונה "+fmt(parse(c.lastCut)):"אין תספורת"}</span>${c.phone?`<span class="num">${esc(c.phone)}</span>`:""}</div>`).join("") : `<div class="empty">עוד אין לקוחות ישנים. מעבירים לכאן מהכרטיס של הלקוח או מרשימת האבודים.</div>`;
+  if (openPanelKey){ fillPanelHead(openPanelKey); const nt = $("tiles").querySelector(`[data-panel="${openPanelKey}"]`); if (nt) panelTile = nt; }
+}
+function fillPanelHead(k){
+  const d = tileData()[k]; if (!d) return;
+  $("pTitle").textContent = d.t; $("pNum").textContent = d.n; $("pSub").textContent = d.s;
+  $("ph").classList.toggle("red", !!d.red);
+}
+let panelTile = null, panelAnim = null;
+const RM = (()=>{ try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } })();
+function tileTransform(){
+  const f = $("flipper"), t = panelTile; if (!t || !t.isConnected) return "translateY(40px) scale(.5) rotateY(180deg)";
+  const r = t.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  const dx = (r.left + r.width/2) - (fr.left + fr.width/2), dy = (r.top + r.height/2) - (fr.top + fr.height/2);
+  return `translate(${dx}px, ${dy}px) scale(${r.width/fr.width}, ${r.height/fr.height}) rotateY(180deg)`;
+}
+function openPanel(k, tileEl){
+  const d = tileData()[k]; if (!d) return;
+  if (k==="month"){ showTab("stats"); return; }
+  closePanelNow();
+  openPanelKey = k; fillPanelHead(k); panelTile = tileEl || null;
+  const f = $("flipper"), s = $("fscrim");
+  s.hidden = false; document.body.style.overflow = "hidden";
+  const from = tileTransform();
+  if (panelTile) panelTile.classList.add("lift");
+  const fill = () => {
+    const el = $(d.el); el.hidden = false; el.style.display = "grid";
+    $("pbody").appendChild(el);
+    if (!RM) $("pbody").animate([{opacity:0, transform:"translateY(8px)"},{opacity:1, transform:"none"}], {duration:200, easing:"ease-out"});
+  };
+  if (RM){ fill(); return; }
+  s.animate([{opacity:0},{opacity:1}], {duration:260, easing:"ease-out"});
+  panelAnim = f.animate([{transform: from}, {transform: "none"}], {duration:640, easing:"cubic-bezier(.2,.8,.2,1)"});
+  panelAnim.onfinish = () => { panelAnim = null; if (openPanelKey===k) fill(); };
+}
+function closePanelNow(){
+  if (!openPanelKey) return;
+  if (panelAnim){ panelAnim.cancel(); panelAnim = null; }
+  const store = $("panelStore");
+  [...$("pbody").children].forEach(ch=>store.appendChild(ch));
+  $("fscrim").hidden = true; openPanelKey = null; document.body.style.overflow = "";
+  document.querySelectorAll(".lift").forEach(el=>el.classList.remove("lift")); panelTile = null;
+}
+function closePanel(){
+  if (!openPanelKey || panelAnim) return;
+  if (RM){ closePanelNow(); return; }
+  const store = $("panelStore");
+  [...$("pbody").children].forEach(ch=>store.appendChild(ch));
+  const f = $("flipper"), s = $("fscrim");
+  if (panelTile && !panelTile.isConnected) panelTile = $("tiles").querySelector(`[data-panel="${openPanelKey}"]`) || (openPanelKey==="sat" ? $("hero") : null);
+  if (panelTile) panelTile.classList.add("lift");
+  const to = tileTransform();
+  s.animate([{opacity:1},{opacity:0}], {duration:420, easing:"ease-in", fill:"forwards"});
+  panelAnim = f.animate([{transform:"none"},{transform: to}], {duration:460, easing:"cubic-bezier(.5,0,.3,1)", fill:"forwards"});
+  panelAnim.onfinish = () => { panelAnim = null; s.getAnimations().forEach(a=>a.cancel()); f.getAnimations().forEach(a=>a.cancel()); closePanelNow(); };
+}
+$("tiles").addEventListener("click", e=>{ const b = e.target.closest("[data-panel]"); if (b) openPanel(b.dataset.panel, b); });
+$("pClose").addEventListener("click", closePanel);
+$("fscrim").addEventListener("click", e=>{ if (e.target.id==="fscrim") closePanel(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && openPanelKey && $("backdrop").hidden) closePanel(); });
+$("copyHero").addEventListener("click", e=>{ const b=e.currentTarget, t=b.textContent; $("copyBtn").click(); b.textContent="הועתק"; setTimeout(()=>{ b.textContent=t; }, 1800); });
+$("listHero").addEventListener("click", ()=>openPanel("sat", $("hero")));
+$("wfStrip").addEventListener("click", e=>{ const b = e.target.closest("[data-wd]"); if (b){ wfSel = Number(b.dataset.wd); renderWeekFocus(); } });
+$("wfList").addEventListener("click", openFromRow);
+$("oldList").addEventListener("click", openFromRow);
+function renderFcDetail(){
+  const box = $("fcDetail");
+  if (!fcSel){ box.hidden = true; return; }
+  const [wi, d] = fcSel.split(":");
+  const w = lastWeeks[Number(wi)];
+  if (!w){ box.hidden = true; return; }
+  let items = [];
+  if (d==="all") w.days.forEach(a=>items.push(...a)); else items = [...w.days[Number(d)]];
+  items.sort((a,b)=>a.t-b.t || a.c.name.localeCompare(b.c.name,"he"));
+  const title = d==="all" ? "השבוע של "+fmt(w.start)+"–"+fmt(w.start+6*DAY) : "יום "+DN[Number(d)]+" "+fmt(w.start+Number(d)*DAY);
+  box.hidden = false;
+  box.innerHTML = `<div class="bar"><span><strong>${esc(title)}</strong> · ${items.length} לקוחות</span><button type="button" class="btn ghost sm" id="fc-close">סגור</button></div>` +
+    items.map(({c,t})=>`<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-due">${DN[new Date(t).getUTCDay()]} ${fmt(t)}</span><span class="pill p-ok">${wk(c)}</span>${c.phone?`<span class="num">${esc(c.phone)}</span>`:'<span class="pill p-warn">אין טלפון</span>'}</div>`).join("");
+}
+$("fcBody").addEventListener("click", e=>{ const b=e.target.closest("[data-fc]"); if(!b) return; fcSel = fcSel===b.dataset.fc ? null : b.dataset.fc; renderHome(); });
+$("fcDetail").addEventListener("click", e=>{ if (e.target.closest("#fc-close")){ fcSel=null; renderHome(); return; } openFromRow(e); });
+$("dueList").addEventListener("click", openFromRow);
+$("lateList").addEventListener("click", async e=>{
+  const b = e.target.closest("[data-lchk]");
+  if (b){
+    const c = ALL.find(x=>x.id===b.dataset.lchk); if (!c || !DB) return;
+    const v = iso(dueDate(c)); b.disabled = true;
+    try { await DB.collection("clients").doc(c.id).update({lateCheckedFor:v}); c.lateCheckedFor = v; renderAll(); toast("סומן כנבדק: "+c.name); } catch(err){ toast("הסימון נכשל. נסה שוב."); b.disabled=false; }
+    return;
+  }
+  openFromRow(e);
+});
+$("lateNote").addEventListener("click", e=>{ if (e.target.id==="lateShowChk"){ showCheckedLate=!showCheckedLate; renderHome(); } });
+$("lostList").addEventListener("click", e=>{
+  const a = e.target.closest("a[data-wa]");
+  if (a){ lostSentSet(a.dataset.wa).then(()=>{ renderHome(); renderStats(); }); return; }
+  const ab = e.target.closest("[data-arch]");
+  if (ab){
+    const c = ALL.find(x=>x.id===ab.dataset.arch); if (!c || !DB) return; ab.disabled = true;
+    DB.collection("clients").doc(c.id).update({archived:true}).then(()=>{ c.archived = true; renderAll(); toast("הועבר ללקוחות ישנים: "+c.name); }).catch(()=>{ toast("הפעולה נכשלה."); ab.disabled=false; });
+    return;
+  }
+  openFromRow(e);
+});
+async function toggleBook(id, btn){
+  const c = ALL.find(x=>x.id===id); if (!c) return;
+  if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
+  const v = isBooked(c) ? null : iso(SAT); if (btn) btn.disabled = true;
+  try { await DB.collection("clients").doc(c.id).update({bookedFor:v}); c.bookedFor = v; renderAll(); toast(v ? c.name+" קבע תור. הוא לא יקבל תזכורת השבוע." : c.name+" חזר לרשימת התזכורות."); }
+  catch(err){ toast("השמירה נכשלה. נסה שוב."); if (btn) btn.disabled = false; }
+}
+function openFromRow(e){ const bk = e.target.closest("[data-book]"); if (bk){ e.stopPropagation(); toggleBook(bk.dataset.book, bk); return; } const r=e.target.closest("[data-open]"); if (r && !e.target.closest("a")) openEdit(r.dataset.open); }
+function stepWeek(n){ setWeek(n); fcSel=null; wfSel=null; renderHome(); }
+$("wk-prev").addEventListener("click", ()=>stepWeek(weekOffset-1));
+$("wk-next").addEventListener("click", ()=>stepWeek(weekOffset+1));
+$("wk-today").addEventListener("click", ()=>stepWeek(0));
+$("copyBtn").addEventListener("click", async e=>{
+  const text = $("paste").textContent, b = e.currentTarget;
+  try { await navigator.clipboard.writeText(text); b.textContent="הועתק"; }
+  catch { const r=document.createRange(); r.selectNodeContents($("paste")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="סמנתי, העתק ידנית"; }
+  setTimeout(()=>b.textContent="העתק",2000);
+  // copying the list = this week's batch is going out: record who got a message and who is in the comparison group
+  try {
+    const list = clients.filter(c=>dueByRhythm(c) && inExperiment(c));
+    const n = await logReminderBatch(list);
+    if (n) { renderHome(); renderStats(); toast("נרשמו "+n+" לקוחות בניסוי"); }
+  } catch(err){ toast("הרשימה הועתקה, אבל הרישום בניסוי נכשל. לחץ העתק שוב."); }
+});
+
+// ---------- CLIENTS
+const FIDS = ["f-q","f-weeks","f-due","f-phone","f-from","f-to","f-ago"];
+function fv(id){ return $(id).value; }
+function filterActive(){ return FIDS.some(id=>fv(id)); }
+function passesFilter(c){
+  const q = fv("f-q").trim();
+  if (q){
+    const digits = q.replace(/\D/g,"");
+    const inName = c.name.includes(q) || (c.notes||"").includes(q);
+    const inPhone = digits.length>=3 && c.phone && (c.phone.includes(digits) || ("0"+c.phone.slice(3)).includes(digits));
+    if (!inName && !inPhone) return false;
+  }
+  const w = fv("f-weeks");
+  if (w==="none" && c.weeks) return false;
+  if (w && w!=="none"){ if (!c.weeks) return false; if (w==="5" ? c.weeks<5 : Number(c.weeks)!==Number(w)) return false; }
+  const ph = fv("f-phone");
+  if (ph==="yes" && !c.phone) return false;
+  if (ph==="no" && c.phone) return false;
+  const from = fv("f-from"), to = fv("f-to");
+  if ((from||to) && !c.lastCut) return false;
+  if (from && c.lastCut < from) return false;
+  if (to && c.lastCut > to) return false;
+  const ago = fv("f-ago");
+  if (ago){ if (!c.lastCut || (T-parse(c.lastCut))/DAY <= Number(ago)) return false; }
+  const due = fv("f-due");
+  if (due==="missed"){ if (!missedInfo(c)) return false; }
+  else if (due){
+    if (!c.weeks || !c.lastCut) return false;
+    if (due==="late"){ if ((T-parse(c.lastCut))/DAY <= c.weeks*7) return false; }
+    else {
+      const start = due==="week" ? SUN : SUN+7*DAY;
+      const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P; while(t<start) t+=P;
+      if (t > start+6*DAY) return false;
+    }
+  }
+  return true;
+}
+FIDS.forEach(id=>{ const el=$(id); el.addEventListener(el.tagName==="SELECT"?"change":"input", renderClients); });
+$("f-clear").addEventListener("click", ()=>{ FIDS.forEach(id=>$(id).value=""); renderClients(); });
+$("f-toggle").addEventListener("click", ()=>{ $("f-panel").hidden = !$("f-panel").hidden; });
+function renderClients(){
+  const base = clientView==="old" ? ALL.filter(c=>c.archived) : clients;
+  const ob = document.querySelector('#clientSeg [data-cv="old"]'); if (ob) ob.textContent = "לקוחות ישנים"+(ALL.length-clients.length ? " "+(ALL.length-clients.length) : "");
+  const sorted = [...base].sort((a,b)=>(b.lastCut||"").localeCompare(a.lastCut||"") || a.name.localeCompare(b.name,"he"));
+  const all = sorted.filter(passesFilter);
+  const W = lastWeek(), missAll = clients.filter(missedInfo), missChk = missAll.filter(c=>c.missChecked).length;
+  $("clientCount").textContent = clientView==="old" ? (ALL.length-clients.length)+" לקוחות ישנים. לא נספרים ברשימות, בתזכורות ובנתונים. ההיסטוריה שלהם נשמרת." : clients.length+" לקוחות פעילים · "+missAll.length+" לא הגיעו (⁦"+fmt(W.start)+"–"+fmt(W.end)+"⁩)"+(missChk?" · "+missChk+" נבדקו":"");
+  $("f-count").textContent = filterActive() ? `מוצגים ${all.length} מתוך ${base.length}` : "";
+  $("clist").innerHTML = all.length ? all.map(c=>{
+    const nd = nextDue(c), mi = missedInfo(c);
+    const star = lateMark(c);
+    return `<div class="crow" data-open="${esc(c.id)}" tabindex="0" role="button">${avatar(c)}
+      <span class="cn">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}${c.price!=null?' <span class="pill p-ok">'+money(c.price)+'</span>':""}${absBadges(c.id)}</span>
+      <span class="cs">${c.lastCut?"אחרונה "+fmt(parse(c.lastCut)):"אין תספורת"} · ${wk(c)}${nd?" · הבאה "+fmt(nd):""}${c.phone?"":" · בלי טלפון"}</span>
+      <span class="cols">${c.lastCut?fmt(parse(c.lastCut)):"—"}</span><span class="cols">${wk(c)}</span><span class="cols">${nd?fmt(nd):"—"}</span><span class="cols ph">${c.phone?esc(c.phone):'<span class="pill p-miss">חסר</span>'}</span>
+      <span class="cx">${star}</span></div>`;
+  }).join("") : `<div class="empty">${clientView==="old" ? "אין לקוחות ישנים. מעבירים לקוח לכאן מהכרטיס שלו או מרשימת האבודים." : clients.length ? "אין לקוחות שמתאימים לסינון." : "אין לקוחות עדיין. לחץ על הכפתור + כדי להוסיף."}</div>`;
+}
+$("clientSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-cv]"); if(!b) return; clientView=b.dataset.cv; document.querySelectorAll("#clientSeg button").forEach(x=>x.classList.toggle("on",x===b)); renderClients(); syncInds(); });
+$("clist").addEventListener("click", e=>{ const r=e.target.closest("[data-open]"); if (r) openEdit(r.dataset.open); });
+$("clist").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ const r=e.target.closest("[data-open]"); if (r){ e.preventDefault(); openEdit(r.dataset.open); } } });
+
+// ---------- SHEET
+function openSheet(html){ $("sheet").innerHTML = '<div class="grab"></div>'+html; $("backdrop").hidden=false; $("sheet").scrollTop=0; document.body.style.overflow="hidden"; }
+function closeSheet(){ $("backdrop").hidden=true; $("sheet").innerHTML=""; editingId=null; armedDelete=false; document.body.style.overflow=""; }
+$("backdrop").addEventListener("click", e=>{ if (e.target===$("backdrop")) closeSheet(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("backdrop").hidden) closeSheet(); });
+const WEEK_OPTS = sel => ['<option value="">לא ידוע</option>'].concat([1,2,3,4,5,6,8].map(w=>`<option value="${w}" ${Number(sel)===w?"selected":""}>${w===1?"כל שבוע":"כל "+w+" שבועות"}</option>`)).join("");
+const svcOpts = sel => S.services.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?"selected":""}>${esc(s.name)}</option>`).join("");
+
+function visitsOf(id){ return visits.filter(v=>v.client===id).sort((a,b)=>(b.date||"").localeCompare(a.date||"")); }
+function missBlockHtml(c){
+  const mi = missedInfo(c);
+  if (!mi){
+    if (!(lateBy(c)>=1)) return "";
+    return `<div class="box"><h4>באיחור ${lateBy(c)} ימים</h4><label class="chk"><input type="checkbox" id="late-checked" ${lateChecked(c)?"checked":""}> נבדק (יוצא מרשימת "באיחור", הסימון נשאר)</label></div>`;
+  }
+  return `<div class="box"><h4>לא הגיע בשבוע שעבר</h4>
+    <label class="chk"><input type="checkbox" id="miss-checked" ${c.missChecked?"checked":""}> נבדק</label>
+    <label class="f full">למה לא הגיע (תאריך התור: ${fmt(mi)})<textarea id="miss-note" rows="2" placeholder="למשל: ביטל, שכח, לא ענה לוואטסאפ">${esc(c.missNote||"")}</textarea></label></div>`;
+}
+const ABS_LBL = {cancel:"ביטל עד 24 שעות לפני", noshow:"הברזה"};
+function absCounts(id){ const l=absences.filter(a=>a.client===id); return {cancel:l.filter(a=>a.type==="cancel").length, noshow:l.filter(a=>a.type==="noshow").length}; }
+function absBadges(id){ const k=absCounts(id); return (k.noshow?` <span class="pill p-warn" title="הברזות">הברזות ${k.noshow}</span>`:"")+(k.cancel?` <span class="pill p-due" title="ביטולים עד 24 שעות לפני">ביטולים ${k.cancel}</span>`:""); }
+function absBoxHtml(c){
+  const mi = missedInfo(c);
+  const list = absences.filter(a=>a.client===c.id).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,8).map(a=>`<div class="vrow"><span>${fmt(parse(a.date))} · ${ABS_LBL[a.type]||a.type}${a.note?" · "+esc(a.note):""}</span><button type="button" class="x" data-del-abs="${esc(a.id)}">מחק</button></div>`).join("");
+  return `<div class="box"><h4>הברזות וביטולים</h4><div class="minis" style="margin-bottom:6px"><div class="mini"><b>${absCounts(c.id).noshow}</b><span>הברזות</span></div><div class="mini"><b>${absCounts(c.id).cancel}</b><span>ביטולים עד 24 שעות לפני</span></div></div><div class="fields">
+    <label class="f">תאריך התור<input id="a-date" type="date" value="${mi?iso(mi):iso(T)}"></label>
+    <label class="f">מה קרה<select id="a-type"><option value="cancel">ביטל עד 24 שעות לפני</option><option value="noshow">הברזה (לא הגיע)</option></select></label>
+    <label class="f full">הערה<input id="a-note" type="text" placeholder="למשל: חולה, שכח, לא ענה"></label></div>
+    <div><button type="button" class="btn ghost" data-act="abs">רשום</button></div>${list?`<div class="vh">${list}</div>`:""}</div>`;
+}
+function showDelVisit(vid){
+  const v = visits.find(x=>x.id===vid), c = ALL.find(x=>x.id===editingId); if(!v||!c) return;
+  const affects = v.date===c.lastCut;
+  const rest = visitsOf(c.id).filter(x=>x.id!==vid);
+  $("delVisitBox").innerHTML = `<div class="box"><b>למחוק את התספורת של ${fmt(parse(v.date))}?</b>
+    ${affects?`<label class="f">תאריך התספורת האחרונה אחרי המחיקה<input id="dv-date" type="date" value="${esc(rest[0]?rest[0].date:"")}"></label><div class="meta">אם תשאיר ריק, ללקוח לא תהיה תספורת אחרונה רשומה.</div>`:`<div class="meta">התספורת האחרונה של הלקוח לא תשתנה.</div>`}
+    <div style="display:flex;gap:8px"><button type="button" class="btn danger armed" data-act="dv-yes" data-id="${esc(vid)}">מחק תספורת</button><button type="button" class="btn ghost" data-act="dv-no">ביטול</button></div></div>`;
+}
+function openEdit(id){
+  const c = ALL.find(x=>x.id===id); if(!c) return;
+  editingId = id; armedDelete = false;
+  const svc = svcById(S.defaultServiceId), pr = priceFor(c, svc, iso(T));
+  const vh = visitsOf(id).slice(0,6).map(v=>`<div class="vrow"><span>${fmt(parse(v.date))} · ${esc(v.serviceName||"תספורת")}${v.paid!=null?" · שולם "+money(v.paid):v.price!=null?" · "+money(v.price):""}</span><button type="button" class="x" data-del-visit="${esc(v.id)}">מחק</button></div>`).join("");
+  openSheet(`
+    <div class="sh-head">${avatar(c)}<div style="flex:1;min-width:0"><h3>${esc(c.name)}${loyalBadge(c)}</h3><div class="meta">${c.lastCut?"תספורת אחרונה "+fmt(parse(c.lastCut)):"אין תספורת רשומה"} · ${wk(c)}</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    ${c.phone?`<a class="btn sm" style="display:inline-block;text-decoration:none;margin-bottom:6px" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">פתח בוואטסאפ</a>`:""}
+    <div class="seg stabs" id="stabs"><button type="button" data-stab="cut" class="on">תספורת</button><button type="button" data-stab="info">פרטים</button><button type="button" data-stab="beh">התנהגות${(lateBy(c)>=1||missedInfo(c))?" ·":""}</button></div>
+    <div data-sec="cut">
+    <div class="box" id="logBox"><h4>רשום תספורת</h4>
+      <div class="fields">
+        <label class="f">תאריך<input id="v-date" type="date" value="${iso(T)}"></label>
+        <label class="f">שירות<select id="v-svc">${svcOpts(S.defaultServiceId)}</select></label>
+        <label class="f">מחיר<input id="v-price" type="number" inputmode="decimal" min="0" value="${pr!=null?pr:""}" placeholder="לא הוגדר"></label>
+        <label class="f">שולם<input id="v-paid" type="number" inputmode="decimal" min="0" value="${pr!=null?pr:""}" placeholder="כמה שילם"></label>
+      </div>
+      <div><button type="button" class="btn" data-act="log">רשום</button></div>
+      ${vh?`<div class="vh">${vh}</div>`:""}<div id="delVisitBox"></div>
+    </div>
+    </div>
+    <div data-sec="beh" hidden>
+    ${(()=>{ const s=streakInfo(c); if(!s) return ""; const next = s.streak>=24 ? "יש לו כתר כסף" : s.streak>=10 ? `עוד ${24-s.streak} לכתר כסף` : `עוד ${10-s.streak} לכוכב`; return `<div class="streak">רצף בזמן: <b>${s.streak}</b> תספורות · ${next}${s.forgiven?" · השתמש בדחייה של חצי השנה":""}${lateBy(c)>=1?` · באיחור ${lateBy(c)} ימים`:""}</div>`; })()}
+    ${missBlockHtml(c)}
+    ${absBoxHtml(c)}
+    </div>
+    <div data-sec="info" hidden>
+    <div class="fields">
+      <label class="f">שם<input id="name-input" type="text" value="${esc(c.name)}"></label>
+      <label class="f">טלפון, בכל צורה<input id="phone-input" type="tel" inputmode="tel" placeholder="052-123-4567" value="${esc(c.phone||"")}"></label>
+      <label class="f">כל כמה זמן<select id="weeks-input">${WEEK_OPTS(c.weeks)}</select></label>
+      <label class="f">תספורת אחרונה<input id="date-input" type="date" value="${esc(c.lastCut||"")}"></label>
+      <label class="f">מחיר קבוע ללקוח (אופציונלי)<input id="price-input" type="number" inputmode="decimal" min="0" value="${c.price!=null?c.price:""}" placeholder="לפי ברירת המחדל"></label>
+      <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="soldier-input" ${c.soldier?"checked":""}> חייל</label>
+    </div>
+    <div class="out" id="phone-out"></div>
+    <label class="f full" style="margin-top:6px">הערות<textarea id="notes-input" rows="2" placeholder="למשל: 2 בצדדים, מספריים למעלה">${esc(c.notes||"")}</textarea></label>
+    </div>
+    <div class="acts"><div><button type="button" class="btn" data-act="save">שמור</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div>
+      <div><button type="button" class="btn ghost" data-act="arch">${c.archived?"החזר ללקוחות פעילים":"העבר ללקוחות ישנים"}</button><button type="button" class="btn danger" data-act="del" id="del-btn">מחק לקוח</button></div></div>
+    ${c.archived?'<p class="note" style="margin-top:8px">לקוח ישן: לא מופיע ברשימות, בתזכורות ובספירות. ההיסטוריה והטלפון נשמרים. אם תרשום לו תספורת הוא יחזור לפעילים לבד.</p>':""}`);
+  phoneHint($("phone-input"), $("phone-out"));
+}
+function openAdd(){
+  editingId = null;
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>לקוח חדש</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="fields">
+      <label class="f">שם מלא<input id="add-name" type="text" autocomplete="off"></label>
+      <label class="f">טלפון, בכל צורה<input id="add-phone" type="tel" inputmode="tel" placeholder="052-123-4567"></label>
+      <label class="f">כל כמה זמן<select id="add-weeks">${WEEK_OPTS(S.defaultWeeks)}</select></label>
+      <label class="f">תספורת אחרונה<input id="add-date" type="date" value="${iso(T)}"></label>
+      <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="add-soldier"> חייל</label>
+    </div>
+    <div class="out" id="add-phone-out"></div>
+    <label class="f full">הערות<textarea id="add-notes" rows="2" placeholder="למשל: 2 בצדדים, מספריים למעלה"></textarea></label>
+    <div class="acts"><div><button type="button" class="btn" data-act="add">הוסף</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div></div>`);
+  setTimeout(()=>{ const i=$("add-name"); if(i) i.focus(); }, 60);
+}
+function openPlus(){
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>מה להוסיף</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <button type="button" class="bigact" data-act="plus-add"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>לקוח חדש</b><span>שם, טלפון, תדירות ותספורת אחרונה</span></div></button>
+    <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>`);
+}
+function openPick(){
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>איזה לקוח</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <input id="pick-q" type="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off">
+    <div id="pick-list" class="list" style="margin-top:10px"></div>`);
+  const draw = () => {
+    const q = $("pick-q").value.trim(), d = q.replace(/\D/g,"");
+    const m = clients.filter(c=>!q || c.name.includes(q) || (d.length>=3 && c.phone && c.phone.includes(d))).sort((a,b)=>a.name.localeCompare(b.name,"he")).slice(0,30);
+    $("pick-list").innerHTML = m.map(c=>`<div class="row" data-pick="${esc(c.id)}" style="cursor:pointer">${avatar(c)}<span class="name">${esc(c.name)}</span><span class="meta">${c.lastCut?fmt(parse(c.lastCut)):""}</span></div>`).join("") || '<div class="empty">לא נמצא לקוח.</div>';
+  };
+  $("pick-q").addEventListener("input", draw); draw(); setTimeout(()=>$("pick-q").focus(), 60);
+}
+$("plusBtn").addEventListener("click", openPlus);
+
+$("sheet").addEventListener("input", e=>{
+  if (e.target.id==="phone-input") phoneHint(e.target, $("phone-out"));
+  if (e.target.id==="add-phone") phoneHint(e.target, $("add-phone-out"));
+});
+$("sheet").addEventListener("change", e=>{
+  if (e.target.id==="v-svc"){
+    const c = ALL.find(x=>x.id===editingId), svc = svcById(e.target.value), p = priceFor(c, svc, $("v-date").value||iso(T));
+    $("v-price").value = p!=null?p:""; $("v-paid").value = p!=null?p:"";
+  }
+  if (e.target.id==="v-date" && $("v-svc") && !$("v-paid").dataset.touched){
+    const c = ALL.find(x=>x.id===editingId), p = priceFor(c, svcById($("v-svc").value), e.target.value||iso(T));
+    $("v-price").value = p!=null?p:""; $("v-paid").value = p!=null?p:"";
+  }
+  if (e.target.id==="v-price" && $("v-paid") && !$("v-paid").dataset.touched) $("v-paid").value = e.target.value;
+  if (e.target.id==="v-paid") e.target.dataset.touched = "1";
+});
+$("sheet").addEventListener("click", async e=>{
+  const pk = e.target.closest("[data-pick]");
+  if (pk){ openEdit(pk.dataset.pick); setTimeout(()=>{ const b=$("logBox"); if (b) b.scrollIntoView({block:"start"}); },30); return; }
+  const stb = e.target.closest("[data-stab]");
+  if (stb){ const k = stb.dataset.stab; document.querySelectorAll("#stabs [data-stab]").forEach(x=>x.classList.toggle("on", x===stb)); document.querySelectorAll("#sheet [data-sec]").forEach(s=>{ s.hidden = s.dataset.sec!==k; }); return; }
+  const dv = e.target.closest("[data-del-visit]"); if (dv){ showDelVisit(dv.dataset.delVisit); return; }
+  const da = e.target.closest("[data-del-abs]");
+  if (da){
+    if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
+    try { await DB.collection("absences").doc(da.dataset.delAbs).delete(); absences = absences.filter(a=>a.id!==da.dataset.delAbs); renderAll(); const cid=editingId; if (cid) openEdit(cid); toast("נמחק"); }
+    catch(err){ toast("המחיקה נכשלה. נסה שוב."); }
+    return;
+  }
+  const t = e.target.closest("[data-act]"); if(!t) return;
+  const act = t.dataset.act;
+  if (act==="dv-no"){ $("delVisitBox").innerHTML=""; return; }
+  if (act==="close"){ closeSheet(); return; }
+  if (act==="plus-add"){ openAdd(); return; }
+  if (act==="plus-visit"){ openPick(); return; }
+  if (act==="plus-import"){ openImport(); return; }
+  if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
+  if (act==="add"){
+    const name = $("add-name").value.trim(), r = normPhone($("add-phone").value), w = $("add-weeks").value, dt = $("add-date").value;
+    if (!name){ toast("כתוב שם."); return; }
+    if (!r.ok){ toast("הלקוח לא נוסף: הטלפון לא תקין."); return; }
+    if (clients.some(c=>c.name.trim()===name)){ toast("כבר יש לקוח בשם הזה. חפש אותו ברשימה."); return; }
+    const id = "n" + Date.now().toString(36);
+    const doc = { name, phone: r.value || null, soldier: $("add-soldier").checked, weeks: w ? Number(w) : null };
+    const nt = $("add-notes").value.trim(); if (nt) doc.notes = nt;
+    if (dt) doc.lastCut = dt;
+    t.disabled = true;
+    try {
+      await DB.collection("clients").doc(id).set(doc);
+      if (dt) await DB.collection("visits").doc(dt+"_"+id).set({client:id, date:dt});
+      ALL = ALL.concat([{id, ...doc}]); syncActive(); if (dt) visits = visits.concat([{id:dt+"_"+id, client:id, date:dt}]);
+      renderAll(); closeSheet(); toast("נוסף: "+name);
+    } catch(err){ toast("ההוספה נכשלה. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  const c = ALL.find(x=>x.id===editingId); if(!c) return;
+  if (act==="abs"){
+    const dt = $("a-date").value; if(!dt){ toast("בחר תאריך."); return; }
+    const doc = { client:c.id, date:dt, type:$("a-type").value, note:$("a-note").value.trim()||null };
+    t.disabled = true;
+    try { await DB.collection("absences").doc(dt+"_"+c.id).set(doc); absences = absences.filter(a=>a.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]); renderAll(); closeSheet(); toast("נרשם: "+c.name); }
+    catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="arch"){
+    const v = !c.archived; t.disabled = true;
+    try { await DB.collection("clients").doc(c.id).update({archived:v}); c.archived = v; renderAll(); closeSheet(); toast(v ? "הועבר ללקוחות ישנים: "+c.name : "חזר ללקוחות פעילים: "+c.name); }
+    catch(err){ toast("הפעולה נכשלה. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="dv-yes"){
+    const v = visits.find(x=>x.id===t.dataset.id); if(!v) return;
+    t.disabled = true;
+    try {
+      await DB.collection("visits").doc(v.id).delete();
+      visits = visits.filter(x=>x.id!==v.id);
+      if (v.date===c.lastCut){ const nd = ($("dv-date")||{}).value || null; await DB.collection("clients").doc(c.id).update({lastCut:nd}); c.lastCut = nd; }
+      renderAll(); closeSheet(); toast("התספורת נמחקה");
+    } catch(err){ toast("המחיקה נכשלה. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="log"){
+    const dt = $("v-date").value; if(!dt){ toast("בחר תאריך."); return; }
+    const svc = svcById($("v-svc").value);
+    const price = $("v-price").value==="" ? null : Number($("v-price").value);
+    const paid = $("v-paid").value==="" ? null : Number($("v-paid").value);
+    const doc = { client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price, paid };
+    t.disabled = true;
+    try {
+      await DB.collection("visits").doc(dt+"_"+c.id).set(doc);
+      if (!c.lastCut || dt >= c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut = dt; }
+      if (c.archived){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
+      visits = visits.filter(v=>v.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]);
+      renderAll(); closeSheet(); toast("נרשם: "+c.name+(paid!=null?" · "+money(paid):""));
+    } catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="save"){
+    const name = $("name-input").value.trim(), r = normPhone($("phone-input").value), w = $("weeks-input").value, dt = $("date-input").value;
+    if(!name){ toast("השם לא יכול להיות ריק."); return; }
+    if(!r.ok){ toast("הטלפון לא נשמר: המספר לא תקין."); return; }
+    const pv = $("price-input").value;
+    const patch = { name, phone: r.value || null, soldier: $("soldier-input").checked, weeks: w ? Number(w) : null, notes: $("notes-input").value.trim() || null, price: pv==="" ? null : Number(pv) };
+    if (missedInfo(c)){ patch.missChecked = $("miss-checked").checked; patch.missNote = $("miss-note").value.trim() || null; patch.lateCheckedFor = patch.missChecked && dueDate(c)!=null ? iso(dueDate(c)) : null; }
+    else if ($("late-checked")){ patch.lateCheckedFor = $("late-checked").checked ? iso(dueDate(c)) : null; }
+    const dateChanged = dt && dt !== c.lastCut;
+    if (dt) patch.lastCut = dt;
+    t.disabled = true;
+    try {
+      await DB.collection("clients").doc(c.id).update(patch);
+      if (dateChanged){ await DB.collection("visits").doc(dt+"_"+c.id).set({client:c.id, date:dt}); visits = visits.concat([{id:dt+"_"+c.id, client:c.id, date:dt}]); }
+      Object.assign(c, patch); renderAll(); closeSheet(); toast("נשמר: "+name);
+    } catch(err){ toast("השמירה נכשלה. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="del"){
+    if(!armedDelete){ armedDelete=true; t.textContent="לחץ שוב למחיקה"; t.classList.add("armed"); return; }
+    t.disabled = true;
+    try {
+      const vs = await DB.collection("visits").where("client","==",c.id).get();
+      for (const v of vs.docs) await DB.collection("visits").doc(v.id).delete();
+      await DB.collection("clients").doc(c.id).delete();
+      ALL = ALL.filter(x=>x.id!==c.id); syncActive(); visits = visits.filter(v=>v.client!==c.id);
+      const nm = c.name; renderAll(); closeSheet(); toast("נמחק: "+nm);
+    } catch(err){ toast("המחיקה נכשלה. נסה שוב."); t.disabled=false; }
+  }
+});
+
+// ---------- STATS
+function monthKey(d){ return String(d).slice(0,7); }
+function shiftMonth(k, n){ const [y,m]=k.split("-").map(Number); const d=new Date(Date.UTC(y,m-1+n,1)); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0"); }
+function mLabel(k){ const [y,m]=k.split("-").map(Number); return MONTHS[m-1]+" "+y; }
+function visitValue(v){
+  if (v.paid!=null) return {val:v.paid, est:false};
+  if (v.price!=null) return {val:v.price, est:false};
+  const c = ALL.find(x=>x.id===v.client);
+  const p = c ? priceFor(c, v.serviceId ? svcById(v.serviceId) : null, v.date) : null;
+  return p!=null ? {val:p, est:true} : {val:null, est:false};
+}
+function monthStats(k){
+  const vs = visits.filter(v=>v.date && monthKey(v.date)===k);
+  // a walk-in ("לקוח מזדמן") has no card of his own: every walk-in visit counts as a separate person
+  const who = new Set(vs.map(v=>v.client===CASUAL_ID ? v.id : v.client));
+  const cas = vs.filter(v=>v.client===CASUAL_ID).length;
+  let rev=0, est=0, unk=0;
+  for (const v of vs){ const r=visitValue(v); if (r.val==null) unk++; else { rev+=r.val; if (r.est) est++; } }
+  return {vs, clients:who.size, visits:vs.length, rev, est, unk, cas};
+}
+const COLORS = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+function donut(items){
+  const total = items.reduce((a,b)=>a+b.value,0);
+  if (!total) return `<div class="empty">אין נתונים להצגה.</div>`;
+  const r=52, C=2*Math.PI*r; let off=0;
+  const segs = items.filter(i=>i.value>0).map((it,i)=>{
+    const len = it.value/total*C, gap = items.filter(x=>x.value>0).length>1 ? 2.5 : 0;
+    const s = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${COLORS[i%4]}" stroke-width="20" stroke-dasharray="${Math.max(len-gap,0.01)} ${C-Math.max(len-gap,0.01)}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)" data-tip="${esc(it.label)}: ${it.value} (${Math.round(it.value/total*100)}%)"/>`;
+    off += len; return s;
+  }).join("");
+  const legend = items.filter(i=>i.value>0).map((it,i)=>`<div><i style="background:${COLORS[i%4]}"></i>${esc(it.label)}<em>${it.value} · ${Math.round(it.value/total*100)}%</em></div>`).join("");
+  return `<div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="התפלגות"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--line)" stroke-width="20"/>${segs}<text x="70" y="68" text-anchor="middle" font-family="var(--f-display)" font-weight="700" font-size="24" fill="var(--ink)">${total}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="var(--muted)">סה״כ</text></svg><div class="legend">${legend}</div></div>`;
+}
+function barChart(keys, sel){
+  const data = keys.map(k=>({k, v:visits.filter(v=>v.date && monthKey(v.date)===k).length}));
+  const max = Math.max(1, ...data.map(d=>d.v));
+  const W=320, H=150, pb=24, pt=20, step=(W-20)/Math.max(data.length,1), bw=Math.min(34, step*.6);
+  const bars = data.map((d,i)=>{
+    const x = W-10-(i+1)*step + (step-bw)/2;   // oldest on the right, reading right to left
+    const h = d.v ? Math.max(4,(H-pb-pt)*d.v/max) : 2, y = H-pb-h;
+    const [,m] = d.k.split("-").map(Number);
+    const on = d.k===sel;
+    return `<g data-tip="${MONTHS[m-1]}: ${d.v} ביקורים"><rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${on?"url(#bg1)":"var(--acc-soft)"}" ${on?"":'stroke="var(--a1)" stroke-opacity=".35"'}/><text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${d.v}</text><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${MSHORT[m-1]}</text></g>`;
+  }).join("");
+  return `<svg class="barsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="ביקורים לפי חודש"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a2)"/><stop offset="1" stop-color="var(--a1)"/></linearGradient></defs><line x1="10" x2="${W-10}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>${bars}</svg>`;
+}
+function expenseStats(k){
+  const fixed = (S.expenses||[]).reduce((a,e)=>a+(Number(e.amount)||0),0);
+  const one = expenses.filter(x=>x.date && monthKey(x.date)===k).reduce((a,x)=>a+(Number(x.amount)||0),0);
+  return {fixed, one, total:fixed+one};
+}
+// ---------- experiment results
+function trialEvents(){
+  return messages.filter(m=>m.kind==="remind" && m.due).map(m=>{
+    const v = firstVisitAfter(m.client, m.sat);
+    const late = v ? Math.round((parse(v)-parse(m.due))/DAY) : null;
+    // an event counts once the client came, or once a week has passed since the due date
+    const ready = v || T >= parse(m.due)+7*DAY;
+    return {...m, visit:v, late, ready};
+  });
+}
+function groupStats(evs){
+  const ready = evs.filter(e=>e.ready), came = ready.filter(e=>e.visit);
+  const onTime = ready.filter(e=>e.visit && e.late<=7).length;
+  const lates = came.map(e=>e.late).sort((a,b)=>a-b);
+  const median = lates.length ? lates[Math.floor((lates.length-1)/2)] : null;
+  const avg = lates.length ? lates.reduce((a,b)=>a+b,0)/lates.length : null;
+  const gaps = came.map(e=>Math.round((parse(e.visit)-parse(e.sat))/DAY));
+  const avgGap = gaps.length ? gaps.reduce((a,b)=>a+b,0)/gaps.length : null;
+  return { n:evs.length, ready:ready.length, came:came.length, notCame: ready.length-came.length, onTime, pct: ready.length ? Math.round(onTime/ready.length*100) : null, median, avg, avgGap, waiting: evs.length-ready.length };
+}
+function renderTrial(){
+  const evs = trialEvents();
+  const g = { msg: groupStats(evs.filter(e=>e.group==="msg")), hold: groupStats(evs.filter(e=>e.group==="hold")) };
+  const lost = messages.filter(m=>m.kind==="lost");
+  const lostBack = lost.filter(m=>{ const v = firstVisitAfter(m.client, m.sent); return v && parse(v)-parse(m.sent) <= 30*DAY; }).length;
+  const start = messages.map(m=>m.sat||m.sent).filter(Boolean).sort()[0];
+  const lateTxt = s => s.median==null ? "—" : (s.median>0 ? "+"+s.median : String(s.median));
+  const col = (lbl, s) => `<div class="mini"><b>${s.pct==null?"—":s.pct+"%"}</b><span>${lbl}: הגיעו עד שבוע מהמועד</span><span>חציון איחור ${lateTxt(s)} ימים · ${s.ready} נמדדו${s.waiting?" · "+s.waiting+" עוד מחכים":""}</span></div>`;
+  let verdict;
+  if (!evs.length) verdict = "הניסוי מתחיל כשלוחצים \"העתק\" ברשימת מוצ״ש. מאותו רגע נרשם מי קיבל הודעה ומי בקבוצת ההשוואה (בערך 1 מכל 5, בהגרלה).";
+  else if (g.msg.ready<10 || g.hold.ready<5) verdict = `עוד מוקדם להסיק. צריך לפחות 10 מדידות עם הודעה ו-5 בלי. כרגע ${g.msg.ready} ו-${g.hold.ready}.`;
+  else { const d = g.msg.pct - g.hold.pct; verdict = d>=10 ? `עם הודעה הגיעו בזמן ${d} נקודות אחוז יותר. נראה שזה עובד.` : d>0 ? `הבדל קטן של ${d} נקודות אחוז. צריך עוד שבועות כדי לדעת.` : "כרגע אין הבדל לטובת ההודעות. כדאי לבדוק נוסח או תזמון."; }
+  $("trialCard").innerHTML = `<h3>ניסוי תזכורות</h3>
+    <p class="note" style="margin-bottom:10px">${start?"מתחילת הניסוי ב-"+fmt(parse(start))+". ":""}משווה בין לקוחות שקיבלו תזכורת לבין לקוחות שהוגרלו לקבוצת השוואה, באותו שבוע.</p>
+    <div class="minis">${col("עם הודעה", g.msg)}${col("בלי הודעה", g.hold)}</div>
+    ${evs.length ? `<div class="tbl" style="margin-bottom:10px"><table>
+      <thead><tr><th></th><th>הגיעו</th><th>לא הגיעו</th><th>עוד מחכים</th><th>ימים ממוצ״ש עד תספורת</th><th>איחור ממוצע מהמועד</th></tr></thead>
+      <tbody>${[["קיבלו הודעה",g.msg],["לא קיבלו הודעה",g.hold]].map(([l,s])=>`<tr><td>${l}</td><td class="n">${s.came}</td><td class="n">${s.notCame}</td><td class="n">${s.waiting}</td><td class="n">${s.avgGap==null?"—":s.avgGap.toFixed(1)}</td><td class="n">${s.avg==null?"—":(s.avg>0?"+":"")+s.avg.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="note" style="margin-bottom:8px">"לא הגיעו" = עבר שבוע מהמועד ואין תספורת רשומה. איחור שלילי = הגיע לפני המועד.</p>` : ""}
+    <p class="sum">${esc(verdict)}</p>
+    <p class="note" style="margin-top:8px">לקוחות אבודים: נשלחו ${lost.length} הודעות, ${lostBack} חזרו תוך 30 יום.</p>`;
+}
+function renderStats(){
+  renderTrial();
+  const cur = iso(T).slice(0,7);
+  if (!statMonth) statMonth = cur;
+  $("mLabel").textContent = mLabel(statMonth);
+  const st = monthStats(statMonth), pv = monthStats(shiftMonth(statMonth,-1));
+  const first = visits.map(v=>v.date).filter(Boolean).sort()[0];
+  $("statSub").textContent = first ? "ביקורים רשומים מ-"+fmt(parse(first))+"."+" חודשים קודמים לא מכוסים." : "עדיין אין ביקורים רשומים.";
+  const hasPrices = S.services.some(s=>s.price!=null) || clients.some(c=>c.price!=null);
+  const hint = $("priceHint");
+  hint.hidden = hasPrices;
+  if (!hasPrices) hint.textContent = "לא הוגדר מחיר. הגדר מחיר לשירות בהגדרות, ואז ההכנסות יחושבו אוטומטית.";
+  const delta = (a,b)=> b ? ((a-b)/b*100) : null;
+  const dBadge = (a,b)=>{ const d=delta(a,b); if (d==null) return ""; const up=d>=0; return `<span class="d ${up?"up":"down"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}% מהחודש הקודם</span>`; };
+  const avg = st.visits-st.unk>0 && st.rev ? st.rev/(st.visits-st.unk) : 0;
+  const ex = expenseStats(statMonth), net = st.rev - ex.total;
+  const absM = absences.filter(a=>a.date && monthKey(a.date)===statMonth).sort((a,b)=>b.date.localeCompare(a.date));
+  const nCancel = absM.filter(a=>a.type==="cancel").length, nNo = absM.length-nCancel;
+  const absRate = (st.visits+absM.length) ? Math.round(absM.length/(st.visits+absM.length)*100) : 0;
+  const cards = [
+    `<div class="glass kpi"><div class="v">${st.clients}</div><div class="l">לקוחות שהגיעו</div>${dBadge(st.clients,pv.clients)}</div>`,
+    `<div class="glass kpi"><div class="v">${st.visits}</div><div class="l">תספורות</div>${st.cas?`<div class="meta">מזה ${st.cas} לקוחות מזדמנים</div>`:""}${dBadge(st.visits,pv.visits)}</div>`,
+    `<div class="glass kpi"><div class="v">${hasPrices?money(st.rev):"—"}</div><div class="l">הכנסות</div>${hasPrices?dBadge(st.rev,pv.rev):""}</div>`];
+  if (statMode==="net") cards.push(
+    `<div class="glass kpi"><div class="v">${money(ex.total)}</div><div class="l">הוצאות</div><div class="meta">קבועות ${money(ex.fixed)} · חד-פעמיות ${money(ex.one)}</div></div>`,
+    `<div class="glass kpi ${net<0?"neg":"pos"}"><div class="v">${hasPrices?money(net):"—"}</div><div class="l">רווח אחרי הוצאות</div></div>`);
+  cards.push(`<div class="glass kpi"><div class="v">${hasPrices&&avg?money(avg):"—"}</div><div class="l">ממוצע לתספורת</div></div>`);
+  $("kpis").innerHTML = cards.join("");
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.mode===statMode));
+  syncInds();
+  $("absCard").innerHTML = `<h3>הברזות וביטולים</h3>
+    <div class="minis"><div class="mini"><b>${nCancel}</b><span>ביטולים עד 24 שעות לפני</span></div><div class="mini"><b>${nNo}</b><span>הברזות</span></div><div class="mini"><b>${absRate}%</b><span>מכלל התורים</span></div></div>
+    <p class="note">מצטבר מאז שהתחלת לרשום: ${absences.filter(a=>a.type==="noshow").length} הברזות, ${absences.filter(a=>a.type==="cancel").length} ביטולים.${(()=>{const m={};absences.forEach(a=>{m[a.client]=(m[a.client]||0)+(a.type==="noshow"?1:0)});const t=Object.entries(m).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,n])=>{const c=ALL.find(x=>x.id===id);return (c?c.name:"לקוח שנמחק")+" ("+n+")"});return t.length?" הכי הרבה הברזות: "+t.join(", ")+".":""})()}</p>
+    <div class="list">${absM.length ? absM.map(a=>{ const c = ALL.find(x=>x.id===a.client); return `<div class="row" data-open="${esc(a.client)}" style="cursor:pointer;padding-inline:0"><span class="name">${esc(c?c.name:"לקוח שנמחק")}</span><span class="pill ${a.type==="cancel"?"p-due":"p-warn"}">${a.type==="cancel"?"ביטול":"הברזה"}</span><span class="num">${fmt(parse(a.date))}</span>${a.note?`<span class="meta" style="flex-basis:100%">${esc(a.note)}</span>`:""}</div>`; }).join("") : '<div class="empty" style="padding-inline:0">אין הברזות או ביטולים רשומים בחודש הזה. את הרישום עושים מכרטיס הלקוח.</div>'}</div>`;
+  if (!$("expCard").contains(document.activeElement)){
+    const oneM = expenses.filter(x=>x.date && monthKey(x.date)===statMonth).sort((a,b)=>b.date.localeCompare(a.date));
+    const defDate = statMonth===iso(T).slice(0,7) ? iso(T) : statMonth+"-01";
+    $("expCard").innerHTML = `<h3>הוצאות</h3>
+      <p class="note">הוצאות קבועות בחודש: ${money(ex.fixed)} (נקבעות בהגדרות). הוצאות חד-פעמיות בחודש: ${money(ex.one)}.</p>
+      <div class="list">${oneM.map(x=>`<div class="row" style="padding-inline:0"><span class="name">${esc(x.name)}</span><span class="num">${fmt(parse(x.date))}</span><span class="pill p-warn">${money(x.amount)}</span><button type="button" class="x" data-del-exp="${esc(x.id)}">מחק</button></div>`).join("")}</div>
+      <div class="exp-form"><label>על מה<input id="e-name" type="text" placeholder="למשל: ציוד, מספריים"></label><label>סכום<input id="e-amt" type="number" inputmode="decimal" min="0" placeholder="₪"></label><label>תאריך<input id="e-date" type="date" value="${defDate}"></label><button type="button" class="btn" id="e-add">הוסף</button></div>`;
+  }
+  const keys = []; for (let i=5;i>=0;i--){ const k = shiftMonth(cur,-i); if (!first || k >= first.slice(0,7)) keys.push(k); }
+  $("barChart").innerHTML = barChart(keys, statMonth);
+  const base = {regular:0,soldier:0,special:0}; clients.forEach(c=>base[ctype(c)]++);
+  $("donutBase").innerHTML = donut(Object.keys(base).map(k=>({label:TYPE_LABEL[k], value:base[k]})));
+  const bySvc = {}; st.vs.forEach(v=>{ const n=v.serviceName||"לא צוין"; bySvc[n]=(bySvc[n]||0)+1; });
+  $("donutSvc").innerHTML = donut(Object.keys(bySvc).map(k=>({label:k, value:bySvc[k]})));
+  const notes = [];
+  if (st.est) notes.push(st.est+" ביקורים בלי מחיר רשום חושבו לפי ברירת המחדל");
+  if (st.unk) notes.push(st.unk+" ביקורים בלי מחיר בכלל לא נכללו בהכנסות");
+  $("statNote").textContent = notes.join(". ")+(notes.length?".":"");
+}
+$("statSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-st]"); if(!b) return; document.querySelectorAll("#statSeg button").forEach(x=>x.classList.toggle("on",x===b)); $("st-money").hidden = b.dataset.st!=="money"; $("st-people").hidden = b.dataset.st!=="people"; syncInds(); });
+$("modeSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; statMode=b.dataset.mode; try{ localStorage.setItem("statMode",statMode); }catch(err){} renderStats(); });
+$("absCard").addEventListener("click", e=>{ const r=e.target.closest("[data-open]"); if (r) openEdit(r.dataset.open); });
+$("expCard").addEventListener("click", async e=>{
+  const del = e.target.closest("[data-del-exp]");
+  if (del){ if(!DB) return; try { await DB.collection("expenses").doc(del.dataset.delExp).delete(); expenses = expenses.filter(x=>x.id!==del.dataset.delExp); renderStats(); toast("נמחק"); } catch(err){ toast("המחיקה נכשלה."); } return; }
+  if (e.target.id==="e-add"){
+    if(!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
+    const name = $("e-name").value.trim(), amt = Number($("e-amt").value), dt = $("e-date").value;
+    if (!name || !(amt>0) || !dt){ toast("כתוב על מה, סכום ותאריך."); return; }
+    const id = "e"+Date.now().toString(36), doc = {name, amount:amt, date:dt};
+    try { await DB.collection("expenses").doc(id).set(doc); expenses = expenses.concat([{id, ...doc}]); $("e-name").blur(); renderStats(); toast("נוספה הוצאה"); } catch(err){ toast("ההוספה נכשלה."); }
+  }
+});
+$("m-prev").addEventListener("click", ()=>{ statMonth = shiftMonth(statMonth||iso(T).slice(0,7), -1); renderStats(); });
+$("m-next").addEventListener("click", ()=>{ const cur=iso(T).slice(0,7); const n=shiftMonth(statMonth||cur, 1); if (n<=cur){ statMonth=n; renderStats(); } });
+// tooltips for chart marks
+const tip = $("tip");
+function showTip(e){ const t=e.target.closest("[data-tip]"); if(!t){ tip.hidden=true; return; } tip.textContent=t.dataset.tip; tip.hidden=false; const x=(e.clientX||0), y=(e.clientY||0); tip.style.left=Math.min(x+12, innerWidth-tip.offsetWidth-8)+"px"; tip.style.top=Math.max(8,y-38)+"px"; }
+document.addEventListener("pointermove", e=>{ if (e.pointerType!=="touch") showTip(e); });
+document.addEventListener("click", e=>{ if (e.target.closest("[data-tip]")){ showTip(e); setTimeout(()=>{tip.hidden=true;},1800); } });
+
+// ---------- PREFS
+function renderPrefs(){
+  const sv = S.services.map((s,i)=>`<div class="svc" data-svc="${esc(s.id)}">
+    <label class="f"><span>שם השירות</span><input type="text" class="s-name" value="${esc(s.name)}"></label>
+    <label class="f"><span>מחיר</span><input type="number" inputmode="decimal" min="0" class="s-price" value="${s.price!=null?s.price:""}" placeholder="₪"></label>
+    <label class="f"><span>מחיר לחייל</span><input type="number" inputmode="decimal" min="0" class="s-sprice" value="${s.soldierPrice!=null?s.soldierPrice:""}" placeholder="כמו רגיל"></label>
+    <button type="button" class="btn danger sm" data-del-svc="${esc(s.id)}" ${S.services.length<2?"disabled":""}>מחק</button>${histNote(s)}</div>`).join("");
+  $("prefsBox").innerHTML = `
+    <div class="glass card"><h3>שירותים ומחירים</h3>
+      <div style="display:grid;gap:10px">${sv}</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="svc-add">הוסף שירות</button></div>
+      <label class="f" style="margin-top:14px">מחירים חדשים בתוקף מתאריך<input id="p-from" type="date" value="${iso(T)}"></label>
+      <p class="note" style="margin-top:6px">כשמשנים מחיר, התספורות שלפני התאריך הזה נשארות במחיר הקודם.</p>
+      <label class="f" style="margin-top:14px">שירות ברירת מחדל<select id="p-defsvc">${svcOpts(S.defaultServiceId)}</select></label>
+      <p class="note" style="margin-top:8px">בעת רישום תספורת, השירות והמחיר מתמלאים לבד. מחיר קבוע ללקוח מוגדר בכרטיס שלו ועוקף את ברירת המחדל.</p></div>
+    <div class="glass card"><h3>הוצאות קבועות בחודש</h3>
+      <div>${(S.expenses||[]).map(x=>`<div class="exr" data-exp="${esc(x.id)}"><label class="f"><span>על מה</span><input type="text" class="x-name" value="${esc(x.name)}" placeholder="למשל: שכירות כיסא"></label><label class="f"><span>סכום בחודש</span><input type="number" inputmode="decimal" min="0" class="x-amt" value="${x.amount!=null?x.amount:""}" placeholder="₪"></label><button type="button" class="btn danger sm" data-del-fexp="${esc(x.id)}">מחק</button></div>`).join("")}</div>
+      <button type="button" class="btn ghost sm" id="fexp-add">הוסף הוצאה קבועה</button>
+      <p class="note" style="margin-top:8px">למשל שכירות כיסא, ביטוח או מנוי. הן נכנסות לחישוב הרווח בכל חודש. הוצאות חד-פעמיות מוסיפים בעמוד הנתונים.</p></div>
+    <div class="glass card"><h3>לקוחות</h3>
+      <div class="fields">
+        <label class="f">תדירות ללקוח חדש<select id="p-weeks">${WEEK_OPTS(S.defaultWeeks)}</select></label>
+        <label class="f">לקוח אבוד אחרי (שבועות)<input id="p-lost" type="number" min="1" inputmode="numeric" value="${S.lostWeeks}"></label>
+        <label class="f">חייל אבוד אחרי (שבועות)<input id="p-slost" type="number" min="1" inputmode="numeric" value="${S.soldierLostWeeks}"></label>
+      </div></div>
+    <div class="glass card"><h3>הודעה ללקוחות אבודים</h3>
+      <label class="f">{שם} מוחלף בשם הפרטי<textarea id="p-msg" rows="3">${esc(S.lostMsg)}</textarea></label></div>
+    <div><button type="button" class="btn" id="p-save">שמור הגדרות</button> <span class="meta" id="p-state"></span></div>`;
+  prefsDirty = false;
+}
+function histNote(s){
+  const now = iso(T), parts = [];
+  const h = (s.history||[]).slice().sort((a,b)=>a.until<b.until?-1:1);
+  if (h.length){ const last = h[h.length-1]; parts.push("עד "+fmt(parse(last.until))+": "+(last.price!=null?money(last.price):"—")+(last.soldierPrice!=null?" · חייל "+money(last.soldierPrice):"")); }
+  if (h.length && h[h.length-1].until >= now) parts.push("המחיר החדש מתחיל ב-"+fmt(parse(h[h.length-1].until)+DAY));
+  return parts.length ? `<p class="note" style="grid-column:1/-1;margin:0">${esc(parts.join(" · "))}</p>` : "";
+}
+function readExpensesFromDom(){
+  return [...document.querySelectorAll("#prefsBox .exr")].map(r=>({id:r.dataset.exp, name:r.querySelector(".x-name").value.trim(), amount: r.querySelector(".x-amt").value==="" ? 0 : Number(r.querySelector(".x-amt").value)}));
+}
+function readServicesFromDom(){
+  return [...document.querySelectorAll("#prefsBox .svc")].map(r=>({
+    id:r.dataset.svc, name:r.querySelector(".s-name").value.trim()||"שירות",
+    price: r.querySelector(".s-price").value==="" ? null : Number(r.querySelector(".s-price").value),
+    soldierPrice: r.querySelector(".s-sprice").value==="" ? null : Number(r.querySelector(".s-sprice").value),
+    ...(()=>{ const o = SAVED_SVCS.find(x=>x.id===r.dataset.svc); return o && o.history ? {history:o.history} : {}; })()}));
+}
+$("prefsBox").addEventListener("input", ()=>{ prefsDirty = true; $("p-state").textContent = "יש שינויים שלא נשמרו"; });
+$("prefsBox").addEventListener("click", async e=>{
+  const dfe = e.target.closest("[data-del-fexp]");
+  if (dfe){ const list = readExpensesFromDom().filter(x=>x.id!==dfe.dataset.delFexp); S = {...S, services:readServicesFromDom(), expenses:list}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
+  if (e.target.id==="fexp-add"){ const list = readExpensesFromDom(); list.push({id:"x"+Date.now().toString(36), name:"", amount:0}); S = {...S, services:readServicesFromDom(), expenses:list}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
+  const del = e.target.closest("[data-del-svc]");
+  if (del){ const list = readServicesFromDom().filter(s=>s.id!==del.dataset.delSvc); if (!list.length) return; S = {...S, expenses:readExpensesFromDom(), services:list, defaultServiceId: list.some(s=>s.id===$("p-defsvc").value)?$("p-defsvc").value:list[0].id}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
+  if (e.target.id==="svc-add"){ const list = readServicesFromDom(); list.push({id:"s"+Date.now().toString(36), name:"שירות חדש", price:null, soldierPrice:null}); S = {...S, expenses:readExpensesFromDom(), services:list}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
+  if (e.target.id==="p-save"){
+    if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
+    const from = ($("p-from")||{}).value || iso(T);
+    const until = iso(parse(from) - DAY);
+    const services = readServicesFromDom().map(s=>{
+      const old = SAVED_SVCS.find(o=>o.id===s.id);
+      let history = (old && Array.isArray(old.history)) ? old.history.slice() : [];
+      if (old && (old.price!==s.price || old.soldierPrice!==s.soldierPrice) && (old.price!=null || old.soldierPrice!=null)){
+        history = history.filter(x=>x.until < until);
+        history.push({until, price:old.price, soldierPrice:old.soldierPrice});
+      }
+      return history.length ? {...s, history} : s;
+    });
+    const next = { services, expenses: readExpensesFromDom().filter(x=>x.name||x.amount), defaultServiceId: services.some(s=>s.id===$("p-defsvc").value)?$("p-defsvc").value:services[0].id,
+      defaultWeeks: $("p-weeks").value ? Number($("p-weeks").value) : null,
+      lostWeeks: Math.max(1, Number($("p-lost").value)||5), soldierLostWeeks: Math.max(1, Number($("p-slost").value)||3),
+      lostMsg: $("p-msg").value.trim() || LOST_DEFAULT };
+    e.target.disabled = true;
+    try { await DB.collection("settings").doc("main").set(next); S = {...defaultSettings(), ...next}; SAVED_SVCS = S.services; prefsDirty=false; $("p-state").textContent=""; renderAll(); toast("ההגדרות נשמרו"); }
+    catch(err){ toast("השמירה נכשלה. נסה שוב."); }
+    e.target.disabled = false;
+  }
+});
+
+
+// ---------- Usual home
+let uView = "w0";
+const ini = n => (n||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("");
+function uRow(c, pill){ return `<button type="button" class="u-row" data-q="${esc(c.id)}"><span class="u-av">${esc(ini(c.name))}</span><span class="u-nm"><b>${esc(c.name)}</b><small>${wk(c)}${c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):""}</small></span>${pill||""}</button>`; }
+function renderU(){
+  const lateL = clients.filter(c=>lateBy(c)>=1 && !lateChecked(c)).sort((a,b)=>lateBy(b)-lateBy(a));
+  const dueAll = clients.filter(dueByRhythm), expAll = dueAll.filter(inExperiment);
+  const hold = new Set(expAll.filter(isHold).map(c=>c.id));
+  $("uRemind").textContent = expAll.length - hold.size;
+  $("uLate").textContent = lateL.length;
+  $("uMonth").textContent = monthVisits();
+  $("uSegLate").textContent = lateL.length || "";
+  $("uBellN").textContent = lateL.length; $("uBellN").hidden = !lateL.length;
+  $("uLost").textContent = clients.filter(isLost).length;
+  $("uOld").textContent = ALL.filter(c=>c.archived).length;
+  document.querySelectorAll("#uSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===uView));
+  let html = "";
+  if (uView==="late"){
+    html = lateL.length ? `<div class="u-grp">${lateL.map(c=>{ const d=lateBy(c); return uRow(c, `<span class="u-pill warn">${d} ${d===1?"יום":"ימים"}</span>`); }).join("")}</div>` : `<div class="u-empty">כולם הגיעו בזמן.</div>`;
+  } else {
+    const w = lastWeeks[uView==="w1"?1:0];
+    if (w) w.days.forEach((d,i)=>{
+      if (!d.length) return;
+      const list = d.slice().sort((a,b)=>a.c.name.localeCompare(b.c.name,"he"));
+      html += `<div class="u-day"><span>${DFULL[i]} ${fmt(w.start+i*DAY)}</span><span>${list.length}</span></div><div class="u-grp">${list.map(({c})=>uRow(c, hold.has(c.id)&&uView==="w0" ? '<span class="u-pill mute">השוואה</span>' : (c.soldier?'<span class="u-pill">חייל</span>':""))).join("")}</div>`;
+    });
+    if (!html) html = `<div class="u-empty">אין לקוחות צפויים בשבוע הזה.</div>`;
+  }
+  $("uList").innerHTML = html;
+}
+const _rh = renderHome; renderHome = function(){ _rh(); renderU(); };
+$("uSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-v]"); if(b){ uView=b.dataset.v; renderU(); } });
+$("uSearch").addEventListener("click", ()=>{ showTab("clients"); setTimeout(()=>{ const q=$("f-q"); if(q) q.focus(); }, 80); });
+$("uBell").addEventListener("click", ()=>{ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); });
+document.querySelector(".u-more").addEventListener("click", e=>{ const b=e.target.closest("[data-more]"); if(b) openPanel(b.dataset.more, b); });
+const REMIND_DEFAULT = "הודעה אוטומטית. מה איתך? שבוע טוב 🙏🏽 אני פותח את התורים לשבוע, מתי לשים אותך?";
+function openQuick(id){
+  const c = ALL.find(x=>x.id===id); if(!c) return;
+  const today = iso(Date.now()), done = visits.some(v=>v.client===c.id && v.date===today);
+  const wa = c.phone ? `<a class="u-btn s" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(S.remindMsg||REMIND_DEFAULT)}" target="_blank" rel="noopener">שלח הודעה</a>` : `<span class="u-btn s" style="opacity:.5">אין טלפון</span>`;
+  openSheet(`<div class="u-q"><h3>${esc(c.name)}</h3><p>${wk(c)}${c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):""}${c.phone?" · "+esc(c.phone):""}</p>
+    <div class="u-two"><button type="button" class="u-btn p" data-qa="cut" data-id="${esc(c.id)}" ${done?"disabled":""}>${done?"נרשם היום":"הסתפר היום"}</button>${wa}</div>
+    <button type="button" class="u-link" data-qa="card" data-id="${esc(c.id)}">כרטיס מלא</button></div>`);
+}
+$("uList").addEventListener("click", e=>{ const r=e.target.closest("[data-q]"); if(r) openQuick(r.dataset.q); });
+$("sheet").addEventListener("click", async e=>{
+  const b = e.target.closest("[data-qa]"); if(!b) return;
+  const c = ALL.find(x=>x.id===b.dataset.id); if(!c) return;
+  if (b.dataset.qa==="card"){ closeSheet(); openEdit(c.id); return; }
+  if (b.dataset.qa==="cut"){
+    const dt = iso(Date.now()); b.disabled = true;
+    try{
+      const doc = {client:c.id, date:dt};
+      await DB.collection("visits").doc(dt+"_"+c.id).set(doc);
+      if (!c.lastCut || dt>=c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut=dt; }
+      if (c.archived){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived=false; }
+      visits = visits.filter(v=>v.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]);
+      renderAll(); closeSheet(); toast("נרשם: "+c.name);
+    }catch(err){ toast("הרישום נכשל. נסה שוב."); b.disabled=false; }
+  }
+});
+
+
+// ---------- rhythm suggestions: last 2 gaps agree on a cycle that differs from the card
+function rhythmSuggest(c){
+  if (!c || !c.weeks || c.casual) return null;
+  const ds = [...new Set(visits.filter(v=>v.client===c.id && v.date).map(v=>v.date))].sort();
+  if (ds.length < 3) return null;
+  const iv = []; for (let i=1;i<ds.length;i++) iv.push((parse(ds[i])-parse(ds[i-1]))/DAY);
+  const last = iv.slice(-3).filter(d=>d>=4 && d<=120); if (last.length < 2) return null;
+  const srt = last.slice().sort((a,b)=>a-b), sw = Math.max(1, Math.round(srt[Math.floor(srt.length/2)]/7));
+  if (!iv.slice(-2).every(d=>Math.max(1,Math.round(d/7))===sw)) return null;
+  if (sw===c.weeks || c.rhythmNo===sw) return null;
+  return {weeks:sw, gaps:last.map(d=>Math.max(1,Math.round(d/7)))};
+}
+const wTxt = w => w===1 ? "כל שבוע" : "כל "+w+" שבועות";
+function sugBlock(c, g){ return `<div class="u-sug"><b>הצעה: ${wTxt(g.weeks)}</b><div style="color:var(--muted);margin-top:2px">רשום ${wTxt(c.weeks)}. בפועל, הפערים האחרונים: ${g.gaps.join(", ")} שבועות.</div><div class="u-two"><button type="button" class="u-btn p" data-qa="setw" data-id="${esc(c.id)}" data-w="${g.weeks}">עדכן ל${wTxt(g.weeks)}</button><button type="button" class="u-btn s" data-qa="keepw" data-id="${esc(c.id)}" data-w="${g.weeks}">השאר</button></div></div>`; }
+function sugList(){ return clients.map(c=>[c, rhythmSuggest(c)]).filter(x=>x[1]); }
+function openSug(){
+  const L = sugList();
+  openSheet(`<div class="u-q"><h3>הצעות קצב</h3><p>לקוחות שהגיעו פעמיים ברצף בקצב אחר ממה שרשום להם.</p>${L.length ? L.map(([c,g])=>`<div class="u-sugi"><b>${esc(c.name)}</b>${sugBlock(c,g).replace('class="u-sug"','class="u-sug" style="margin:8px 0 0"')}</div>`).join("") : '<div class="u-empty">אין הצעות כרגע. כל הלקוחות מגיעים בקצב שרשום להם.</div>'}</div>`);
+}
+const _ru = renderU; renderU = function(){ _ru(); const n = sugList().length; $("uSug").textContent = n||""; $("uSugBtn").hidden = !n; };
+document.querySelector(".u-more").addEventListener("click", e=>{ if (e.target.closest('[data-more="sug"]')){ e.stopImmediatePropagation(); openSug(); } }, true);
+const _oq = openQuick; openQuick = function(id){ _oq(id); const c = ALL.find(x=>x.id===id), g = rhythmSuggest(c); if (g){ const q=$("sheet").querySelector(".u-q p"); if(q) q.insertAdjacentHTML("afterend", sugBlock(c,g)); } };
+$("sheet").addEventListener("click", async e=>{
+  const b = e.target.closest('[data-qa="setw"],[data-qa="keepw"]'); if(!b) return;
+  const c = ALL.find(x=>x.id===b.dataset.id); if(!c) return; const w = Number(b.dataset.w); b.disabled = true;
+  try{
+    if (b.dataset.qa==="setw"){ await DB.collection("clients").doc(c.id).update({weeks:w}); c.weeks = w; toast(c.name+": "+wTxt(w)); }
+    else { await DB.collection("clients").doc(c.id).update({rhythmNo:w}); c.rhythmNo = w; }
+    const box = b.closest(".u-sugi") || b.closest(".u-sug"); if (box) box.remove();
+    renderAll();
+  }catch(err){ toast("העדכון נכשל. נסה שוב."); b.disabled=false; }
+});
+
+// ---------- boot
+function syncActive(){ clients = ALL.filter(c=>!c.archived && !c.casual); }
+function renderAll(){ syncActive(); renderHome(); renderClients(); renderStats(); }
+applyHomeView(); renderAll(); renderPrefs();
+showTab(location.hash.slice(1) || "home");
+setTimeout(syncInds, 60);
+function hideSplash(){ const sp=document.getElementById("splash"); if(!sp || sp.dataset.closing) return; sp.dataset.closing="1"; const t0=window.__spT0||0, el=performance.now(); setTimeout(()=>{ sp.classList.add("out"); setTimeout(()=>sp.remove(),600); }, Math.max(0, t0+2200-el)); }
+setTimeout(hideSplash, 6000);
+(async()=>{
+  DB = window.claude ? await window.claude.use("db") : null;
+  if(!DB){ hideSplash(); $("sub").textContent="אין גישה לנתונים מכאן. פתח את הדף כשאתה מחובר לחשבון."; return; }
+  try{
+    const first = await new Promise(res=>{ let u; u = DB.collection("clients").onSnapshot(sn=>{ res(sn.docs.length); setTimeout(()=>{ try{ typeof u==="function" && u(); }catch(e){} },0); }, ()=>res(-1)); });
+    if(first===0 && DB.bulk) setTimeout(restoreFlow, 2400);
+  }catch(e){ $("sub").textContent="ההעתקה נעצרה. רענן את הדף כדי להמשיך."; }
+  DB.collection("clients").onSnapshot(snap=>{
+    hideSplash();
+    ALL = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(c=>c.name); syncActive();
+    renderAll();
+  }, err=>{ $("sub").textContent="לא הצלחתי לטעון את הנתונים. רענן את הדף."; });
+  DB.collection("visits").onSnapshot(snap=>{ visits = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
+  DB.collection("absences").onSnapshot(snap=>{ absences = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
+  DB.collection("expenses").onSnapshot(snap=>{ expenses = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
+  DB.collection("messages").onSnapshot(snap=>{ messages = snap.docs.map(d=>({id:d.id, ...d.data()})); renderHome(); renderStats(); });
+  DB.collection("settings").onSnapshot(snap=>{
+    const d = snap.docs.find(x=>x.id==="main");
+    S = {...defaultSettings(), ...(d ? d.data() : {})};
+    if (!S.services || !S.services.length) S.services = defaultSettings().services;
+    SAVED_SVCS = S.services;
+    if (!prefsDirty) renderPrefs();
+    renderAll();
+  });
+})();
+
+// ---------- IMPORT FROM FILE (PDF / Excel / photo) -> Claude reads names -> review -> write
+let SAMPLE = null, IMP = null;
+(async()=>{ try{ SAMPLE = window.claude ? await window.claude.use("sample") : null; }catch(e){ SAMPLE = null; } })();
+function loadScriptOnce(src){
+  return new Promise((res,rej)=>{
+    if (document.querySelector(`script[data-src="${src}"]`)) { res(); return; }
+    const s=document.createElement("script"); s.src=src; s.dataset.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error("load "+src)); document.head.appendChild(s);
+  });
+}
+const XLSX_URL = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+const PDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFW_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const nm = s => String(s||"").replace(/[֑-ׇ"'׳״`.,\-]/g,"").replace(/\s+/g," ").trim();
+// strip the owner's private marks after a name: a lone letter (ע), ?, ✓, *, digits
+function cleanName(s){
+  let t = String(s||"").replace(/[?✓✔*•·]/g," ").replace(/\d+/g," ").replace(/\s+/g," ").trim();
+  let parts = t.split(" ");
+  while (parts.length>1 && parts[parts.length-1].length<=1) parts.pop();
+  while (parts.length>1 && parts[0].length<=1) parts.shift();
+  return parts.join(" ");
+}
+function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function fuzzyClient(name){
+  const n = nm(cleanName(name)); if (n.length<4 || !n.includes(" ")) return null;
+  const lim = n.length>=10 ? 2 : 1;
+  const hits = ALL.filter(c=>c.id!==CASUAL_ID).map(c=>({c, d:lev(n, nm(c.name))})).filter(x=>x.d<=lim).sort((a,b)=>a.d-b.d);
+  return hits.length && (hits.length===1 || hits[0].d<hits[1].d) ? hits[0].c : null;
+}
+function matchClient(name){
+  const n = nm(cleanName(name)); if(!n) return null;
+  const pool = ALL.filter(c=>c.id!==CASUAL_ID);
+  let hit = pool.find(c=>nm(c.name)===n); if (hit) return hit;
+  const t = n.split(" ");
+  if (t.length>=2){
+    hit = pool.filter(c=>{ const u=nm(c.name).split(" "); return u[0]===t[0] && u.slice(1).join(" ").startsWith(t.slice(1).join(" ")); });
+    if (hit.length===1) return hit[0];
+    hit = pool.filter(c=>{ const u=nm(c.name).split(" "); return u[0]===t[0] && u.length>=2 && t[t.length-1]===u[u.length-1]; });
+    if (hit.length===1) return hit[0];
+  }
+  return null;
+}
+function openImport(){
+  if (!SAMPLE){ toast("קריאת קבצים לא זמינה בתצוגה הזו."); return; }
+  IMP = { files:[], rows:[], busy:false };
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>ייבוא מקובץ</h3><div class="meta">צילום של פתק, PDF או אקסל. Claude קורא את השמות ואתה מאשר לפני שנרשם משהו.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <label class="imp-drop" id="imp-drop"><input id="imp-files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.pdf,application/pdf,.xlsx,.xls,.csv"><b>בחר קבצים</b><span>או גרור לכאן. אפשר כמה קבצים ביחד.</span></label>
+    <div id="imp-flist" class="vh"></div>
+    <div class="fields">
+      <label class="f">תאריך, אם לא כתוב בקובץ<input id="imp-date" type="date" value="${iso(T)}"></label>
+      <label class="f">מה יש בקובץ<select id="imp-kind"><option value="auto">לזהות לבד</option><option value="log">יומן: מי הסתפר ומתי</option><option value="list">רשימת לקוחות בלי תאריכים</option></select></label>
+    </div>
+    <div class="acts"><div><button type="button" class="btn" id="imp-go" disabled>קרא את הקבצים</button></div></div>
+    <div id="imp-status" class="meta" aria-live="polite"></div>
+    <div id="imp-review"></div>`);
+  const drop=$("imp-drop");
+  drop.addEventListener("dragover", e=>{ e.preventDefault(); drop.classList.add("on"); });
+  drop.addEventListener("dragleave", ()=>drop.classList.remove("on"));
+  drop.addEventListener("drop", e=>{ e.preventDefault(); drop.classList.remove("on"); impAddFiles(e.dataTransfer.files); });
+  $("imp-files").addEventListener("change", e=>impAddFiles(e.target.files));
+}
+function impAddFiles(list){
+  for (const f of list) IMP.files.push(f);
+  $("imp-flist").innerHTML = IMP.files.map(f=>`<div>${esc(f.name)} · ${Math.max(1,Math.round(f.size/1024))} KB</div>`).join("");
+  $("imp-go").disabled = !IMP.files.length;
+}
+async function fileToParts(f, say){
+  const n = f.name.toLowerCase();
+  if (/\.(xlsx|xls|csv)$/.test(n)){
+    say("קורא את "+f.name);
+    await loadScriptOnce(XLSX_URL);
+    const wb = XLSX.read(await f.arrayBuffer(), {type:"array"});
+    const txt = wb.SheetNames.map(s=>"גיליון: "+s+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join("\n\n");
+    return [{text:"קובץ "+f.name+":\n"+txt.slice(0,120000)}];
+  }
+  if (n.endsWith(".pdf") || f.type==="application/pdf"){
+    say("פותח את "+f.name);
+    await loadScriptOnce(PDFW_URL); await loadScriptOnce(PDF_URL);
+    const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    const parts=[];
+    for (let i=1;i<=Math.min(pdf.numPages,30);i++){
+      say("קורא עמוד "+i+" מתוך "+pdf.numPages);
+      const pg = await pdf.getPage(i);
+      const tc = await pg.getTextContent();
+      const t = tc.items.map(x=>x.str).join(" ").trim();
+      if (t.length>40) parts.push({text:"קובץ "+f.name+", עמוד "+i+":\n"+t});
+      else {
+        const vp = pg.getViewport({scale:2}); const cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
+        await pg.render({canvasContext:cv.getContext("2d"), viewport:vp}).promise;
+        parts.push({image: await new Promise(r=>cv.toBlob(r,"image/jpeg",.9)), label:f.name+" עמוד "+i});
+      }
+    }
+    return parts;
+  }
+  return [{image:f, label:f.name}];
+}
+function impPrompt(kind, fallback, extra){
+  return `אתה עוזר לבעל עסק עם לקוחות חוזרים (ספר, ציפורניים וכו') להכניס נתונים ליומן הלקוחות שלו.
+היום ${iso(T)}. לפניך ${extra}.
+המשימה: לחלץ כל אדם שמופיע. ${kind==="list"?"זו רשימת לקוחות בלי תאריכים: date תמיד null.":kind==="log"?"זה יומן: כל שורה = אדם שהגיע באותו יום.":"אם יש כותרות תאריך, זה יומן: כל שורה תחת תאריך = אדם שהגיע באותו יום. אם אין תאריכים בכלל, זו רשימת לקוחות."}
+כללים:
+- תאריך כתוב כמו 25.10 או 25/10: השלם לשנה הנכונה (הכי קרוב להיום, לא בעתיד) בפורמט YYYY-MM-DD. ${kind==="list"?"":"אם ביומן אין תאריך בכלל, השתמש ב-"+fallback+"."}
+- שם פרטי ושם משפחה = kind "full". "X ילד" = kind "full" ושם "X ילד".
+- "בחור", שם פרטי בלבד, כינוי או תיאור (למשל "השכן של משה", "תומר הצילום שיניים") = kind "casual".
+- "אבא של X", "חבר של X", "אח של X" וכדומה = kind "ask".
+- מספר ליד שם הוא מחיר. ספרה בודדת = עשרות (6 = 60).
+- אותיות בודדות או סימנים ליד שם (למשל "ע", "ע?", וי, כוכבית, סימן שאלה) הם סימונים פרטיים של בעל העסק ואין להם שום משמעות. אל תכניס אותם ל-name ואל תיתן להם להשפיע על הסיווג. שמור את השורה המקורית ב-raw.
+- matchId: אם האדם כבר נמצא ברשימת הלקוחות הקיימים למטה, החזר את ה-id שלו. התחשב בשגיאות כתיב, אותיות שהתחלפו, ושם משפחה שנכתב קצת אחרת. אם יש שני מועמדים או שאתה לא בטוח, החזר null. "X ילד" מתאים רק לכרטיס שכתוב בו "ילד".
+- טלפון אם מופיע: ספרות בלבד.
+- כל שורה פעם אחת בדיוק, בסדר שבו היא כתובה. אל תמציא ואל תאחד שורות. שם שמופיע פעמיים באותו יום = שתי שורות.
+החזר רק מערך JSON, בלי טקסט נוסף. כל איבר:
+{"date":"YYYY-MM-DD" או null,"raw":"השורה כפי שכתובה","name":"השם המנוקה","kind":"full"|"casual"|"ask","price":מספר או null,"phone":"ספרות" או null,"matchId":"id" או null}
+
+לקוחות קיימים (id|שם):
+${ALL.filter(c=>c.id!==CASUAL_ID).map(c=>c.id+"|"+c.name).join("\n")}`;
+}
+async function impRun(){
+  if (IMP.busy) return; IMP.busy=true; $("imp-go").disabled=true;
+  const say = t => { $("imp-status").textContent = t; };
+  const kind = $("imp-kind").value, fallback = $("imp-date").value || iso(T);
+  try{
+    const lim = await SAMPLE.limits().catch(()=>null);
+    const maxImg = lim && lim.images ? lim.images.maxCount : 0;
+    let parts=[];
+    for (const f of IMP.files) parts = parts.concat(await fileToParts(f, say));
+    const texts = parts.filter(p=>p.text), imgs = parts.filter(p=>p.image);
+    if (imgs.length && !maxImg){ say("התצוגה הזו לא יכולה לשלוח תמונות. נסה אקסל או PDF עם טקסט."); IMP.busy=false; $("imp-go").disabled=false; return; }
+    const jobs=[];
+    if (texts.length) jobs.push({input: impPrompt(kind,fallback,"טקסט שחולץ מקבצים")+"\n\n"+texts.map(t=>t.text).join("\n\n")});
+    for (let i=0;i<imgs.length;i+=Math.max(1,Math.min(maxImg,4))){
+      const g = imgs.slice(i,i+Math.max(1,Math.min(maxImg,4)));
+      jobs.push({input: impPrompt(kind,fallback,g.length+" תמונות של פתקים/רשימות ("+g.map(x=>x.label).join(", ")+"). קרא כתב יד בעברית בזהירות"), images: g.map(x=>x.image)});
+    }
+    let rows=[];
+    for (let j=0;j<jobs.length;j++){
+      say(`Claude קורא${jobs.length>1?` (${j+1} מתוך ${jobs.length})`:""}. זה יכול לקחת עד דקה.`);
+      const out = await SAMPLE.json(jobs[j].input, {images: jobs[j].images, modelTier:"complex", cache:false});
+      if (Array.isArray(out)) rows = rows.concat(out);
+    }
+    IMP.rows = impPrepare(rows);
+    say(IMP.rows.length ? `נמצאו ${IMP.rows.length} שורות. עבור עליהן ואשר.` : "לא נמצאו שמות בקבצים.");
+    impRender();
+  }catch(e){
+    const c = e && e.code;
+    say(c==="not_granted"||c==="sampling_disabled" ? "לא ניתן אישור להשתמש ב-Claude מהדף הזה." : c==="rate_limited" ? "יותר מדי בקשות כרגע. נסה שוב בעוד כמה דקות." : c==="image_rejected" ? "אחת התמונות לא נקראה. נסה קובץ אחר." : c==="invalid_json" ? "התשובה לא הגיעה בפורמט הנכון. נסה שוב." : "הקריאה נכשלה. נסה שוב.");
+    $("imp-go").disabled=false;
+  }
+  IMP.busy=false;
+}
+function impPrepare(raw){
+  const seen = {};
+  return raw.filter(r=>r && (r.name||r.raw)).map((r,i)=>{
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date||"")) && String(r.date)<=iso(T) ? String(r.date) : null;
+    const kind = ["full","casual","ask"].includes(r.kind) ? r.kind : "ask";
+    const name = cleanName(r.name||r.raw||"").slice(0,60);
+    const price = Number.isFinite(Number(r.price)) && r.price!==null && r.price!=="" ? Number(r.price) : null;
+    const phone = r.phone ? String(r.phone).replace(/\D/g,"") : null;
+    let m = null, how = "";
+    if (kind==="casual" && name.includes(" ")){ const ex = matchClient(name); if (ex){ m = ex; how = "exact"; } }
+    if (kind!=="casual"){
+      m = matchClient(name); if (m) how = "exact";
+      if (!m && r.matchId){ const a = ALL.find(c=>c.id===String(r.matchId) && c.id!==CASUAL_ID); if (a){ m=a; how="ai"; } }
+      if (!m){ m = fuzzyClient(name); if (m) how = "fuzzy"; }
+    }
+    let act = kind==="casual" && !m ? "casual" : kind==="ask" ? (m?"c:"+m.id:"skip") : m ? "c:"+m.id : "new";
+    let flag = kind==="ask" ? "צריך החלטה" : (how==="ai"||how==="fuzzy") && nm(m.name)!==nm(name) ? "לבדוק: "+m.name : "";
+    if (m && date && visits.some(v=>v.client===m.id && v.date===date)){ act="skip"; flag="כבר רשום ביומן"; }
+    const key = date+"|"+(m?m.id:nm(name));
+    if (kind!=="casual" && date){ seen[key]=(seen[key]||0)+1; if (seen[key]>1){ flag="פעמיים באותו יום"; } }
+    return {i, date, raw:String(r.raw||name).slice(0,120), name, kind, price, phone, act, flag};
+  });
+}
+function impRender(){
+  const rows = IMP.rows; if (!rows.length){ $("imp-review").innerHTML=""; return; }
+  const pool = ALL.filter(c=>c.id!==CASUAL_ID).sort((a,b)=>a.name.localeCompare(b.name,"he"));
+  const groups = {}; rows.forEach(r=>{ (groups[r.date||"none"]=groups[r.date||"none"]||[]).push(r); });
+  const html = Object.keys(groups).sort().map(d=>{
+    const inDb = d==="none" ? 0 : visits.filter(v=>v.date===d).length;
+    return `<div class="imp-day"><h4>${d==="none"?"בלי תאריך: יווצרו כרטיסים בלבד":"יום "+DN[new Date(parse(d)).getUTCDay()]+" "+fmt(parse(d))}${d!=="none"?` <span class="meta">${groups[d].length} בקובץ · ${inDb} כבר ביומן</span>`:""}</h4>`+
+    groups[d].map(r=>{
+      const m = r.act.startsWith("c:") ? ALL.find(c=>c.id===r.act.slice(2)) : null;
+      return `<div class="imp-row${r.act==="skip"?" off":""}" data-ir="${r.i}">
+        <div class="imp-raw">${esc(r.raw)}${r.price!=null?` <span class="pill p-ok">${esc(money(r.price))}</span>`:""}${r.flag?` <span class="pill p-warn">${esc(r.flag)}</span>`:""}</div>
+        <div class="imp-ctl">
+          <select data-ia="${r.i}" aria-label="מה לעשות עם ${esc(r.raw)}">
+            <option value="new" ${r.act==="new"?"selected":""}>כרטיס חדש</option>
+            <option value="casual" ${r.act==="casual"?"selected":""}>לקוח מזדמן</option>
+            <option value="skip" ${r.act==="skip"?"selected":""}>לדלג</option>
+            ${m?`<option value="c:${esc(m.id)}" selected>${esc(m.name)}</option>`:""}
+            <optgroup label="כרטיס קיים">${pool.filter(c=>!m||c.id!==m.id).map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>
+          </select>
+          ${r.act==="new"?`<input type="text" data-in="${r.i}" value="${esc(r.name)}" aria-label="שם לכרטיס">`:""}
+        </div></div>`;
+    }).join("")+`</div>`;
+  }).join("");
+  const n = rows.filter(r=>r.act!=="skip").length;
+  $("imp-review").innerHTML = html + `<div class="acts imp-foot"><div><button type="button" class="btn" id="imp-save" ${n?"":"disabled"}>רשום ${n} שורות</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div><div class="meta">${impSummary()}</div></div>`;
+}
+function impSummary(){
+  const r = IMP.rows, c = a => r.filter(x=>a(x.act)).length;
+  return `${c(a=>a.startsWith("c:"))} לכרטיסים קיימים · ${c(a=>a==="new")} כרטיסים חדשים · ${c(a=>a==="casual")} מזדמנים · ${c(a=>a==="skip")} מדולגים`;
+}
+async function impSave(){
+  if (!DB){ toast("אין חיבור לנתונים."); return; }
+  const btn=$("imp-save"); btn.disabled=true;
+  const todo = IMP.rows.filter(r=>r.act!=="skip");
+  const usedIds = new Set(visits.map(v=>v.id)), newCards = {};
+  let done=0, made=0, vis=0;
+  try{
+    if (!ALL.some(c=>c.id===CASUAL_ID) && todo.some(r=>r.act==="casual")) await DB.collection("clients").doc(CASUAL_ID).set({name:"לקוח מזדמן", archived:true});
+    for (const r of todo){
+      btn.textContent = `רושם ${++done} מתוך ${todo.length}`;
+      let cid = null;
+      if (r.act==="casual") cid = CASUAL_ID;
+      else if (r.act.startsWith("c:")) cid = r.act.slice(2);
+      else {
+        const key = nm(r.name);
+        if (newCards[key]) cid = newCards[key];
+        else {
+          cid = "i"+Date.now().toString(36)+r.i;
+          const doc = {name:r.name, weeks:S.defaultWeeks||3, lastCut:r.date||null};
+          if (r.phone && r.phone.length>=9) doc.phone = r.phone.startsWith("0") ? "972"+r.phone.slice(1) : r.phone;
+          await DB.collection("clients").doc(cid).set(doc); newCards[key]=cid; made++;
+          ALL.push({id:cid, ...doc});
+        }
+      }
+      if (!r.date) continue;
+      let vid;
+      if (cid===CASUAL_ID){ let k=1; while(usedIds.has(`${r.date}_casual-${k}`)) k++; vid=`${r.date}_casual-${k}`; }
+      else { vid=`${r.date}_${cid}`; let k=2; while(usedIds.has(vid)) vid=`${r.date}_${cid}-${k++}`; }
+      usedIds.add(vid);
+      const v = {client:cid, date:r.date};
+      if (r.price!=null){
+        // a price written in the note is read against today's price list, then converted to what that service cost on the visit's date
+        const s = S.services.find(x=>x.price===r.price) || S.services.find(x=>x.soldierPrice===r.price);
+        if (s){ const at = svcPriceAt(s, r.date); v.serviceId = s.id; v.serviceName = s.name; v.price = s.price===r.price ? at.price : at.soldierPrice; }
+        else v.price = r.price;
+      }
+      await DB.collection("visits").doc(vid).set(v); vis++;
+      const c = ALL.find(x=>x.id===cid);
+      if (c && cid!==CASUAL_ID && (!c.lastCut || r.date>c.lastCut)){ await DB.collection("clients").doc(cid).update({lastCut:r.date, ...(c.archived?{archived:false}:{})}); c.lastCut=r.date; }
+    }
+    closeSheet(); renderAll(); toast(`נרשמו ${vis} תספורות${made?`, ${made} כרטיסים חדשים`:""}`);
+  }catch(e){ toast(`נעצר אחרי ${done-1} שורות. מה שנרשם נשמר.`); btn.disabled=false; btn.textContent="נסה שוב את השאר"; IMP.rows.forEach((r,ix)=>{ if (todo.indexOf(r)>-1 && todo.indexOf(r)<done-1) r.act="skip"; }); }
+}
+$("sheet").addEventListener("click", e=>{
+  if (e.target.id==="imp-go") impRun();
+  if (e.target.id==="imp-save") impSave();
+});
+$("sheet").addEventListener("change", e=>{
+  const a = e.target.closest("[data-ia]");
+  if (a && IMP){ const r = IMP.rows.find(x=>x.i===Number(a.dataset.ia)); if (r){ r.act=a.value; impRender(); } }
+});
+$("sheet").addEventListener("input", e=>{
+  const a = e.target.closest("[data-in]");
+  if (a && IMP){ const r = IMP.rows.find(x=>x.i===Number(a.dataset.in)); if (r) r.name = a.value.trim()||r.name; }
+});
+
+
+// ---------- backup: one JSON file with everything, readable by the phone app's restore
+document.addEventListener("click", async e=>{
+  if (e.target.id!=="backupBtn") return;
+  const strip = arr => arr.map(x=>({...x}));
+  const {id:_s, ...st} = S;
+  const data = JSON.stringify({ _meta:{app:"usual", exportedAt:new Date().toISOString()}, clients:strip(ALL), visits:strip(visits), messages:strip(messages), absences:strip(absences), expenses:strip(expenses), settings:[{id:"main", ...st}] });
+  const filename = "usual-backup-"+iso(T)+".json";
+  let dl = null; try { dl = window.claude ? await window.claude.use("downloads") : null; } catch(err){}
+  if (dl){ try { await dl.save({filename, data}); toast("הגיבוי נשמר"); } catch(err){ if (err && err.code!=="declined") toast("השמירה לא הצליחה כאן. נסה מהמחשב."); } return; }
+  try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); toast("הגיבוי נשמר"); } catch(err){ toast("השמירה לא הצליחה."); }
+});
+
+// ---------- first run: restore from a backup file (JSON with clients, visits, messages, absences, expenses, settings)
+function restoreFlow(){
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>החשבון ריק</h3><div class="meta">יש לך קובץ גיבוי של הלקוחות? בחר אותו וכל הנתונים ייכנסו לחשבון.</div></div><button type="button" class="btn ghost sm" data-act="close">אחר כך</button></div>
+    <label class="imp-drop"><input id="rs-file" type="file" accept=".json,application/json"><b>בחר קובץ גיבוי</b><span>קובץ JSON שקיבלת</span></label>
+    <div id="rs-status" class="meta" aria-live="polite"></div>`);
+  $("rs-file").addEventListener("change", async e=>{
+    const f = e.target.files[0]; if (!f) return;
+    const say = t => { $("rs-status").textContent = t; };
+    try{
+      const data = JSON.parse(await f.text());
+      const cols = ["clients","visits","messages","absences","expenses"].filter(c=>Array.isArray(data[c]));
+      if (!cols.length) { say("הקובץ לא נראה כמו גיבוי של Usual."); return; }
+      const total = cols.reduce((a,c)=>a+data[c].length,0); let base = 0;
+      for (const c of cols){ await DB.bulk(c, data[c], n=>say(`מכניס נתונים… ${base+n} מתוך ${total}`)); base += data[c].length; }
+      const st = (data.settings||[]).find(x=>x.id==="main"); if (st){ const {id,...d} = st; await DB.collection("settings").doc("main").set(d); }
+      closeSheet(); toast(`נכנסו ${total} רשומות`);
+    }catch(err){ say("לא הצלחתי לקרוא את הקובץ. נסה שוב."); }
+  });
+}
+document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
+if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+
+
+</body>
+</html>
