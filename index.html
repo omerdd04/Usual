@@ -1360,6 +1360,7 @@ function openPlus(){
     <div class="sh-head"><div style="flex:1"><h3>מה להוסיף</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     <button type="button" class="bigact" data-act="plus-add"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>לקוח חדש</b><span>שם, טלפון, תדירות ותספורת אחרונה</span></div></button>
     <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>
+    <button type="button" class="bigact" data-act="plus-broadcast"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h3l7-5v10l-7-5H4z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/></svg></span><div><b>הודעה לכל הלקוחות</b><span>נוסח אחד, שליחה בוואטסאפ לכל לקוח בנפרד</span></div></button>
     <button type="button" class="bigact" data-act="plus-contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><b>חיבור אנשי קשר</b><span>מוסיף טלפונים לכרטיסים בלי מספר. אתה מאשר כל חיבור</span></div></button>`);
 }
 function openPick(){
@@ -1413,6 +1414,7 @@ $("sheet").addEventListener("click", async e=>{
   if (act==="plus-visit"){ openPick(); return; }
   if (act==="plus-import"){ openImport(); return; }
   if (act==="plus-contacts"){ openContacts(); return; }
+  if (act==="plus-broadcast"){ openBroadcast(); return; }
   if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
   if (act==="add"){
     const name = $("add-name").value.trim(), r = normPhone($("add-phone").value), w = $("add-weeks").value, dt = $("add-date").value;
@@ -2268,6 +2270,47 @@ $("sheet").addEventListener("click", e=>{
   const y=e.target.closest("[data-cy]"), x=e.target.closest("[data-cx]");
   if ((y||x) && CT){ const r=CT.rows.find(o=>o.i===Number((y||x).dataset[y?"cy":"cx"])); if (r){ r.ok=!!y; r.no=!y; const top=$("sheet").scrollTop; ctRender(); $("sheet").scrollTop=top; } }
 });
+// ---------- BROADCAST: one message to all active clients, sent one by one through WhatsApp (like the reminders)
+let BC = null;
+async function bcLoad(){
+  let d = null; try { if (DB){ const s = await DB.collection("broadcasts").doc("current").get(); d = s && s.exists ? s.data() : null; } } catch(e){}
+  BC = d && d.msg!==undefined ? {msg:d.msg||"", sent:d.sent||{}, started:d.started||iso(T), recent:d.recent!==false} : {msg:"", sent:{}, started:iso(T), recent:true};
+}
+function bcSave(){ if (!DB||!BC) return Promise.resolve(); return DB.collection("broadcasts").doc("current").set({msg:BC.msg, sent:BC.sent, started:BC.started, recent:BC.recent}).catch(()=>{}); }
+function bcAudience(){
+  const lim = T - 92*DAY;
+  return ALL.filter(c=>c.id!==CASUAL_ID && !c.archived && c.phone && (!BC.recent || (c.lastCut && parse(c.lastCut)>=lim)))
+            .sort((a,b)=>a.name.localeCompare(b.name,"he"));
+}
+const bcText = c => BC.msg.replace(/\{שם\}/g, (c.name||"").trim().split(/\s+/)[0]);
+async function openBroadcast(){
+  await bcLoad();
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>הודעה לכל הלקוחות</h3><div class="meta">כותבים פעם אחת, ושולחים לכל לקוח בנפרד בוואטסאפ, כמו התזכורות. {שם} מתחלף בשם הפרטי. אפשר לעצור ולהמשיך אחר כך מאותו מקום.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <label class="meta" for="bc-msg" style="display:block;margin-bottom:6px">נוסח ההודעה</label>
+    <textarea id="bc-msg" rows="4" style="width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink)" placeholder="היי {שם}, ...">${esc(BC.msg)}</textarea>
+    <label class="meta" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="bc-recent" ${BC.recent?"checked":""}> רק מי שהסתפר ב-3 החודשים האחרונים</label>
+    <div id="bc-body"></div>`);
+  $("bc-msg").addEventListener("input", e=>{ BC.msg=e.target.value; clearTimeout(BC.t); BC.t=setTimeout(bcSave,600); bcRender(); });
+  $("bc-recent").addEventListener("change", e=>{ BC.recent=e.target.checked; bcSave(); bcRender(); });
+  bcRender();
+}
+function bcRender(){
+  const L = bcAudience(), done = L.filter(c=>BC.sent[c.id]), left = L.filter(c=>!BC.sent[c.id]), next = left[0];
+  const ok = BC.msg.trim().length>0;
+  const link = c => `https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(bcText(c))}`;
+  $("bc-body").innerHTML = `
+    <div class="meta" style="margin-bottom:10px"><b style="color:var(--ink)">${done.length} מתוך ${L.length}</b> נשלחו${Object.keys(BC.sent).length?` · <button type="button" class="x" id="bc-reset" style="color:var(--acc-ink)">התחל הודעה חדשה</button>`:""}</div>
+    ${next && ok ? `<a class="btn" id="bc-next" data-bc="${esc(next.id)}" href="${link(next)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px">שלח ל${esc(next.name)} (${left.length} נשארו)</a>` : (!ok?`<div class="empty">כתוב נוסח כדי להתחיל.</div>`:`<div class="empty">נשלח לכולם.</div>`)}
+    ${left.slice(1).map(c=>`<div class="row"><span class="name">${esc(c.name)}</span>${ok?`<a class="btn-wa" data-bc="${esc(c.id)}" href="${link(c)}" target="_blank" rel="noopener">שלח</a>`:""}</div>`).join("")}
+    ${done.length?`<details style="margin-top:12px"><summary class="meta">נשלחו (${done.length})</summary>${done.map(c=>`<div class="row" style="opacity:.6"><span class="name">${esc(c.name)}</span><span class="num">${esc(fmt(parse(BC.sent[c.id])))}</span>${ok?`<a class="btn-wa done" data-bc="${esc(c.id)}" href="${link(c)}" target="_blank" rel="noopener">שלח שוב</a>`:""}</div>`).join("")}</details>`:""}`;
+}
+$("sheet").addEventListener("click", e=>{
+  const a = e.target.closest("a[data-bc]");
+  if (a && BC){ BC.sent[a.dataset.bc] = iso(T); bcSave(); setTimeout(bcRender, 300); return; }
+  if (e.target.id==="bc-reset" && BC){ if (e.target.dataset.armed){ BC.sent={}; BC.started=iso(T); bcSave(); bcRender(); } else { e.target.dataset.armed="1"; e.target.textContent="לחץ שוב לאישור: מאפס את רשימת הנשלחו"; } }
+});
+
 
 // ---------- backup: one JSON file with everything, readable by the phone app's restore
 document.addEventListener("click", async e=>{
