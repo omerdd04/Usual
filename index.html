@@ -2182,12 +2182,15 @@ function parseCsvContacts(text){
 // spelling key: drops י and ו (often missing or doubled), quotes, and final-letter forms
 function ctKey(w){ return nm(w).replace(/[יו]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/(.)\1+/g,"$1"); }
 function ctSame(a,b){
-  const x=nm(a).split(" "), y=nm(b).split(" ");
-  if (x.length<2 || x.length!==y.length) return 0;
+  const clean = v => nm(String(v||"").replace(/[^\p{L}\s'"׳״-]/gu," "));
+  const x=clean(a).split(" ").filter(Boolean), y=clean(b).split(" ").filter(Boolean);
+  if (y.length<2 || x.length<2) return 0;
+  const same = (w,v) => w===v || ctKey(w)===ctKey(v) || (Math.min(w.length,v.length)>=4 && lev(w,v)<=1 && w[0]===v[0]);
+  const run = xs => xs.length===y.length && xs.every((w,i)=>same(w,y[i]));
   if (x.join(" ")===y.join(" ")) return 2;
-  // every word must be the same word: equal after dropping י/ו, or one letter apart in a word of 4+ letters
-  const ok = x.every((w,i)=>{ const v=y[i]; if (ctKey(w)===ctKey(v)) return true; return Math.min(w.length,v.length)>=4 && lev(w,v)<=1 && w[0]===v[0]; });
-  return ok ? 1 : 0;
+  if (run(x) || run([...x].reverse())) return 1;              // spelling difference, or last name written first
+  for (let s=0; s+y.length<=x.length; s++) if (run(x.slice(s,s+y.length))) return 1;   // contact has extra words, e.g. "נבו אוחנה מהמספרה"
+  return 0;
 }
 function ctPrepare(list){
   const byPhone = {}; ALL.forEach(c=>{ if (c.phone) byPhone[ctPhone(c.phone)] = c; });
