@@ -725,10 +725,11 @@ body{background:var(--bg);color:var(--ink)}
 .imp-raw{font-size:.95rem;overflow-wrap:anywhere}
 .ct-sec{margin-top:16px}.ct-sec>h4,.ct-sec>summary{margin:0 0 6px;font-size:.95rem;font-weight:700;cursor:pointer}
 .ct-sec .meta{margin-bottom:6px}
-.ct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .ct-row .who b{display:block;font-size:.95rem;overflow-wrap:anywhere}.ct-row .who span{color:var(--muted);font-size:.8rem;direction:ltr;unicode-bidi:isolate}
 .ct-row select{width:100%;min-width:0}
 .ct-note{grid-column:1/-1}
+.ct-yn{display:flex;gap:6px}.ct-row .who span{display:block}
 .ct-row label.ck{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
 .imp-ctl{display:grid;gap:6px}
 .imp-ctl select,.imp-ctl input{width:100%;font-size:16px}
@@ -1359,7 +1360,7 @@ function openPlus(){
     <div class="sh-head"><div style="flex:1"><h3>מה להוסיף</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     <button type="button" class="bigact" data-act="plus-add"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>לקוח חדש</b><span>שם, טלפון, תדירות ותספורת אחרונה</span></div></button>
     <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>
-    <button type="button" class="bigact" data-act="plus-contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><b>חיבור אנשי קשר</b><span>מחבר טלפונים ושמות מלאים לכרטיסים. שואל כשלא בטוח</span></div></button>`);
+    <button type="button" class="bigact" data-act="plus-contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><b>חיבור אנשי קשר</b><span>מוסיף טלפונים לכרטיסים בלי מספר. אתה מאשר כל חיבור</span></div></button>`);
 }
 function openPick(){
   openSheet(`
@@ -2178,49 +2179,41 @@ function parseCsvContacts(text){
   const iF=col(/first|פרטי/), iL=col(/last|משפחה/), iN=col(/^name$|^שם$|display|full/), tel=h.map((x,i)=>/phone|mobile|tel|טלפון|נייד/.test(x)?i:-1).filter(i=>i>=0);
   return rows.slice(1).map(r=>({ name: (iF>=0||iL>=0 ? ((r[iF]||"")+" "+(r[iL]||"")) : (r[iN]||r[0]||"")).replace(/\s+/g," ").trim(), phones:[...new Set(tel.map(i=>ctPhone(r[i])).filter(Boolean))] })).filter(c=>c.name||c.phones.length);
 }
-function ctCandidates(name){
-  const n = nm(name); if (!n) return [];
-  const t = n.split(" "), pool = ALL.filter(c=>c.id!==CASUAL_ID);
-  const sc = [];
-  for (const c of pool){
-    const m = nm(c.name), u = m.split(" "); let s = 0, why = "";
-    if (m===n){ s=100; why="שם זהה"; }
-    else if (u.length===1 && u[0]===t[0]){ s=60; why="בכרטיס רק שם פרטי"; }
-    else if (u[0]===t[0] && u.length>=2 && t.length>=2 && (u[u.length-1].startsWith(t[t.length-1])||t[t.length-1].startsWith(u[u.length-1]))){ s=80; why="שם משפחה דומה"; }
-    else { const d = lev(n,m); const lim = n.length>=10?2:1; if (d<=lim && n.length>=4){ s=70-d*5; why="כתיב דומה"; } else if (u[0]===t[0] && t.length===1){ s=40; why="אותו שם פרטי"; } }
-    if (s) sc.push({c, s, why});
-  }
-  return sc.sort((a,b)=>b.s-a.s).slice(0,4);
+// spelling key: drops י and ו (often missing or doubled), quotes, and final-letter forms
+function ctKey(w){ return nm(w).replace(/[יו]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/(.)\1+/g,"$1"); }
+function ctSame(a,b){
+  const x=nm(a).split(" "), y=nm(b).split(" ");
+  if (x.length<2 || x.length!==y.length) return 0;
+  if (x.join(" ")===y.join(" ")) return 2;
+  // every word must be the same word: equal after dropping י/ו, or one letter apart in a word of 4+ letters
+  const ok = x.every((w,i)=>{ const v=y[i]; if (ctKey(w)===ctKey(v)) return true; return Math.min(w.length,v.length)>=4 && lev(w,v)<=1 && w[0]===v[0]; });
+  return ok ? 1 : 0;
 }
 function ctPrepare(list){
   const byPhone = {}; ALL.forEach(c=>{ if (c.phone) byPhone[ctPhone(c.phone)] = c; });
-  const seen = new Set();
-  return list.filter(x=>{ const k=nm(x.name)+"|"+x.phones.join(","); if (seen.has(k)) return false; seen.add(k); return true; }).map((x,i)=>{
-    const r = {i, name:x.name.slice(0,60), phones:x.phones, phone:x.phones.find(p=>p.startsWith("9725"))||x.phones[0]||"", act:"skip", cands:[], sec:"none", rename:false, note:""};
-    const hit = x.phones.map(p=>byPhone[p]).find(Boolean);
-    if (hit){ r.sec="done"; r.act="c:"+hit.id; r.note = nm(hit.name)===nm(x.name) ? "" : "בכרטיס: "+hit.name; r.rename = hit.name.trim().split(/\s+/).length===1 && nm(x.name).startsWith(nm(hit.name)) && x.name.includes(" "); return r; }
-    r.cands = ctCandidates(x.name);
-    const top = r.cands[0], second = r.cands[1];
-    if (top && top.s===100 && !(second && second.s===100)){
-      const c = top.c;
-      if (c.phone && r.phone && ctPhone(c.phone)!==r.phone){ r.sec="ask"; r.act="c:"+c.id; r.note="בכרטיס יש טלפון אחר: "+showPhone(ctPhone(c.phone))+". חיבור יחליף אותו"; }
-      else { r.sec="sure"; r.act="c:"+c.id; }
-    } else if (top && top.s>=40){
-      r.sec="ask"; r.act = top.s>=60 && !(second && second.s>=top.s) ? "c:"+top.c.id : "skip";
-      r.note = (r.act!=="skip"?"המלצה: ":"")+top.why + (second ? " · יש עוד "+(r.cands.length-1)+" אפשרויות" : "");
-      r.rename = top.c.name.trim().split(/\s+/).length===1 && x.name.includes(" ");
-    }
+  const pool = ALL.filter(c=>c.id!==CASUAL_ID), seen = new Set();
+  const rows = list.filter(x=>{ const k=nm(x.name)+"|"+x.phones.join(","); if (seen.has(k)) return false; seen.add(k); return true; }).map((x,i)=>{
+    const r = {i, name:x.name.slice(0,60), phones:x.phones, phone:x.phones.find(p=>p.startsWith("9725"))||x.phones[0]||"", sec:"none", cid:null, ok:false};
+    if (x.phones.some(p=>byPhone[p])){ r.sec="done"; return r; }
+    if (!r.phone) return r;
+    const hits = pool.map(c=>({c, m:ctSame(x.name, c.name)})).filter(h=>h.m);
+    if (!hits.length) return r;
+    const best = Math.max(...hits.map(h=>h.m)), top = hits.filter(h=>h.m===best);
+    if (top.length!==1) return r;                 // two cards fit: don't guess
+    const c = top[0].c;
+    if (c.phone) { r.sec="hasphone"; return r; }  // card already has a number: leave it alone
+    r.cid=c.id; r.sec = best===2 ? "sure" : "ask"; r.ok = best===2;
     return r;
-  }).map((r,_,all)=>{
-    r.dup = r.sec==="ask" && r.act.startsWith("c:") && all.some(x=>x!==r && x.act===r.act && x.sec!=="done");
-    return r;
-  }).map(r=>{ if (r.dup){ r.act="skip"; r.note="כמה אנשי קשר מתאימים לאותו כרטיס. בחר בעצמך"; } return r; });
+  });
+  // two contacts pointing at the same card: neither is sure
+  rows.forEach(r=>{ if (r.cid && rows.some(o=>o!==r && o.cid===r.cid)){ r.sec="ask"; r.ok=false; } });
+  return rows;
 }
 function openContacts(){
   CT = {rows:[]};
   const picker = navigator.contacts && "select" in navigator.contacts;
   openSheet(`
-    <div class="sh-head"><div style="flex:1"><h3>חיבור אנשי קשר</h3><div class="meta">מוסיף לכרטיסים טלפון ושם מלא מאנשי הקשר שלך. התאמה ודאית מתחברת לבד. כשיש ספק תבחר אתה. אנשי קשר שלא נמצאו ביומן לא נכנסים, אלא אם תבחר.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="sh-head"><div style="flex:1"><h3>חיבור אנשי קשר</h3><div class="meta">מוסיף מספר טלפון לכרטיסים שאין בהם מספר. מתחבר רק כששם פרטי ושם משפחה זהים, או שונים בהבדל כתיב קטן. כרטיס שכבר יש בו מספר לא משתנה.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     ${picker?`<div class="acts" style="margin-bottom:10px"><div><button type="button" class="btn" id="ct-pick">בחר מאנשי הקשר בטלפון</button></div></div>`:""}
     <label class="imp-drop"><input id="ct-file" type="file" accept=".vcf,text/vcard,text/x-vcard,.csv,text/csv"><b>בחר קובץ אנשי קשר</b><span>vCard (.vcf) או CSV. באייפון: אנשי קשר ← רשימות ← לחיצה ארוכה על "כל אנשי הקשר" ← ייצוא</span></label>
     <div id="ct-status" class="meta" aria-live="polite"></div>
@@ -2231,65 +2224,47 @@ function openContacts(){
 function ctLoad(list){
   CT.rows = ctPrepare(list);
   const c = k => CT.rows.filter(r=>r.sec===k).length;
-  $("ct-status").textContent = list.length ? `נקראו ${list.length} אנשי קשר: ${c("sure")} התאמות ודאיות, ${c("ask")} צריכים החלטה, ${c("done")} כבר מחוברים, ${c("none")} לא ביומן.` : "לא נמצאו אנשי קשר בקובץ.";
+  $("ct-status").textContent = list.length ? `נקראו ${list.length} אנשי קשר. ${c("sure")+c("ask")} מתאימים לכרטיסים בלי טלפון. ${c("done")} כבר מחוברים, ${c("hasphone")} מתאימים לכרטיס שכבר יש בו מספר אחר (לא נגעתי), השאר לא ביומן.` : "לא נמצאו אנשי קשר בקובץ.";
   ctRender();
 }
 function ctRow(r){
-  const pool = ALL.filter(c=>c.id!==CASUAL_ID).sort((a,b)=>a.name.localeCompare(b.name,"he"));
-  const cur = r.act.startsWith("c:") ? ALL.find(c=>c.id===r.act.slice(2)) : null;
-  const sug = r.cands.map(x=>x.c).filter(c=>!cur||c.id!==cur.id);
-  const canRename = cur && nm(cur.name)!==nm(r.name) && r.name.includes(" ");
+  const c = ALL.find(x=>x.id===r.cid);
   return `<div class="ct-row" data-cr="${r.i}">
-    <div class="who"><b>${esc(r.name)}</b><span>${esc(showPhone(r.phone)||"אין טלפון")}</span></div>
-    <select data-ca="${r.i}" aria-label="לאיזה כרטיס לחבר את ${esc(r.name)}">
-      <option value="skip" ${r.act==="skip"?"selected":""}>לא לחבר</option>
-      ${cur?`<option value="c:${esc(cur.id)}" selected>${esc(cur.name)}</option>`:""}
-      ${sug.length?`<optgroup label="הצעות">${sug.map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}${c.phone?" (יש טלפון)":""}</option>`).join("")}</optgroup>`:""}
-      <option value="new" ${r.act==="new"?"selected":""}>כרטיס חדש</option>
-      <optgroup label="כל הכרטיסים">${pool.filter(c=>(!cur||c.id!==cur.id)&&!sug.includes(c)).map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>
-    </select>
-    ${r.note?`<div class="ct-note"><span class="pill p-warn">${esc(r.note)}</span></div>`:""}
-    ${canRename?`<label class="ck"><input type="checkbox" data-cn="${r.i}" ${r.rename?"checked":""}> לעדכן את שם הכרטיס ל"${esc(r.name)}"</label>`:""}
+    <div class="who"><b>${esc(r.name)}</b><span>${esc(showPhone(r.phone))}</span></div>
+    <div class="who"><span style="direction:rtl">כרטיס ביומן</span><b>${esc(c?c.name:"")}</b></div>
+    <div class="ct-yn" role="group" aria-label="לחבר את ${esc(r.name)}?">
+      <button type="button" class="btn sm ${r.ok===true?"":"ghost"}" data-cy="${r.i}" aria-pressed="${r.ok===true}">חבר</button>
+      <button type="button" class="btn sm ${r.ok===false&&r.no?"":"ghost"}" data-cx="${r.i}" aria-pressed="${!!r.no}">לא</button>
+    </div>
   </div>`;
 }
 function ctRender(){
-  const R = CT.rows, by = k => R.filter(r=>r.sec===k);
-  const sec = (k, title, sub, open) => { const L=by(k); if(!L.length) return ""; const inner = `<div class="meta">${sub}</div>`+L.slice(0,k==="none"?300:1000).map(ctRow).join(""); return open ? `<div class="ct-sec"><h4>${title} (${L.length})</h4>${inner}</div>` : `<details class="ct-sec"><summary>${title} (${L.length})</summary>${inner}</details>`; };
-  const n = R.filter(r=>r.act!=="skip" && r.sec!=="done" || (r.sec==="done" && r.rename)).length;
+  const R = CT.rows, ask = R.filter(r=>r.sec==="ask"), sure = R.filter(r=>r.sec==="sure");
+  const n = R.filter(r=>r.ok).length;
   $("ct-review").innerHTML =
-    sec("ask","צריך החלטה","שם דומה, רק שם פרטי בכרטיס, או טלפון שונה. בחר כרטיס או השאר \"לא לחבר\".",true)+
-    sec("sure","התאמה ודאית","שם זהה ואין בכרטיס טלפון אחר. יתחברו כשתאשר.",true)+
-    sec("done","כבר מחוברים","הטלפון כבר שמור בכרטיס.",false)+
-    sec("none","לא נמצאו ביומן","כנראה לא לקוחות. אפשר לפתוח להם כרטיס.",false)+
-    (R.length?`<div class="acts imp-foot"><div><button type="button" class="btn" id="ct-save" ${n?"":"disabled"}>עדכן ${n} כרטיסים</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div></div>`:"");
+    (ask.length?`<div class="ct-sec"><h4>שם כמעט זהה (${ask.length})</h4><div class="meta">הבדל קטן בכתיב, למשל י או ו. אשר רק אם זה אותו אדם.</div>${ask.map(ctRow).join("")}</div>`:"")+
+    (sure.length?`<div class="ct-sec"><h4>שם זהה (${sure.length})</h4><div class="meta">מסומנים לחיבור. לחץ "לא" על מי שזה לא הוא.</div>${sure.map(ctRow).join("")}</div>`:"")+
+    (R.length?`<div class="acts imp-foot"><div><button type="button" class="btn" id="ct-save" ${n?"":"disabled"}>חבר ${n} מספרים</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div></div>`:"");
 }
 async function ctSave(){
   if (!DB){ toast("אין חיבור לנתונים."); return; }
   const btn=$("ct-save"); btn.disabled=true;
-  const todo = CT.rows.filter(r=>(r.act!=="skip" && r.sec!=="done") || (r.sec==="done" && r.rename));
-  let linked=0, made=0, renamed=0, done=0;
+  const todo = CT.rows.filter(r=>r.ok && r.cid);
+  let done=0;
   try{
     for (const r of todo){
-      btn.textContent=`מעדכן ${++done} מתוך ${todo.length}`;
-      if (r.act==="new"){
-        const id="k"+Date.now().toString(36)+r.i; const doc={name:r.name, weeks:S.defaultWeeks||3, lastCut:null}; if (r.phone) doc.phone=r.phone;
-        await DB.collection("clients").doc(id).set(doc); ALL.push({id,...doc}); made++; continue;
-      }
-      const c = ALL.find(x=>x.id===r.act.slice(2)); if (!c) continue;
-      const up = {};
-      if (r.phone && ctPhone(c.phone)!==r.phone) up.phone = r.phone;
-      if (r.rename && nm(c.name)!==nm(r.name)) { up.name = r.name; renamed++; }
-      if (Object.keys(up).length){ await DB.collection("clients").doc(c.id).update(up); Object.assign(c, up); if (up.phone) linked++; }
+      btn.textContent=`מחבר ${++done} מתוך ${todo.length}`;
+      const c = ALL.find(x=>x.id===r.cid); if (!c || c.phone) continue;
+      await DB.collection("clients").doc(c.id).update({phone:r.phone}); c.phone=r.phone;
     }
-    closeSheet(); renderAll(); toast(`חוברו ${linked} טלפונים${renamed?`, ${renamed} שמות עודכנו`:""}${made?`, ${made} כרטיסים חדשים`:""}`);
-  }catch(e){ toast(`נעצר אחרי ${done-1}. מה שעודכן נשמר.`); btn.disabled=false; btn.textContent="נסה שוב"; }
+    closeSheet(); renderAll(); toast(`חוברו ${done} מספרים`);
+  }catch(e){ toast(`נעצר אחרי ${done-1}. מה שחובר נשמר.`); btn.disabled=false; btn.textContent="נסה שוב"; }
 }
-$("sheet").addEventListener("click", e=>{ if (e.target.id==="ct-save") ctSave(); });
-$("sheet").addEventListener("change", e=>{
-  const a = e.target.closest("[data-ca]"); if (a && CT){ const r=CT.rows.find(x=>x.i===Number(a.dataset.ca)); if (r){ r.act=a.value; const c=r.act.startsWith("c:")?ALL.find(x=>x.id===r.act.slice(2)):null; r.rename = !!(c && c.name.trim().split(/\s+/).length===1 && r.name.includes(" ")); const open=[...document.querySelectorAll("details.ct-sec")].map(d=>d.open); ctRender(); document.querySelectorAll("details.ct-sec").forEach((d,i)=>d.open=open[i]); } }
-  const k = e.target.closest("[data-cn]"); if (k && CT){ const r=CT.rows.find(x=>x.i===Number(k.dataset.cn)); if (r){ r.rename=k.checked; const n=CT.rows.filter(r=>r.act!=="skip" && r.sec!=="done" || (r.sec==="done" && r.rename)).length; const b=$("ct-save"); if(b){ b.textContent=`עדכן ${n} כרטיסים`; b.disabled=!n; } } }
+$("sheet").addEventListener("click", e=>{
+  if (e.target.id==="ct-save") { ctSave(); return; }
+  const y=e.target.closest("[data-cy]"), x=e.target.closest("[data-cx]");
+  if ((y||x) && CT){ const r=CT.rows.find(o=>o.i===Number((y||x).dataset[y?"cy":"cx"])); if (r){ r.ok=!!y; r.no=!y; const top=$("sheet").scrollTop; ctRender(); $("sheet").scrollTop=top; } }
 });
-
 
 // ---------- backup: one JSON file with everything, readable by the phone app's restore
 document.addEventListener("click", async e=>{
