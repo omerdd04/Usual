@@ -723,6 +723,13 @@ body{background:var(--bg);color:var(--ink)}
 .imp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .imp-row.off .imp-raw{opacity:.5;text-decoration:line-through}
 .imp-raw{font-size:.95rem;overflow-wrap:anywhere}
+.ct-sec{margin-top:16px}.ct-sec>h4,.ct-sec>summary{margin:0 0 6px;font-size:.95rem;font-weight:700;cursor:pointer}
+.ct-sec .meta{margin-bottom:6px}
+.ct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ct-row .who b{display:block;font-size:.95rem;overflow-wrap:anywhere}.ct-row .who span{color:var(--muted);font-size:.8rem;direction:ltr;unicode-bidi:isolate}
+.ct-row select{width:100%;min-width:0}
+.ct-note{grid-column:1/-1}
+.ct-row label.ck{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
 .imp-ctl{display:grid;gap:6px}
 .imp-ctl select,.imp-ctl input{width:100%;font-size:16px}
 .imp-foot{position:sticky;bottom:-22px;background:var(--glass-strong);box-shadow:0 -10px 16px var(--glass-strong);padding-block:12px;margin-top:12px}
@@ -1351,7 +1358,8 @@ function openPlus(){
   openSheet(`
     <div class="sh-head"><div style="flex:1"><h3>מה להוסיף</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     <button type="button" class="bigact" data-act="plus-add"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>לקוח חדש</b><span>שם, טלפון, תדירות ותספורת אחרונה</span></div></button>
-    <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>`);
+    <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>
+    <button type="button" class="bigact" data-act="plus-contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><b>חיבור אנשי קשר</b><span>מחבר טלפונים ושמות מלאים לכרטיסים. שואל כשלא בטוח</span></div></button>`);
 }
 function openPick(){
   openSheet(`
@@ -1403,6 +1411,7 @@ $("sheet").addEventListener("click", async e=>{
   if (act==="plus-add"){ openAdd(); return; }
   if (act==="plus-visit"){ openPick(); return; }
   if (act==="plus-import"){ openImport(); return; }
+  if (act==="plus-contacts"){ openContacts(); return; }
   if (!DB){ toast("אין חיבור לנתונים. רענן את הדף."); return; }
   if (act==="add"){
     const name = $("add-name").value.trim(), r = normPhone($("add-phone").value), w = $("add-weeks").value, dt = $("add-date").value;
@@ -2129,6 +2138,156 @@ $("sheet").addEventListener("change", e=>{
 $("sheet").addEventListener("input", e=>{
   const a = e.target.closest("[data-in]");
   if (a && IMP){ const r = IMP.rows.find(x=>x.i===Number(a.dataset.in)); if (r) r.name = a.value.trim()||r.name; }
+});
+
+// ---------- CONTACTS: link phone contacts (vCard / CSV / Android picker) to client cards. No AI: exact matches auto, the rest asks.
+let CT = null;
+function ctPhone(p){
+  let d = String(p||"").replace(/\D/g,""); if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("972")) return d;
+  if (d.startsWith("0") && d.length>=9) return "972"+d.slice(1);
+  if (d.length===9 && d[0]==="5") return "972"+d;
+  return d;
+}
+const showPhone = p => { const d=String(p||""); return d.startsWith("972") ? "0"+d.slice(3,5)+"-"+d.slice(5) : d; };
+function qpDecode(t){ try{ const bytes=[]; t=t.replace(/=\r?\n/g,""); for(let i=0;i<t.length;i++){ if(t[i]==="="&&/^[0-9A-F]{2}$/i.test(t.substr(i+1,2))){ bytes.push(parseInt(t.substr(i+1,2),16)); i+=2; } else bytes.push(t.charCodeAt(i)); } return new TextDecoder("utf-8").decode(new Uint8Array(bytes)); }catch(e){ return t; } }
+function parseVcf(text){
+  const out=[]; const unf = text.replace(/\r\n/g,"\n").replace(/=\n/g,"=\n").replace(/\n[ \t]/g,"");
+  for (const card of unf.split(/BEGIN:VCARD/i).slice(1)){
+    const body = card.split(/END:VCARD/i)[0]; let fn="", first="", last="", phones=[];
+    for (const line of body.split("\n")){
+      const i=line.indexOf(":"); if (i<0) continue;
+      const key=line.slice(0,i).toUpperCase(), val0=line.slice(i+1).trim();
+      const val = /QUOTED-PRINTABLE/.test(key) ? qpDecode(val0) : val0;
+      const base=key.split(";")[0].replace(/^ITEM\d+\./,"");
+      if (base==="FN") fn=val.replace(/\\,/g,",");
+      else if (base==="N"){ const p=val.split(";"); last=(p[0]||"").trim(); first=(p[1]||"").trim(); }
+      else if (base==="TEL"){ const n=ctPhone(val); if (n && !phones.includes(n)) phones.push(n); }
+    }
+    const name = ((first||last) ? (first+" "+last) : fn).replace(/\s+/g," ").trim();
+    if (name || phones.length) out.push({name: name||fn, phones});
+  }
+  return out;
+}
+function parseCsvContacts(text){
+  const rows = text.replace(/\r/g,"").split("\n").filter(Boolean).map(l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.replace(/^"|"$/g,"").trim()));
+  if (!rows.length) return [];
+  const h = rows[0].map(x=>x.toLowerCase());
+  const col = re => h.findIndex(x=>re.test(x));
+  const iF=col(/first|פרטי/), iL=col(/last|משפחה/), iN=col(/^name$|^שם$|display|full/), tel=h.map((x,i)=>/phone|mobile|tel|טלפון|נייד/.test(x)?i:-1).filter(i=>i>=0);
+  return rows.slice(1).map(r=>({ name: (iF>=0||iL>=0 ? ((r[iF]||"")+" "+(r[iL]||"")) : (r[iN]||r[0]||"")).replace(/\s+/g," ").trim(), phones:[...new Set(tel.map(i=>ctPhone(r[i])).filter(Boolean))] })).filter(c=>c.name||c.phones.length);
+}
+function ctCandidates(name){
+  const n = nm(name); if (!n) return [];
+  const t = n.split(" "), pool = ALL.filter(c=>c.id!==CASUAL_ID);
+  const sc = [];
+  for (const c of pool){
+    const m = nm(c.name), u = m.split(" "); let s = 0, why = "";
+    if (m===n){ s=100; why="שם זהה"; }
+    else if (u.length===1 && u[0]===t[0]){ s=60; why="בכרטיס רק שם פרטי"; }
+    else if (u[0]===t[0] && u.length>=2 && t.length>=2 && (u[u.length-1].startsWith(t[t.length-1])||t[t.length-1].startsWith(u[u.length-1]))){ s=80; why="שם משפחה דומה"; }
+    else { const d = lev(n,m); const lim = n.length>=10?2:1; if (d<=lim && n.length>=4){ s=70-d*5; why="כתיב דומה"; } else if (u[0]===t[0] && t.length===1){ s=40; why="אותו שם פרטי"; } }
+    if (s) sc.push({c, s, why});
+  }
+  return sc.sort((a,b)=>b.s-a.s).slice(0,4);
+}
+function ctPrepare(list){
+  const byPhone = {}; ALL.forEach(c=>{ if (c.phone) byPhone[ctPhone(c.phone)] = c; });
+  const seen = new Set();
+  return list.filter(x=>{ const k=nm(x.name)+"|"+x.phones.join(","); if (seen.has(k)) return false; seen.add(k); return true; }).map((x,i)=>{
+    const r = {i, name:x.name.slice(0,60), phones:x.phones, phone:x.phones.find(p=>p.startsWith("9725"))||x.phones[0]||"", act:"skip", cands:[], sec:"none", rename:false, note:""};
+    const hit = x.phones.map(p=>byPhone[p]).find(Boolean);
+    if (hit){ r.sec="done"; r.act="c:"+hit.id; r.note = nm(hit.name)===nm(x.name) ? "" : "בכרטיס: "+hit.name; r.rename = hit.name.trim().split(/\s+/).length===1 && nm(x.name).startsWith(nm(hit.name)) && x.name.includes(" "); return r; }
+    r.cands = ctCandidates(x.name);
+    const top = r.cands[0], second = r.cands[1];
+    if (top && top.s===100 && !(second && second.s===100)){
+      const c = top.c;
+      if (c.phone && r.phone && ctPhone(c.phone)!==r.phone){ r.sec="ask"; r.act="c:"+c.id; r.note="בכרטיס יש טלפון אחר: "+showPhone(ctPhone(c.phone))+". חיבור יחליף אותו"; }
+      else { r.sec="sure"; r.act="c:"+c.id; }
+    } else if (top && top.s>=40){
+      r.sec="ask"; r.act = top.s>=60 && !(second && second.s>=top.s) ? "c:"+top.c.id : "skip";
+      r.note = (r.act!=="skip"?"המלצה: ":"")+top.why + (second ? " · יש עוד "+(r.cands.length-1)+" אפשרויות" : "");
+      r.rename = top.c.name.trim().split(/\s+/).length===1 && x.name.includes(" ");
+    }
+    return r;
+  }).map((r,_,all)=>{
+    r.dup = r.sec==="ask" && r.act.startsWith("c:") && all.some(x=>x!==r && x.act===r.act && x.sec!=="done");
+    return r;
+  }).map(r=>{ if (r.dup){ r.act="skip"; r.note="כמה אנשי קשר מתאימים לאותו כרטיס. בחר בעצמך"; } return r; });
+}
+function openContacts(){
+  CT = {rows:[]};
+  const picker = navigator.contacts && "select" in navigator.contacts;
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>חיבור אנשי קשר</h3><div class="meta">מוסיף לכרטיסים טלפון ושם מלא מאנשי הקשר שלך. התאמה ודאית מתחברת לבד. כשיש ספק תבחר אתה. אנשי קשר שלא נמצאו ביומן לא נכנסים, אלא אם תבחר.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    ${picker?`<div class="acts" style="margin-bottom:10px"><div><button type="button" class="btn" id="ct-pick">בחר מאנשי הקשר בטלפון</button></div></div>`:""}
+    <label class="imp-drop"><input id="ct-file" type="file" accept=".vcf,text/vcard,text/x-vcard,.csv,text/csv"><b>בחר קובץ אנשי קשר</b><span>vCard (.vcf) או CSV. באייפון: אנשי קשר ← רשימות ← לחיצה ארוכה על "כל אנשי הקשר" ← ייצוא</span></label>
+    <div id="ct-status" class="meta" aria-live="polite"></div>
+    <div id="ct-review"></div>`);
+  $("ct-file").addEventListener("change", async e=>{ const f=e.target.files[0]; if(!f) return; const t=await f.text(); ctLoad(/\.csv$/i.test(f.name) ? parseCsvContacts(t) : parseVcf(t)); });
+  if (picker) $("ct-pick").addEventListener("click", async ()=>{ try{ const got = await navigator.contacts.select(["name","tel"],{multiple:true}); ctLoad(got.map(g=>({name:(g.name&&g.name[0])||"", phones:[...new Set((g.tel||[]).map(ctPhone).filter(Boolean))]}))); }catch(err){ $("ct-status").textContent="הבחירה בוטלה."; } });
+}
+function ctLoad(list){
+  CT.rows = ctPrepare(list);
+  const c = k => CT.rows.filter(r=>r.sec===k).length;
+  $("ct-status").textContent = list.length ? `נקראו ${list.length} אנשי קשר: ${c("sure")} התאמות ודאיות, ${c("ask")} צריכים החלטה, ${c("done")} כבר מחוברים, ${c("none")} לא ביומן.` : "לא נמצאו אנשי קשר בקובץ.";
+  ctRender();
+}
+function ctRow(r){
+  const pool = ALL.filter(c=>c.id!==CASUAL_ID).sort((a,b)=>a.name.localeCompare(b.name,"he"));
+  const cur = r.act.startsWith("c:") ? ALL.find(c=>c.id===r.act.slice(2)) : null;
+  const sug = r.cands.map(x=>x.c).filter(c=>!cur||c.id!==cur.id);
+  const canRename = cur && nm(cur.name)!==nm(r.name) && r.name.includes(" ");
+  return `<div class="ct-row" data-cr="${r.i}">
+    <div class="who"><b>${esc(r.name)}</b><span>${esc(showPhone(r.phone)||"אין טלפון")}</span></div>
+    <select data-ca="${r.i}" aria-label="לאיזה כרטיס לחבר את ${esc(r.name)}">
+      <option value="skip" ${r.act==="skip"?"selected":""}>לא לחבר</option>
+      ${cur?`<option value="c:${esc(cur.id)}" selected>${esc(cur.name)}</option>`:""}
+      ${sug.length?`<optgroup label="הצעות">${sug.map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}${c.phone?" (יש טלפון)":""}</option>`).join("")}</optgroup>`:""}
+      <option value="new" ${r.act==="new"?"selected":""}>כרטיס חדש</option>
+      <optgroup label="כל הכרטיסים">${pool.filter(c=>(!cur||c.id!==cur.id)&&!sug.includes(c)).map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>
+    </select>
+    ${r.note?`<div class="ct-note"><span class="pill p-warn">${esc(r.note)}</span></div>`:""}
+    ${canRename?`<label class="ck"><input type="checkbox" data-cn="${r.i}" ${r.rename?"checked":""}> לעדכן את שם הכרטיס ל"${esc(r.name)}"</label>`:""}
+  </div>`;
+}
+function ctRender(){
+  const R = CT.rows, by = k => R.filter(r=>r.sec===k);
+  const sec = (k, title, sub, open) => { const L=by(k); if(!L.length) return ""; const inner = `<div class="meta">${sub}</div>`+L.slice(0,k==="none"?300:1000).map(ctRow).join(""); return open ? `<div class="ct-sec"><h4>${title} (${L.length})</h4>${inner}</div>` : `<details class="ct-sec"><summary>${title} (${L.length})</summary>${inner}</details>`; };
+  const n = R.filter(r=>r.act!=="skip" && r.sec!=="done" || (r.sec==="done" && r.rename)).length;
+  $("ct-review").innerHTML =
+    sec("ask","צריך החלטה","שם דומה, רק שם פרטי בכרטיס, או טלפון שונה. בחר כרטיס או השאר \"לא לחבר\".",true)+
+    sec("sure","התאמה ודאית","שם זהה ואין בכרטיס טלפון אחר. יתחברו כשתאשר.",true)+
+    sec("done","כבר מחוברים","הטלפון כבר שמור בכרטיס.",false)+
+    sec("none","לא נמצאו ביומן","כנראה לא לקוחות. אפשר לפתוח להם כרטיס.",false)+
+    (R.length?`<div class="acts imp-foot"><div><button type="button" class="btn" id="ct-save" ${n?"":"disabled"}>עדכן ${n} כרטיסים</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div></div>`:"");
+}
+async function ctSave(){
+  if (!DB){ toast("אין חיבור לנתונים."); return; }
+  const btn=$("ct-save"); btn.disabled=true;
+  const todo = CT.rows.filter(r=>(r.act!=="skip" && r.sec!=="done") || (r.sec==="done" && r.rename));
+  let linked=0, made=0, renamed=0, done=0;
+  try{
+    for (const r of todo){
+      btn.textContent=`מעדכן ${++done} מתוך ${todo.length}`;
+      if (r.act==="new"){
+        const id="k"+Date.now().toString(36)+r.i; const doc={name:r.name, weeks:S.defaultWeeks||3, lastCut:null}; if (r.phone) doc.phone=r.phone;
+        await DB.collection("clients").doc(id).set(doc); ALL.push({id,...doc}); made++; continue;
+      }
+      const c = ALL.find(x=>x.id===r.act.slice(2)); if (!c) continue;
+      const up = {};
+      if (r.phone && ctPhone(c.phone)!==r.phone) up.phone = r.phone;
+      if (r.rename && nm(c.name)!==nm(r.name)) { up.name = r.name; renamed++; }
+      if (Object.keys(up).length){ await DB.collection("clients").doc(c.id).update(up); Object.assign(c, up); if (up.phone) linked++; }
+    }
+    closeSheet(); renderAll(); toast(`חוברו ${linked} טלפונים${renamed?`, ${renamed} שמות עודכנו`:""}${made?`, ${made} כרטיסים חדשים`:""}`);
+  }catch(e){ toast(`נעצר אחרי ${done-1}. מה שעודכן נשמר.`); btn.disabled=false; btn.textContent="נסה שוב"; }
+}
+$("sheet").addEventListener("click", e=>{ if (e.target.id==="ct-save") ctSave(); });
+$("sheet").addEventListener("change", e=>{
+  const a = e.target.closest("[data-ca]"); if (a && CT){ const r=CT.rows.find(x=>x.i===Number(a.dataset.ca)); if (r){ r.act=a.value; const c=r.act.startsWith("c:")?ALL.find(x=>x.id===r.act.slice(2)):null; r.rename = !!(c && c.name.trim().split(/\s+/).length===1 && r.name.includes(" ")); const open=[...document.querySelectorAll("details.ct-sec")].map(d=>d.open); ctRender(); document.querySelectorAll("details.ct-sec").forEach((d,i)=>d.open=open[i]); } }
+  const k = e.target.closest("[data-cn]"); if (k && CT){ const r=CT.rows.find(x=>x.i===Number(k.dataset.cn)); if (r){ r.rename=k.checked; const n=CT.rows.filter(r=>r.act!=="skip" && r.sec!=="done" || (r.sec==="done" && r.rename)).length; const b=$("ct-save"); if(b){ b.textContent=`עדכן ${n} כרטיסים`; b.disabled=!n; } } }
 });
 
 
