@@ -43,7 +43,7 @@ function restoreFlow(){
     const say = t => { $("rs-status").textContent = t; };
     try{
       const data = JSON.parse(await f.text());
-      const cols = ["clients","visits","messages","absences","expenses"].filter(c=>Array.isArray(data[c]));
+      const cols = ["clients","visits","messages","absences","expenses","sales"].filter(c=>Array.isArray(data[c]));
       if (!cols.length) { say("הקובץ לא נראה כמו גיבוי של Usual."); return; }
       const total = cols.reduce((a,c)=>a+data[c].length,0); let base = 0;
       for (const c of cols){ await DB.bulk(c, data[c], n=>say(`מכניס נתונים… ${base+n} מתוך ${total}`)); base += data[c].length; }
@@ -53,8 +53,26 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const APP_VERSION = "__APP_VERSION__";
+if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
+// the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
+async function checkUpdate(){
+  try{
+    const t = await (await fetch("sw.js?v="+Date.now(), {cache:"no-store"})).text();
+    const m = t.match(/VERSION = "([^"]+)"/);
+    if (m && m[1]!==APP_VERSION && !sessionStorage.getItem("upd-"+m[1])){
+      sessionStorage.setItem("upd-"+m[1], "1");
+      const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update().catch(()=>{});
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") checkUpdate(); });
+window.addEventListener("load", ()=>setTimeout(checkUpdate, 1500));
 '''
+import re as _re
+_ver = _re.search(r'VERSION = "([^"]+)"', (pathlib.Path(__file__).resolve().parent/"sw.js").read_text()).group(1)
+RESTORE = RESTORE.replace('__APP_VERSION__', _ver)
 j = s.rindex('</script>')
 s = s[:j] + RESTORE + s[j:]
 

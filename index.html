@@ -780,7 +780,7 @@ const MSHORT = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","�
 function money(n){ return "₪"+Math.round(n).toLocaleString("he-IL"); }
 
 // ---------- state
-let DB = null, ALL = [], clients = [], clientView = "active", showCheckedLate = false, visits = [], absences = [], expenses = [], editingId = null, armedDelete = false, homeView = "sat", fcSel = null, lastWeeks = [];
+let DB = null, ALL = [], clients = [], clientView = "active", showCheckedLate = false, visits = [], absences = [], expenses = [], sales = [], editingId = null, armedDelete = false, homeView = "sat", fcSel = null, lastWeeks = [];
 let statMonth = null, prefsDirty = false, statMode = "gross";
 try { statMode = localStorage.getItem("statMode")==="net" ? "net" : "gross"; } catch(e){}
 const LOST_DEFAULT = "היי {שם}, עבר זמן מאז התספורת האחרונה. רוצה שנקבע לך תור?";
@@ -1296,15 +1296,59 @@ function showDelVisit(vid){
     ${affects?`<label class="f">תאריך התספורת האחרונה אחרי המחיקה<input id="dv-date" type="date" value="${esc(rest[0]?rest[0].date:"")}"></label><div class="meta">אם תשאיר ריק, ללקוח לא תהיה תספורת אחרונה רשומה.</div>`:`<div class="meta">התספורת האחרונה של הלקוח לא תשתנה.</div>`}
     <div style="display:flex;gap:8px"><button type="button" class="btn danger armed" data-act="dv-yes" data-id="${esc(vid)}">מחק תספורת</button><button type="button" class="btn ghost" data-act="dv-no">ביטול</button></div></div>`;
 }
+const PAY_OPTS = ["מזומן","אשראי","ביט","פייבוקס","העברה"];
+function payMoney(id){
+  const vs = visits.filter(v=>v.client===id), ps = sales.filter(x=>x.client===id);
+  return { tips: vs.reduce((a,v)=>a+(Number(v.tip)||0),0), tipN: vs.filter(v=>Number(v.tip)>0).length,
+           paid: vs.reduce((a,v)=>a+(v.paid!=null?Number(v.paid):(v.price!=null?Number(v.price):0)),0),
+           prod: ps.reduce((a,x)=>a+(Number(x.price)||0),0), n: vs.length, pn: ps.length };
+}
+function payTabHtml(c){
+  const m = payMoney(c.id);
+  const rows = visits.filter(v=>v.client===c.id).map(v=>({d:v.date, h:`<div class="row" style="padding-inline:0;flex-wrap:wrap"><span class="num">${fmt(parse(v.date))}</span><span class="name">${esc(v.serviceName||"תספורת")}</span><span class="pill p-ok">${v.paid!=null?money(v.paid):v.price!=null?money(v.price):"—"}</span>${v.tip?`<span class="pill p-due">טיפ ${money(v.tip)}</span>`:""}${v.pay?`<span class="meta">${esc(v.pay)}</span>`:""}${v.note?`<span class="meta" style="flex-basis:100%">${esc(v.note)}</span>`:""}</div>`}))
+    .concat(sales.filter(x=>x.client===c.id).map(x=>({d:x.date, h:`<div class="row" style="padding-inline:0;flex-wrap:wrap"><span class="num">${fmt(parse(x.date))}</span><span class="name">מוצר: ${esc(x.name)}</span><span class="pill p-ok">${money(x.price)}</span>${x.pay?`<span class="meta">${esc(x.pay)}</span>`:""}<button type="button" class="x" data-del-sale="${esc(x.id)}">מחק</button></div>`})))
+    .sort((a,b)=>(b.d||"").localeCompare(a.d||"")).map(r=>r.h).join("");
+  const names = [...new Set(sales.map(x=>x.name).filter(Boolean))];
+  return `<div class="minis" style="margin:6px 0 12px"><div class="mini"><b>${money(m.tips)}</b><span>סה"כ טיפים${m.tipN?` · ${m.tipN} פעמים`:""}</span></div><div class="mini"><b>${money(m.paid)}</b><span>שילם על ${m.n} ביקורים</span></div><div class="mini"><b>${money(m.prod)}</b><span>מוצרים${m.pn?` · ${m.pn}`:""}</span></div></div>
+    <div class="box"><h4>הוסף מוצר שקנה</h4>
+      <div class="fields">
+        <label class="f">מוצר<input id="s-name" type="text" list="s-names" placeholder="למשל: ווקס"><datalist id="s-names">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+        <label class="f">מחיר<input id="s-price" type="number" inputmode="decimal" min="0" placeholder="₪"></label>
+        <label class="f">תאריך<input id="s-date" type="date" value="${iso(T)}"></label>
+        <label class="f">אמצעי תשלום<select id="s-pay"><option value="">—</option>${PAY_OPTS.map(o=>`<option>${o}</option>`).join("")}</select></label>
+      </div>
+      <div><button type="button" class="btn" id="s-add" data-cid="${esc(c.id)}">הוסף מוצר</button></div></div>
+    <h4 style="margin:14px 0 4px">כל התשלומים</h4>
+    <div class="list">${rows || '<div class="empty" style="padding-inline:0">אין עדיין תשלומים רשומים.</div>'}</div>`;
+}
+function refreshPayTab(c){ const sec=document.querySelector('#sheet [data-sec="pay"]'); if (sec) sec.innerHTML = payTabHtml(c); }
+document.addEventListener("click", async e=>{
+  if (e.target.id==="s-add"){
+    const c = ALL.find(x=>x.id===e.target.dataset.cid); if(!c||!DB) return;
+    const name=$("s-name").value.trim(), price=Number($("s-price").value), date=$("s-date").value, pay=$("s-pay").value;
+    if (!name || !(price>=0) || $("s-price").value==="" || !date){ toast("כתוב מוצר, מחיר ותאריך."); return; }
+    const id="s"+Date.now().toString(36), doc={client:c.id, date, name, price}; if (pay) doc.pay=pay;
+    e.target.disabled=true;
+    try { await DB.collection("sales").doc(id).set(doc); sales = sales.filter(x=>x.id!==id).concat([{id,...doc}]); refreshPayTab(c); renderStats(); toast("נוסף מוצר: "+name); }
+    catch(err){ toast("ההוספה נכשלה."); e.target.disabled=false; }
+    return;
+  }
+  const ds = e.target.closest("[data-del-sale]");
+  if (ds){
+    if (!ds.dataset.armed){ ds.dataset.armed="1"; ds.textContent="למחוק?"; return; }
+    const x = sales.find(y=>y.id===ds.dataset.delSale); if(!x||!DB) return;
+    try { await DB.collection("sales").doc(x.id).delete(); sales = sales.filter(y=>y.id!==x.id); refreshPayTab(ALL.find(c=>c.id===x.client)); renderStats(); toast("נמחק"); } catch(err){ toast("המחיקה נכשלה."); }
+  }
+});
 function openEdit(id){
   const c = ALL.find(x=>x.id===id); if(!c) return;
   editingId = id; armedDelete = false;
   const svc = svcById(S.defaultServiceId), pr = priceFor(c, svc, iso(T));
-  const vh = visitsOf(id).slice(0,6).map(v=>`<div class="vrow"><span>${fmt(parse(v.date))} · ${esc(v.serviceName||"תספורת")}${v.paid!=null?" · שולם "+money(v.paid):v.price!=null?" · "+money(v.price):""}</span><button type="button" class="x" data-del-visit="${esc(v.id)}">מחק</button></div>`).join("");
+  const vh = visitsOf(id).slice(0,6).map(v=>`<div class="vrow"><span>${fmt(parse(v.date))} · ${esc(v.serviceName||"תספורת")}${v.paid!=null?" · שולם "+money(v.paid):v.price!=null?" · "+money(v.price):""}${v.tip?" · טיפ "+money(v.tip):""}</span><button type="button" class="x" data-del-visit="${esc(v.id)}">מחק</button></div>`).join("");
   openSheet(`
-    <div class="sh-head">${avatar(c)}<div style="flex:1;min-width:0"><h3>${esc(c.name)}${loyalBadge(c)}</h3><div class="meta">${c.lastCut?"תספורת אחרונה "+fmt(parse(c.lastCut)):"אין תספורת רשומה"} · ${wk(c)}</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="sh-head">${avatar(c)}<div style="flex:1;min-width:0"><h3>${esc(c.name)}${loyalBadge(c)}</h3><div class="meta">${c.lastCut?"תספורת אחרונה "+fmt(parse(c.lastCut)):"אין תספורת רשומה"} · ${wk(c)}</div>${(()=>{ const m=payMoney(c.id); return `<button type="button" class="x" data-stab-go="pay" style="color:var(--acc-ink);padding:0;margin-top:2px">טיפים: ${money(m.tips)}${m.tipN?` (${m.tipN} פעמים)`:""} · שילם סה"כ ${money(m.paid+m.prod)}</button>`; })()}</div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     ${c.phone?`<a class="btn sm" style="display:inline-block;text-decoration:none;margin-bottom:6px" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">פתח בוואטסאפ</a>`:""}
-    <div class="seg stabs" id="stabs"><button type="button" data-stab="cut" class="on">תספורת</button><button type="button" data-stab="info">פרטים</button><button type="button" data-stab="beh">התנהגות${(lateBy(c)>=1||missedInfo(c))?" ·":""}</button></div>
+    <div class="seg stabs" id="stabs"><button type="button" data-stab="cut" class="on">תספורת</button><button type="button" data-stab="pay">תשלומים</button><button type="button" data-stab="info">פרטים</button><button type="button" data-stab="beh">התנהגות${(lateBy(c)>=1||missedInfo(c))?" ·":""}</button></div>
     <div data-sec="cut">
     <div class="box" id="logBox"><h4>רשום תספורת</h4>
       <div class="fields">
@@ -1312,11 +1356,15 @@ function openEdit(id){
         <label class="f">שירות<select id="v-svc">${svcOpts(S.defaultServiceId)}</select></label>
         <label class="f">מחיר<input id="v-price" type="number" inputmode="decimal" min="0" value="${pr!=null?pr:""}" placeholder="לא הוגדר"></label>
         <label class="f">שולם<input id="v-paid" type="number" inputmode="decimal" min="0" value="${pr!=null?pr:""}" placeholder="כמה שילם"></label>
+        <label class="f">טיפ<input id="v-tip" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+        <label class="f">אמצעי תשלום<select id="v-pay"><option value="">—</option>${PAY_OPTS.map(o=>`<option>${o}</option>`).join("")}</select></label>
       </div>
+      <p class="note" style="margin:4px 0 8px">"שולם" זה כל הסכום שקיבלת, כולל הטיפ.</p>
       <div><button type="button" class="btn" data-act="log">רשום</button></div>
       ${vh?`<div class="vh">${vh}</div>`:""}<div id="delVisitBox"></div>
     </div>
     </div>
+    <div data-sec="pay" hidden>${payTabHtml(c)}</div>
     <div data-sec="beh" hidden>
     ${(()=>{ const s=streakInfo(c); if(!s) return ""; const next = s.streak>=24 ? "יש לו כתר כסף" : s.streak>=10 ? `עוד ${24-s.streak} לכתר כסף` : `עוד ${10-s.streak} לכוכב`; return `<div class="streak">רצף בזמן: <b>${s.streak}</b> תספורות · ${next}${s.forgiven?" · השתמש בדחייה של חצי השנה":""}${lateBy(c)>=1?` · באיחור ${lateBy(c)} ימים`:""}</div>`; })()}
     ${missBlockHtml(c)}
@@ -1396,6 +1444,7 @@ $("sheet").addEventListener("click", async e=>{
   const pk = e.target.closest("[data-pick]");
   if (pk){ openEdit(pk.dataset.pick); setTimeout(()=>{ const b=$("logBox"); if (b) b.scrollIntoView({block:"start"}); },30); return; }
   const stb = e.target.closest("[data-stab]");
+  const sg = e.target.closest("[data-stab-go]"); if (sg){ const b=document.querySelector(`#stabs [data-stab="${sg.dataset.stabGo}"]`); if (b) b.click(); return; }
   if (stb){ const k = stb.dataset.stab; document.querySelectorAll("#stabs [data-stab]").forEach(x=>x.classList.toggle("on", x===stb)); document.querySelectorAll("#sheet [data-sec]").forEach(s=>{ s.hidden = s.dataset.sec!==k; }); return; }
   const dv = e.target.closest("[data-del-visit]"); if (dv){ showDelVisit(dv.dataset.delVisit); return; }
   const da = e.target.closest("[data-del-abs]");
@@ -1464,7 +1513,9 @@ $("sheet").addEventListener("click", async e=>{
     const svc = svcById($("v-svc").value);
     const price = $("v-price").value==="" ? null : Number($("v-price").value);
     const paid = $("v-paid").value==="" ? null : Number($("v-paid").value);
+    const tip = Number($("v-tip").value)||0, pay = $("v-pay").value;
     const doc = { client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price, paid };
+    if (tip>0) doc.tip = tip; if (pay) doc.pay = pay;
     t.disabled = true;
     try {
       await DB.collection("visits").doc(dt+"_"+c.id).set(doc);
@@ -1614,14 +1665,22 @@ function renderStats(){
   const delta = (a,b)=> b ? ((a-b)/b*100) : null;
   const dBadge = (a,b)=>{ const d=delta(a,b); if (d==null) return ""; const up=d>=0; return `<span class="d ${up?"up":"down"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}% מהחודש הקודם</span>`; };
   const avg = st.visits-st.unk>0 && st.rev ? st.rev/(st.visits-st.unk) : 0;
-  const ex = expenseStats(statMonth), net = st.rev - ex.total;
+  const salesOf = k => sales.filter(x=>x.date && monthKey(x.date)===k).reduce((a,x)=>a+(Number(x.price)||0),0);
+  const sm = salesOf(statMonth), psm = salesOf(shiftMonth(statMonth,-1));
+  const tipsOf = vs => vs.reduce((a,v)=>a+(Number(v.tip)||0),0);
+  const tm = tipsOf(st.vs), ptm = tipsOf(pv.vs);
+  const tipBy = {}; st.vs.forEach(v=>{ if (Number(v.tip)>0 && v.client!==CASUAL_ID) tipBy[v.client]=(tipBy[v.client]||0)+Number(v.tip); });
+  const topTip = Object.entries(tipBy).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,n])=>{ const c=ALL.find(x=>x.id===id); return (c?c.name:"?")+" "+money(n); });
+  const ex = expenseStats(statMonth), net = st.rev + sm - ex.total;
   const absM = absences.filter(a=>a.date && monthKey(a.date)===statMonth).sort((a,b)=>b.date.localeCompare(a.date));
   const nCancel = absM.filter(a=>a.type==="cancel").length, nNo = absM.length-nCancel;
   const absRate = (st.visits+absM.length) ? Math.round(absM.length/(st.visits+absM.length)*100) : 0;
   const cards = [
     `<div class="glass kpi"><div class="v">${st.clients}</div><div class="l">לקוחות שהגיעו</div>${dBadge(st.clients,pv.clients)}</div>`,
     `<div class="glass kpi"><div class="v">${st.visits}</div><div class="l">תספורות</div>${st.cas?`<div class="meta">מזה ${st.cas} לקוחות מזדמנים</div>`:""}${dBadge(st.visits,pv.visits)}</div>`,
-    `<div class="glass kpi"><div class="v">${hasPrices?money(st.rev):"—"}</div><div class="l">הכנסות</div>${hasPrices?dBadge(st.rev,pv.rev):""}</div>`];
+    `<div class="glass kpi"><div class="v">${hasPrices?money(st.rev+sm):"—"}</div><div class="l">הכנסות</div>${sm?`<div class="meta">מזה מוצרים ${money(sm)}</div>`:""}${hasPrices?dBadge(st.rev+sm,pv.rev+psm):""}</div>`,
+    `<div class="glass kpi"><div class="v">${money(tm)}</div><div class="l">טיפים</div><div class="meta">${tm?`${st.vs.filter(v=>Number(v.tip)>0).length} טיפים · כלולים בהכנסות`:"לא נרשמו טיפים"}</div>${topTip.length?`<div class="meta">הכי הרבה: ${esc(topTip.join(", "))}</div>`:""}${dBadge(tm,ptm)}</div>`];
+  if (sm || psm) cards.push(`<div class="glass kpi"><div class="v">${money(sm)}</div><div class="l">מכירת מוצרים</div><div class="meta">${sales.filter(x=>x.date && monthKey(x.date)===statMonth).length} מוצרים</div>${dBadge(sm,psm)}</div>`);
   if (statMode==="net") cards.push(
     `<div class="glass kpi"><div class="v">${money(ex.total)}</div><div class="l">הוצאות</div><div class="meta">קבועות ${money(ex.fixed)} · חד-פעמיות ${money(ex.one)}</div></div>`,
     `<div class="glass kpi ${net<0?"neg":"pos"}"><div class="v">${hasPrices?money(net):"—"}</div><div class="l">רווח אחרי הוצאות</div></div>`);
@@ -1883,6 +1942,7 @@ setTimeout(hideSplash, 6000);
   }, err=>{ $("sub").textContent="לא הצלחתי לטעון את הנתונים. רענן את הדף."; });
   DB.collection("visits").onSnapshot(snap=>{ visits = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
   DB.collection("absences").onSnapshot(snap=>{ absences = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
+  DB.collection("sales").onSnapshot(snap=>{ sales = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
   DB.collection("expenses").onSnapshot(snap=>{ expenses = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
   DB.collection("messages").onSnapshot(snap=>{ messages = snap.docs.map(d=>({id:d.id, ...d.data()})); renderHome(); renderStats(); });
   DB.collection("settings").onSnapshot(snap=>{
@@ -2373,7 +2433,7 @@ document.addEventListener("click", async e=>{
   if (e.target.id!=="backupBtn") return;
   const strip = arr => arr.map(x=>({...x}));
   const {id:_s, ...st} = S;
-  const data = JSON.stringify({ _meta:{app:"usual", exportedAt:new Date().toISOString()}, clients:strip(ALL), visits:strip(visits), messages:strip(messages), absences:strip(absences), expenses:strip(expenses), settings:[{id:"main", ...st}] });
+  const data = JSON.stringify({ _meta:{app:"usual", exportedAt:new Date().toISOString()}, clients:strip(ALL), visits:strip(visits), messages:strip(messages), absences:strip(absences), expenses:strip(expenses), sales:strip(sales), settings:[{id:"main", ...st}] });
   const filename = "usual-backup-"+iso(T)+".json";
   let dl = null; try { dl = window.claude ? await window.claude.use("downloads") : null; } catch(err){}
   if (dl){ try { await dl.save({filename, data}); toast("הגיבוי נשמר"); } catch(err){ if (err && err.code!=="declined") toast("השמירה לא הצליחה כאן. נסה מהמחשב."); } return; }
@@ -2391,7 +2451,7 @@ function restoreFlow(){
     const say = t => { $("rs-status").textContent = t; };
     try{
       const data = JSON.parse(await f.text());
-      const cols = ["clients","visits","messages","absences","expenses"].filter(c=>Array.isArray(data[c]));
+      const cols = ["clients","visits","messages","absences","expenses","sales"].filter(c=>Array.isArray(data[c]));
       if (!cols.length) { say("הקובץ לא נראה כמו גיבוי של Usual."); return; }
       const total = cols.reduce((a,c)=>a+data[c].length,0); let base = 0;
       for (const c of cols){ await DB.bulk(c, data[c], n=>say(`מכניס נתונים… ${base+n} מתוך ${total}`)); base += data[c].length; }
@@ -2401,7 +2461,22 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const APP_VERSION = "usual-v8";
+if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
+// the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
+async function checkUpdate(){
+  try{
+    const t = await (await fetch("sw.js?v="+Date.now(), {cache:"no-store"})).text();
+    const m = t.match(/VERSION = "([^"]+)"/);
+    if (m && m[1]!==APP_VERSION && !sessionStorage.getItem("upd-"+m[1])){
+      sessionStorage.setItem("upd-"+m[1], "1");
+      const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update().catch(()=>{});
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") checkUpdate(); });
+window.addEventListener("load", ()=>setTimeout(checkUpdate, 1500));
 </script>
 
 
