@@ -1021,7 +1021,7 @@ function renderHome(){
   $("lateNote").innerHTML = esc(`${lateAll0.length-nChk} לקוחות שהתור שלהם לפי הקצב כבר עבר, עדיין לא הסתפרו ועוד לא נבדקו. ${lostN} מהם כבר נחשבים אבודים.`) + (nChk ? ` <button type="button" class="x" id="lateShowChk" style="color:var(--acc-ink)">${showCheckedLate?"הסתר":"הצג"} ${nChk} שנבדקו</button>` : "");
   $("lateList").innerHTML = lateAll.length ? lateAll.map(c=>{
     const d = lateBy(c), due = dueDate(c);
-    return `<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">באיחור ${d} ${d===1?"יום":"ימים"}</span>${isLost(c)?'<span class="pill p-miss">אבוד</span>':""}<span class="num">היה אמור ב-${fmt(due)} · ${wk(c)}</span>${lateChecked(c)?'<span class="pill p-ok">נבדק</span>':`<button type="button" class="btn ghost sm" data-lchk="${esc(c.id)}" style="margin-inline-start:auto">נבדק</button>`}</div>`;
+    return `<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">באיחור ${d} ${d===1?"יום":"ימים"}</span>${isLost(c)?'<span class="pill p-miss">אבוד</span>':""}<span class="num">לא היה ${sinceTxt(c)} · היה אמור ב-${fmt(due)} · ${wk(c)}</span>${lateChecked(c)?'<span class="pill p-ok">נבדק</span>':`<button type="button" class="btn ghost sm" data-lchk="${esc(c.id)}" style="margin-inline-start:auto">נבדק</button>`}</div>`;
   }).join("") : `<div class="empty">כל הלקוחות עם תדירות הגיעו בזמן.</div>`;
   HS.late = lateAll.length; HS.lateTop = lateAll.length ? lateBy(lateAll[0]) : 0;
 
@@ -1358,10 +1358,9 @@ function openAdd(){
 function openPlus(){
   openSheet(`
     <div class="sh-head"><div style="flex:1"><h3>מה להוסיף</h3></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
-    <button type="button" class="bigact" data-act="plus-add"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><b>לקוח חדש</b><span>שם, טלפון, תדירות ותספורת אחרונה</span></div></button>
+    
     <button type="button" class="bigact" data-act="plus-visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div><b>רשום תספורת</b><span>בחר לקוח קיים, שירות ומחיר</span></div></button>
-    <button type="button" class="bigact" data-act="plus-broadcast"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h3l7-5v10l-7-5H4z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/></svg></span><div><b>הודעה לכל הלקוחות</b><span>נוסח אחד, שליחה בוואטסאפ לכל לקוח בנפרד</span></div></button>
-    <button type="button" class="bigact" data-act="plus-contacts"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><b>חיבור אנשי קשר</b><span>מוסיף טלפונים לכרטיסים בלי מספר. אתה מאשר כל חיבור</span></div></button>`);
+    <button type="button" class="bigact" data-act="plus-broadcast"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h3l7-5v10l-7-5H4z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/></svg></span><div><b>הודעה ללקוחות</b><span>לכולם, לשבוע מסוים, לפי תדירות או לבחירה. שליחה בוואטסאפ לכל לקוח בנפרד</span></div></button>`);
 }
 function openPick(){
   openSheet(`
@@ -1700,6 +1699,9 @@ function renderPrefs(){
         <label class="f">לקוח אבוד אחרי (שבועות)<input id="p-lost" type="number" min="1" inputmode="numeric" value="${S.lostWeeks}"></label>
         <label class="f">חייל אבוד אחרי (שבועות)<input id="p-slost" type="number" min="1" inputmode="numeric" value="${S.soldierLostWeeks}"></label>
       </div></div>
+    <div class="glass card"><h3>חיבור אנשי קשר</h3>
+      <p class="note" style="margin:0 0 10px">פעולה חד-פעמית: מוסיף מספרי טלפון מאנשי הקשר לכרטיסים שאין בהם מספר. אתה מאשר כל חיבור.</p>
+      <button type="button" class="btn ghost sm" id="p-contacts">חבר אנשי קשר</button></div>
     <div class="glass card"><h3>הודעה ללקוחות אבודים</h3>
       <label class="f">{שם} מוחלף בשם הפרטי<textarea id="p-msg" rows="3">${esc(S.lostMsg)}</textarea></label></div>
     <div><button type="button" class="btn" id="p-save">שמור הגדרות</button> <span class="meta" id="p-state"></span></div>`;
@@ -1758,7 +1760,8 @@ $("prefsBox").addEventListener("click", async e=>{
 // ---------- Usual home
 let uView = "w0";
 const ini = n => (n||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("");
-function uRow(c, pill){ return `<button type="button" class="u-row" data-q="${esc(c.id)}"><span class="u-av">${esc(ini(c.name))}</span><span class="u-nm"><b>${esc(c.name)}</b><small>${wk(c)}${c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):""}</small></span>${pill||""}</button>`; }
+function sinceTxt(c){ if(!c.lastCut) return ""; const d=Math.floor((T-parse(c.lastCut))/DAY); if(d<14) return d+" ימים"; const w=Math.floor(d/7), r=d%7; return (w+" שבועות")+(r?" ו-"+r+(r===1?" יום":" ימים"):""); }
+function uRow(c, pill, sub){ return `<button type="button" class="u-row" data-q="${esc(c.id)}"><span class="u-av">${esc(ini(c.name))}</span><span class="u-nm"><b>${esc(c.name)}</b><small>${sub!=null?sub:wk(c)+(c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):"")}</small></span>${pill||""}</button>`; }
 function renderU(){
   const lateL = clients.filter(c=>lateBy(c)>=1 && !lateChecked(c)).sort((a,b)=>lateBy(b)-lateBy(a));
   const dueAll = clients.filter(dueByRhythm), expAll = dueAll.filter(inExperiment);
@@ -1773,7 +1776,7 @@ function renderU(){
   document.querySelectorAll("#uSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===uView));
   let html = "";
   if (uView==="late"){
-    html = lateL.length ? `<div class="u-grp">${lateL.map(c=>{ const d=lateBy(c); return uRow(c, `<span class="u-pill warn">${d} ${d===1?"יום":"ימים"}</span>`); }).join("")}</div>` : `<div class="u-empty">כולם הגיעו בזמן.</div>`;
+    html = lateL.length ? `<div class="u-grp">${lateL.map(c=>{ const d=lateBy(c); return uRow(c, `<span class="u-pill warn">באיחור ${d} ${d===1?"יום":"ימים"}</span>`, `לא היה ${sinceTxt(c)} · ${wk(c)}`); }).join("")}</div>` : `<div class="u-empty">כולם הגיעו בזמן.</div>`;
   } else {
     const w = lastWeeks[uView==="w1"?1:0];
     if (w) w.days.forEach((d,i)=>{
@@ -1797,6 +1800,7 @@ function openQuick(id){
   const wa = c.phone ? `<a class="u-btn s" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(S.remindMsg||REMIND_DEFAULT)}" target="_blank" rel="noopener">שלח הודעה</a>` : `<span class="u-btn s" style="opacity:.5">אין טלפון</span>`;
   openSheet(`<div class="u-q"><h3>${esc(c.name)}</h3><p>${wk(c)}${c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):""}${c.phone?" · "+esc(c.phone):""}</p>
     <div class="u-two"><button type="button" class="u-btn p" data-qa="cut" data-id="${esc(c.id)}" ${done?"disabled":""}>${done?"נרשם היום":"הסתפר היום"}</button>${wa}</div>
+    ${lateBy(c)>=1?`<p style="margin:12px 0 0">באיחור ${lateBy(c)} ימים · לא היה ${sinceTxt(c)}</p><button type="button" class="u-btn s" style="margin-top:8px" data-qa="arch" data-id="${esc(c.id)}">העבר ללקוחות ישנים</button>`:""}
     <button type="button" class="u-link" data-qa="card" data-id="${esc(c.id)}">כרטיס מלא</button></div>`);
 }
 $("uList").addEventListener("click", e=>{ const r=e.target.closest("[data-q]"); if(r) openQuick(r.dataset.q); });
@@ -1804,6 +1808,12 @@ $("sheet").addEventListener("click", async e=>{
   const b = e.target.closest("[data-qa]"); if(!b) return;
   const c = ALL.find(x=>x.id===b.dataset.id); if(!c) return;
   if (b.dataset.qa==="card"){ closeSheet(); openEdit(c.id); return; }
+  if (b.dataset.qa==="arch"){
+    b.disabled = true;
+    try { await DB.collection("clients").doc(c.id).update({archived:true}); c.archived = true; syncActive(); renderAll(); closeSheet(); toast("הועבר ללקוחות ישנים: "+c.name); }
+    catch(err){ toast("הפעולה נכשלה. נסה שוב."); b.disabled=false; }
+    return;
+  }
   if (b.dataset.qa==="cut"){
     const dt = iso(Date.now()); b.disabled = true;
     try{
@@ -2270,30 +2280,74 @@ $("sheet").addEventListener("click", e=>{
   const y=e.target.closest("[data-cy]"), x=e.target.closest("[data-cx]");
   if ((y||x) && CT){ const r=CT.rows.find(o=>o.i===Number((y||x).dataset[y?"cy":"cx"])); if (r){ r.ok=!!y; r.no=!y; const top=$("sheet").scrollTop; ctRender(); $("sheet").scrollTop=top; } }
 });
-// ---------- BROADCAST: one message to all active clients, sent one by one through WhatsApp (like the reminders)
+document.addEventListener("click", e=>{ if (e.target.id==="p-contacts") openContacts(); });
+// ---------- BROADCAST: one message to a chosen group of clients, sent one by one through WhatsApp (like the reminders)
 let BC = null;
+const BC_W0 = () => T - new Date(T).getUTCDay()*DAY;   // Sunday of this week
 async function bcLoad(){
   let d = null; try { if (DB){ const s = await DB.collection("broadcasts").doc("current").get(); d = s && s.exists ? s.data() : null; } } catch(e){}
-  BC = d && d.msg!==undefined ? {msg:d.msg||"", sent:d.sent||{}, started:d.started||iso(T), recent:d.recent!==false} : {msg:"", sent:{}, started:iso(T), recent:true};
+  d = d || {};
+  BC = {msg:d.msg||"", sent:d.sent||{}, started:d.started||iso(T), recent:d.recent!==false, aud:d.aud||"all", week:d.week||iso(BC_W0()), freq:d.freq||1, pick:d.pick||{}};
 }
-function bcSave(){ if (!DB||!BC) return Promise.resolve(); return DB.collection("broadcasts").doc("current").set({msg:BC.msg, sent:BC.sent, started:BC.started, recent:BC.recent}).catch(()=>{}); }
+function bcSave(){ if (!DB||!BC) return Promise.resolve(); const {msg,sent,started,recent,aud,week,freq,pick}=BC; return DB.collection("broadcasts").doc("current").set({msg,sent,started,recent,aud,week,freq,pick}).catch(()=>{}); }
+// expected in the week that starts on Sunday ws (same rule as the home list: the next turn by rhythm that falls in or after that week)
+function bcInWeek(c, ws){ if(!c.weeks || !c.lastCut) return false; const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P; while(t<ws) t+=P; return t<=ws+6*DAY; }
+function bcBase(){ return ALL.filter(c=>c.id!==CASUAL_ID && !c.casual && !c.archived && c.phone); }
 function bcAudience(){
-  const lim = T - 92*DAY;
-  return ALL.filter(c=>c.id!==CASUAL_ID && !c.archived && c.phone && (!BC.recent || (c.lastCut && parse(c.lastCut)>=lim)))
-            .sort((a,b)=>a.name.localeCompare(b.name,"he"));
+  const L = bcBase(), lim = T - 92*DAY;
+  let out;
+  if (BC.aud==="week") out = L.filter(c=>bcInWeek(c, parse(BC.week)));
+  else if (BC.aud==="freq") out = L.filter(c=>Number(c.weeks)===Number(BC.freq));
+  else if (BC.aud==="late") out = L.filter(c=>lateBy(c)>=1);
+  else if (BC.aud==="pick") out = L.filter(c=>BC.pick[c.id]);
+  else out = L.filter(c=>!BC.recent || (c.lastCut && parse(c.lastCut)>=lim));
+  return out.sort((a,b)=>a.name.localeCompare(b.name,"he"));
 }
 const bcText = c => BC.msg.replace(/\{שם\}/g, (c.name||"").trim().split(/\s+/)[0]);
+function bcWeekOpts(){
+  const w0 = BC_W0(); let o = "";
+  for (let i=-1;i<9;i++){ const ws=w0+i*7*DAY, v=iso(ws); o += `<option value="${v}" ${v===BC.week?"selected":""}>${fmt(ws)}–${fmt(ws+6*DAY)}${i===0?" (השבוע)":i===1?" (שבוע הבא)":i===-1?" (שבוע שעבר)":""}</option>`; }
+  return o;
+}
+function bcFreqOpts(){ const ws=[...new Set(bcBase().map(c=>Number(c.weeks)).filter(Boolean))].sort((a,b)=>a-b); return ws.map(w=>`<option value="${w}" ${w===Number(BC.freq)?"selected":""}>${wTxt(w)} (${bcBase().filter(c=>Number(c.weeks)===w).length})</option>`).join(""); }
+function bcFilterHtml(){
+  if (BC.aud==="week") return `<label class="f">שבוע<select id="bc-week">${bcWeekOpts()}</select></label><p class="note" style="margin:6px 0 0">לקוחות שהתור שלהם לפי הקצב נופל בשבוע הזה.</p>`;
+  if (BC.aud==="freq") return `<label class="f">תדירות<select id="bc-freq">${bcFreqOpts()}</select></label>`;
+  if (BC.aud==="late") return `<p class="note" style="margin:0">לקוחות שהתור שלהם כבר עבר ועוד לא הסתפרו.</p>`;
+  if (BC.aud==="pick") return `<input id="bc-q" type="search" placeholder="חיפוש שם" style="width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink)"><div class="meta" style="margin:8px 0"><b style="color:var(--ink)" id="bc-pn">${Object.keys(BC.pick).length}</b> נבחרו · <button type="button" class="x" id="bc-pclear" style="color:var(--acc-ink)">נקה בחירה</button></div><div id="bc-plist" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px"></div>`;
+  return `<label class="meta" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bc-recent" ${BC.recent?"checked":""}> רק מי שהסתפר ב-3 החודשים האחרונים</label>`;
+}
+function bcPickRender(){
+  const q = (($("bc-q")||{}).value||"").trim();
+  const L = bcBase().filter(c=>!q || c.name.includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"he"));
+  $("bc-plist").innerHTML = L.map(c=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><input type="checkbox" data-bcp="${esc(c.id)}" ${BC.pick[c.id]?"checked":""}><span style="flex:1">${esc(c.name)}</span><span class="meta">${wk(c)}</span></label>`).join("") || '<div class="empty">אין תוצאות.</div>';
+  $("bc-pn").textContent = Object.keys(BC.pick).length;
+}
+const BC_AUD = [["all","כולם"],["week","שבוע"],["freq","תדירות"],["late","מאחרים"],["pick","בחירה"]];
 async function openBroadcast(){
   await bcLoad();
   openSheet(`
-    <div class="sh-head"><div style="flex:1"><h3>הודעה לכל הלקוחות</h3><div class="meta">כותבים פעם אחת, ושולחים לכל לקוח בנפרד בוואטסאפ, כמו התזכורות. {שם} מתחלף בשם הפרטי. אפשר לעצור ולהמשיך אחר כך מאותו מקום.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="sh-head"><div style="flex:1"><h3>הודעה ללקוחות</h3><div class="meta">כותבים פעם אחת, ושולחים לכל לקוח בנפרד בוואטסאפ, כמו התזכורות. {שם} מתחלף בשם הפרטי. אפשר לעצור ולהמשיך אחר כך מאותו מקום.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
     <label class="meta" for="bc-msg" style="display:block;margin-bottom:6px">נוסח ההודעה</label>
     <textarea id="bc-msg" rows="4" style="width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink)" placeholder="היי {שם}, ...">${esc(BC.msg)}</textarea>
-    <label class="meta" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="bc-recent" ${BC.recent?"checked":""}> רק מי שהסתפר ב-3 החודשים האחרונים</label>
+    <div class="meta" style="margin:12px 0 6px">למי לשלוח</div>
+    <div class="seg" id="bc-aud" role="tablist" style="flex-wrap:wrap">${BC_AUD.map(([k,t])=>`<button type="button" data-aud="${k}" class="${BC.aud===k?"on":""}">${t}</button>`).join("")}</div>
+    <div id="bc-filter" style="margin:10px 0 12px"></div>
     <div id="bc-body"></div>`);
   $("bc-msg").addEventListener("input", e=>{ BC.msg=e.target.value; clearTimeout(BC.t); BC.t=setTimeout(bcSave,600); bcRender(); });
-  $("bc-recent").addEventListener("change", e=>{ BC.recent=e.target.checked; bcSave(); bcRender(); });
-  bcRender();
+  bcFilter(); bcRender();
+}
+function bcFilter(){
+  document.querySelectorAll("#bc-aud [data-aud]").forEach(b=>b.classList.toggle("on", b.dataset.aud===BC.aud));
+  $("bc-filter").innerHTML = bcFilterHtml();
+  const on = (id, ev, fn) => { const el=$(id); if (el) el.addEventListener(ev, fn); };
+  on("bc-recent","change", e=>{ BC.recent=e.target.checked; bcSave(); bcRender(); });
+  on("bc-week","change", e=>{ BC.week=e.target.value; bcSave(); bcRender(); });
+  on("bc-freq","change", e=>{ BC.freq=Number(e.target.value); bcSave(); bcRender(); });
+  on("bc-q","input", bcPickRender);
+  on("bc-pclear","click", ()=>{ BC.pick={}; bcSave(); bcPickRender(); bcRender(); });
+  on("bc-plist","change", e=>{ const x=e.target.closest("[data-bcp]"); if(!x) return; if (x.checked) BC.pick[x.dataset.bcp]=true; else delete BC.pick[x.dataset.bcp]; clearTimeout(BC.t); BC.t=setTimeout(bcSave,600); $("bc-pn").textContent=Object.keys(BC.pick).length; bcRender(); });
+  if (BC.aud==="pick") bcPickRender();
 }
 function bcRender(){
   const L = bcAudience(), done = L.filter(c=>BC.sent[c.id]), left = L.filter(c=>!BC.sent[c.id]), next = left[0];
@@ -2301,11 +2355,13 @@ function bcRender(){
   const link = c => `https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(bcText(c))}`;
   $("bc-body").innerHTML = `
     <div class="meta" style="margin-bottom:10px"><b style="color:var(--ink)">${done.length} מתוך ${L.length}</b> נשלחו${Object.keys(BC.sent).length?` · <button type="button" class="x" id="bc-reset" style="color:var(--acc-ink)">התחל הודעה חדשה</button>`:""}</div>
-    ${next && ok ? `<a class="btn" id="bc-next" data-bc="${esc(next.id)}" href="${link(next)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px">שלח ל${esc(next.name)} (${left.length} נשארו)</a>` : (!ok?`<div class="empty">כתוב נוסח כדי להתחיל.</div>`:`<div class="empty">נשלח לכולם.</div>`)}
+    ${!L.length ? `<div class="empty">אין לקוחות עם טלפון בסינון הזה.</div>` : next && ok ? `<a class="btn" id="bc-next" data-bc="${esc(next.id)}" href="${link(next)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px">שלח ל${esc(next.name)} (${left.length} נשארו)</a>` : (!ok?`<div class="empty">כתוב נוסח כדי להתחיל.</div>`:`<div class="empty">נשלח לכולם בסינון הזה.</div>`)}
     ${left.slice(1).map(c=>`<div class="row"><span class="name">${esc(c.name)}</span>${ok?`<a class="btn-wa" data-bc="${esc(c.id)}" href="${link(c)}" target="_blank" rel="noopener">שלח</a>`:""}</div>`).join("")}
     ${done.length?`<details style="margin-top:12px"><summary class="meta">נשלחו (${done.length})</summary>${done.map(c=>`<div class="row" style="opacity:.6"><span class="name">${esc(c.name)}</span><span class="num">${esc(fmt(parse(BC.sent[c.id])))}</span>${ok?`<a class="btn-wa done" data-bc="${esc(c.id)}" href="${link(c)}" target="_blank" rel="noopener">שלח שוב</a>`:""}</div>`).join("")}</details>`:""}`;
 }
 $("sheet").addEventListener("click", e=>{
+  const au = e.target.closest("#bc-aud [data-aud]");
+  if (au && BC){ BC.aud = au.dataset.aud; bcSave(); bcFilter(); bcRender(); return; }
   const a = e.target.closest("a[data-bc]");
   if (a && BC){ BC.sent[a.dataset.bc] = iso(T); bcSave(); setTimeout(bcRender, 300); return; }
   if (e.target.id==="bc-reset" && BC){ if (e.target.dataset.armed){ BC.sent={}; BC.started=iso(T); bcSave(); bcRender(); } else { e.target.dataset.armed="1"; e.target.textContent="לחץ שוב לאישור: מאפס את רשימת הנשלחו"; } }
