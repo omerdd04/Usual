@@ -25,6 +25,7 @@ swap('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 
 # 2. file import reads notes with Claude, which only exists inside Claude: hide it in the app for now
 s = re.sub(r'\n    <button type="button" class="bigact" data-act="plus-import">.*?</button>', '', s, count=1, flags=re.S)
+s = re.sub(r',\n  \["import","ייבוא מקובץ".*?\]\n\];', '\n];', s, count=1, flags=re.S)
 
 # 3. first run on an empty account: offer to restore a backup file instead of the artifact seed
 start = s.index('    if(first===0){\n      $("sub").textContent="מעתיק נתונים מהמערכת הקודמת…";')
