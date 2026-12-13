@@ -1848,6 +1848,7 @@ function renderPrefs(){
       <div class="fields">
         <label class="f">שם העסק בדף<input id="j-name" type="text" maxlength="40" placeholder="OD Studio"></label>
         <label class="f">טלפון לפניות (פרטיות ונגישות)<input id="j-phone" type="tel" maxlength="16" placeholder="050-0000000"></label>
+        <label class="f">ניסוח הדף<select id="j-kind"><option value="">מספרה (פונה ללקוח)</option><option value="nails">ציפורניים / יופי (פונה ללקוחה)</option></select></label>
       </div>
       <div id="j-link" class="meta" style="word-break:break-all;margin:8px 0" dir="ltr"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="j-copy">העתק קישור</button><a class="btn ghost sm" id="j-open" target="_blank" rel="noopener" style="text-decoration:none">פתח את הדף</a><button type="button" class="btn ghost sm" id="j-qr">קוד QR</button></div>
@@ -2011,6 +2012,8 @@ async function migrCut33(){
     if (m && m.exists && m.data() && m.data().cut33) return;
     const svc = S.services.find(x=>x.id==="cut"); if (!svc) return;
     const UNTIL = "2026-12-05";
+    // only Omer's data: a new account (no visits before the change, no price history) is left alone
+    if (!visits.some(v=>v.date && v.date<=UNTIL) || !(Array.isArray(svc.history) && svc.history.length)){ await DB.collection("settings").doc("migr").set({cut33:"skipped"}); return; }
     let hist = Array.isArray(svc.history) ? svc.history.map(h=>({...h})) : [];
     if (!hist.some(h=>h.until>=UNTIL)) hist.push({until:UNTIL, price:33, soldierPrice:(hist.slice(-1)[0]||{}).soldierPrice ?? 30});
     hist = hist.map(h=>h.until<=UNTIL || h.until===UNTIL ? {...h, price:33} : h);
@@ -2161,6 +2164,7 @@ function joinLink(){
   const u = new URL("join.html", location.href); u.search = "";
   u.searchParams.set("u", window.USUAL_UID);
   if (JOIN.name) u.searchParams.set("n", JOIN.name);
+  if (JOIN.kind) u.searchParams.set("k", JOIN.kind);
   const ph = String(JOIN.phone||"").replace(/\D/g,"").replace(/^0/,"972"); if (ph) u.searchParams.set("t", ph);
   return u.toString();
 }
@@ -2169,6 +2173,7 @@ function renderJoin(){
   if (!JSB()){ card.hidden = true; return; }
   if (document.activeElement!==$("j-name")) $("j-name").value = JOIN.name||"";
   if (document.activeElement!==$("j-phone")) $("j-phone").value = JOIN.phone||"";
+  if ($("j-kind")) $("j-kind").value = JOIN.kind||"";
   const l = joinLink(); $("j-link").textContent = l; $("j-open").href = l;
   $("j-n").textContent = JOIN.rows.length;
   $("j-list").innerHTML = JOIN.rows.length ? JOIN.rows.map(r=>`<div class="row" style="padding-inline:0;flex-wrap:wrap"><span class="name">${esc(r.full_name)}</span><span class="num">${esc(fmt(new Date(r.created_at).getTime()))}</span><span class="pill ${r.consent_msgs?"p-ok":"p-warn"}">${r.consent_msgs?"אישר הודעות":"בלי הודעות"}</span><span class="meta" style="flex-basis:100%">תנאים ${esc(r.terms_version)} · ${esc(new Date(r.created_at).toLocaleString("he-IL"))}</span></div>`).join("") : '<div class="empty" style="padding-inline:0">עוד אין הרשמות.</div>';
@@ -2210,11 +2215,13 @@ async function pullSignups(){
   document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") pullSignups(); });
   setInterval(()=>{ if (document.visibilityState==="visible") pullSignups(); }, 60000);
 })();
-document.addEventListener("input", e=>{
-  if (e.target.id!=="j-name" && e.target.id!=="j-phone") return;
-  JOIN.name = $("j-name").value.trim(); JOIN.phone = $("j-phone").value.trim(); renderJoin();
-  clearTimeout(JOIN.t); JOIN.t = setTimeout(()=>{ if (DB) DB.collection("settings").doc("join").set({name:JOIN.name, phone:JOIN.phone}).catch(()=>{}); }, 700);
-});
+function joinInput(e){
+  if (e.target.id!=="j-name" && e.target.id!=="j-phone" && e.target.id!=="j-kind") return;
+  JOIN.name = $("j-name").value.trim(); JOIN.phone = $("j-phone").value.trim(); JOIN.kind = $("j-kind").value; renderJoin();
+  clearTimeout(JOIN.t); JOIN.t = setTimeout(()=>{ if (DB) DB.collection("settings").doc("join").set({name:JOIN.name, phone:JOIN.phone, kind:JOIN.kind||""}).catch(()=>{}); }, 700);
+}
+document.addEventListener("input", joinInput);
+document.addEventListener("change", joinInput);
 document.addEventListener("click", async e=>{
   if (e.target.id!=="j-qr") return;
   const box=$("j-qrbox"); if (!box.hidden){ box.hidden=true; return; }
@@ -3245,7 +3252,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v16";
+const APP_VERSION = "usual-v17";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){

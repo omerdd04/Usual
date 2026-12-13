@@ -231,6 +231,42 @@ dialog::backdrop{background:rgba(26,18,15,.6)}
   const owner = (qs.get("u")||"").trim();
   const biz = (qs.get("n")||"").trim().slice(0,40) || "העסק";
   const bizPhone = (qs.get("t")||"").replace(/[^\d]/g,"").slice(0,15);
+  // wording for the kind of business: default barber (male client), "nails" = nail/beauty studio (female client)
+  const KIND = (qs.get("k")||"").trim();
+  const TX = KIND==="nails" ? [
+    ["שנייה, ואתה בפנים.","שנייה, ואת בפנים."],
+    ["כשיגיע הזמן לתספורת, תקבל הודעה","כשיגיע הזמן לטיפול הבא, תקבלי הודעה"],
+    ["כשיתקרב הזמן לתספורת הבאה, תקבל הודעה","כשיתקרב הזמן לטיפול הבא, תקבלי הודעה"],
+    ["כל כמה זמן אתה מסתפר?","כל כמה זמן את מגיעה?"],
+    ["כל כמה זמן אתה מסתפר","כל כמה זמן את מגיעה"],
+    ["כשמתקרב הזמן להסתפר","כשמתקרב הזמן לטיפול הבא"],
+    ["אותך כלקוח קבוע","אותך כלקוחה קבועה"],
+    ["לקוח קבוע","לקוחה קבועה"],
+    ["קראתי ואני מסכים","קראתי ואני מסכימה"],
+    ["תקבל בוואטסאפ","תקבלי בוואטסאפ"],
+    ["אם אישרת","אם אישרת"],
+    ["השב \"הסר\"","השיבי \"הסר\""],
+    ["כל עוד אתה לקוח של העסק. אם תבקש","כל עוד את לקוחה של העסק. אם תבקשי"],
+    ["מותר לך לעיין","מותר לך לעיין"],
+    ["פנה לבעל העסק","פני לבעלת העסק"],
+    ["לבעל העסק","לבעלת העסק"],
+    ["בעל העסק","בעלת העסק"],
+    ["בקש מ","בקשי מ"],
+    ["אפשר להסתפר בעסק גם בלי להירשם","אפשר להגיע לטיפול גם בלי להירשם"],
+    ["כתוב שם פרטי ושם משפחה.","כתבי שם פרטי ושם משפחה."],
+    ["כתוב מספר נייד ישראלי","כתבי מספר נייד ישראלי"],
+    ["בדוק שיש אינטרנט ונסה שוב, או אמור","בדקי שיש אינטרנט ונסי שוב, או אמרי"],
+    ["בחרת לא לקבל הודעות","בחרת לא לקבל הודעות"],
+    ["נשמח לעזור ולרשום אותך גם בלי הדף. פנה","נשמח לעזור ולרשום אותך גם בלי הדף. פני"],
+    ["פנה ","פני "]
+  ] : [];
+  const tx = t => TX.reduce((a,[f,r])=>a.split(f).join(r), t);
+  if (TX.length){
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{ const t = tx(n.nodeValue); if (t!==n.nodeValue) n.nodeValue = t; });
+    document.querySelectorAll("[placeholder]").forEach(el=>el.placeholder = tx(el.placeholder));
+  }
   document.title = "הרשמה ללקוחות · " + biz;
   document.querySelectorAll(".bizn").forEach(e=>e.textContent = biz);
   { const ws = biz.split(/\s+/).filter(Boolean); $("logo").textContent = (ws[0] && ws[0].length<=3 ? ws[0] : ws.slice(0,2).map(w=>w[0]).join("")).toUpperCase() || "U"; }
@@ -273,7 +309,7 @@ dialog::backdrop{background:rgba(26,18,15,.6)}
     if (d.startsWith("0")) d = d.slice(1);
     return /^5\d{8}$/.test(d) ? "972" + d : null;
   }
-  function setErr(input, id, msg){ $(id).textContent = msg; if (input) input.setAttribute("aria-invalid", msg ? "true" : "false"); }
+  function setErr(input, id, msg){ msg = tx(msg); $(id).textContent = msg; if (input) input.setAttribute("aria-invalid", msg ? "true" : "false"); }
   $("phone").addEventListener("input", ()=>setErr($("phone"),"phone-err",""));
   $("name").addEventListener("input", ()=>setErr($("name"),"name-err",""));
   $("c-terms").addEventListener("change", ()=>setErr($("c-terms"),"terms-err",""));
@@ -300,13 +336,13 @@ dialog::backdrop{background:rgba(26,18,15,.6)}
       showDone(name.split(" ")[0], row.consent_msgs);
     }catch(err){
       b.disabled = false; b.textContent = "הרשמה";
-      $("form-err").textContent = "השמירה לא הצליחה. בדוק שיש אינטרנט ונסה שוב, או אמור לבעל העסק.";
+      $("form-err").textContent = tx("השמירה לא הצליחה. בדוק שיש אינטרנט ונסה שוב, או אמור לבעל העסק.");
     }
   });
   function showDone(first, msgs){
     $("form").hidden = true;
     if (first) $("done-h").textContent = "נרשמת, " + first + ". תודה";
-    if (!msgs) $("done-next").textContent = "בחרת לא לקבל הודעות. אפשר לשנות את זה בכל רגע אצל בעל העסק.";
+    if (!msgs) $("done-next").textContent = tx("בחרת לא לקבל הודעות. אפשר לשנות את זה בכל רגע אצל בעל העסק.");
     if (bizPhone){
       const vcf = ["BEGIN:VCARD","VERSION:3.0","FN:"+biz,"ORG:"+biz,"TEL;TYPE=CELL:+"+bizPhone,"END:VCARD"].join("\r\n");
       const a = $("save"); a.href = "data:text/vcard;charset=utf-8," + encodeURIComponent(vcf);
