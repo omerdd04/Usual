@@ -16,8 +16,9 @@
 <style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);background:#1A120F}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#1A120F;color:#F3F1EE}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
+<script>try{var __m=localStorage.getItem("usual-ui");document.documentElement.dataset.ui=__m||(matchMedia("(prefers-color-scheme: light)").matches?"day":"night");}catch(e){document.documentElement.dataset.ui="night";}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: RTL app shell. Glass bottom tab bar on phones (centre button adds), glass side rail on desktop. Light porcelain ground with soft mint / periwinkle / peach glow behind frosted panels. */
 :root{
@@ -578,10 +579,12 @@ body{background:var(--bg);color:var(--ink)}
       <span class="brandmark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2A1D17"/><path d="M19 16v18a13 13 0 0 0 26 0V16" fill="none" stroke="#8CCBEA" stroke-width="8" stroke-linecap="round"/></svg>usual</span>
       <span class="u-icons">
         <button type="button" class="u-ic" id="uSearch" aria-label="חיפוש לקוח"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button type="button" class="u-ic" id="uTheme" aria-label="מצב יום או לילה"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
         <button type="button" class="u-ic" id="uBell" aria-label="מאחרים"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/></svg><span class="u-badge" id="uBellN" hidden></span></button>
       </span>
     </div>
     <p class="sub" id="sub"></p>
+    <div class="u-money" id="uMoney" aria-live="polite"></div>
     <div class="u-hero" id="hero">
       <div class="u-wk"><button type="button" id="wk-prev" aria-label="שבוע קודם">&#8250;</button><span id="satLabel"></span><button type="button" id="wk-next" aria-label="שבוע הבא">&#8249;</button><button type="button" class="u-today" id="wk-today" hidden>חזרה לשבוע הזה</button></div>
       <div class="u-big" id="heroN">0</div>
@@ -1858,7 +1861,55 @@ function renderU(){
   }
   $("uList").innerHTML = html;
 }
-const _rh = renderHome; renderHome = function(){ _rh(); renderU(); };
+const _rh = renderHome; renderHome = function(){ _rh(); renderU(); renderMoney(); };
+// ---------- business header: money this month, trend, KPIs, money waiting in late clients
+const visitPaid = v => v.paid!=null ? Number(v.paid)||0 : (v.price!=null ? Number(v.price)||0 : 0);
+const money0 = n => "₪" + Math.round(n).toLocaleString("en-US");
+function renderMoney(){
+  const box = $("uMoney"); if (!box) return;
+  const today = iso(T), mk = today.slice(0,7), day = Number(today.slice(8,10));
+  const pk = shiftMonth(mk,-1);
+  const inMonth = (d,k,upTo) => d && d.slice(0,7)===k && (!upTo || Number(d.slice(8,10))<=upTo);
+  const salesOf = (k,upTo) => (typeof sales!=="undefined"?sales:[]).filter(x=>inMonth(x.date,k,upTo)).reduce((a,x)=>a+(Number(x.price)||0),0);
+  const vm = visits.filter(v=>inMonth(v.date,mk));
+  const rev = vm.reduce((a,v)=>a+visitPaid(v),0) + salesOf(mk);
+  const prev = visits.filter(v=>inMonth(v.date,pk,day)).reduce((a,v)=>a+visitPaid(v),0) + salesOf(pk,day);
+  const delta = prev>0 ? (rev-prev)/prev*100 : null;
+  // daily cumulative for the sparkline
+  const dim = new Date(Date.UTC(Number(mk.slice(0,4)), Number(mk.slice(5,7)), 0)).getUTCDate();
+  const per = Array(day).fill(0); vm.forEach(v=>{ const d=Number(v.date.slice(8,10)); if (d<=day) per[d-1]+=visitPaid(v); });
+  let acc=0; const cum = per.map(x=>acc+=x);
+  const W=320, H=52, mx=Math.max(1, cum[cum.length-1]||1);
+  const pts = cum.map((y,i)=>[ W - (i/(Math.max(1,cum.length-1)))*W, H-4-(y/mx)*(H-10) ]);
+  const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area = pts.length>1 ? line+` L${pts[pts.length-1][0].toFixed(1)} ${H} L${W} ${H}Z` : "";
+  // KPIs
+  const cuts = vm.filter(v=>v.serviceId==="cut" || !v.serviceId).length;
+  const paidVisits = vm.filter(v=>visitPaid(v)>0);
+  const avg = paidVisits.length ? paidVisits.reduce((a,v)=>a+visitPaid(v)-(Number(v.tip)||0),0)/paidVisits.length : 0;
+  const byC = {}; visits.forEach(v=>{ if (v.client && v.client!==CASUAL_ID) (byC[v.client]=byC[v.client]||[]).push(v.date); });
+  let onT=0, tot=0;
+  vm.forEach(v=>{ const c=ALL.find(x=>x.id===v.client); if(!c||!c.weeks) return; const ds=(byC[v.client]||[]).filter(d=>d<v.date).sort(); if(!ds.length) return; tot++; if ((parse(v.date)-parse(ds[ds.length-1]))/DAY <= c.weeks*7+7) onT++; });
+  // money waiting in late clients
+  const late = clients.filter(c=>lateBy(c)>=1 && !c.archived);
+  const lastPay = id => { const vs = visits.filter(v=>v.client===id && visitPaid(v)>0).sort((a,b)=>b.date.localeCompare(a.date)); return vs.length ? visitPaid(vs[0])-(Number(vs[0].tip)||0) : 0; };
+  const waiting = late.reduce((a,c)=>a+(lastPay(c.id)||avg||0),0);
+  const up = delta!=null && delta>=0;
+  box.innerHTML = `
+    <div class="um-l">הכנסות ב${MONTHS[Number(mk.slice(5,7))-1]}</div>
+    <div class="um-big fig">${money0(rev)}</div>
+    <div class="um-d">${delta==null ? `<span class="um-dm">אין נתונים מ${MONTHS[Number(pk.slice(5,7))-1]} להשוואה</span>` : `<span class="um-pill ${up?"up":"down"} fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up?"M7 17 17 7M9 7h8v8":"M7 7l10 10M17 9v8H9"}"/></svg>${Math.abs(delta).toFixed(1)}%</span><span class="um-dm">מול ${MONTHS[Number(pk.slice(5,7))-1]}, עד אותו תאריך (${money0(prev)})</span>`}</div>
+    <svg class="um-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="umg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBEA" stop-opacity=".45"/><stop offset="1" stop-color="#8CCBEA" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#umg)"/><path d="${line}" fill="none" stroke="#5FAED6" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:""}</svg>
+    <div class="um-k"><div><b class="fig">${cuts}</b><span>תספורות</span></div><div><b class="fig">${money0(avg)}</b><span>ממוצע לביקור</span></div><div><b class="fig">${tot?Math.round(onT/tot*100)+"%":"—"}</b><span>חזרו בזמן</span></div></div>
+    ${late.length ? `<div class="um-wait"><div><span>כסף שמחכה בלקוחות שמאחרים</span><b class="fig">${money0(waiting)}</b> <em>${late.length} לקוחות</em></div><button type="button" class="um-go" id="umGo">החזר אותם</button></div>` : ""}`;
+}
+document.addEventListener("click", e=>{ if (e.target.id==="umGo"){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
+// ---------- day / night
+function setUI(m){ document.documentElement.dataset.ui = m; try{ localStorage.setItem("usual-ui", m); }catch(e){}
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", m==="day" ? "#F4F6F7" : "#0F0B09");
+  const b = $("uTheme"); if (b) b.setAttribute("aria-label", m==="day" ? "עבור למצב לילה" : "עבור למצב יום"); }
+setUI(document.documentElement.dataset.ui || "night");
+$("uTheme").addEventListener("click", ()=>setUI(document.documentElement.dataset.ui==="day" ? "night" : "day"));
 $("uSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-v]"); if(b){ uView=b.dataset.v; renderU(); } });
 $("uSearch").addEventListener("click", ()=>{ showTab("clients"); setTimeout(()=>{ const q=$("f-q"); if(q) q.focus(); }, 80); });
 $("uBell").addEventListener("click", ()=>{ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); });
@@ -3059,7 +3110,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v12";
+const APP_VERSION = "usual-v13";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3077,6 +3128,73 @@ document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState
 window.addEventListener("load", ()=>setTimeout(checkUpdate, 1500));
 </script>
 
+
+<style id="biz-theme">
+/* ===== Business theme (Dec 2026): night = espresso, day = white. Toggle: sun/moon next to the bell ===== */
+html:root[data-ui="night"]{--bg:#0F0B09; --ink:#F3F1EE; --muted:#9A918B; --line:#2C211B;
+  --glass:#1A120F; --glass-strong:#211812; --glass-edge:#2C211B; --ind-bg:#8CCBEA;
+  --shadow:0 10px 28px rgba(0,0,0,.45); --shadow-sm:none;
+  --a1:#8CCBEA; --a2:#8CCBEA; --on-acc:#0F0B09; --acc-soft:rgba(140,203,234,.13); --acc-ink:#8CCBEA;
+  --coral:#F08A72; --coral-soft:rgba(240,138,114,.15); --coral-ink:#F6A893; --ok:#5FD3A0; --ok-soft:rgba(95,211,160,.13);
+  --metal:#1A120F; --metal-edge:#2C211B; --metal-ink:#F3F1EE; --metal-sub:#9A918B; --etch:none;
+  --nav-bg:#1A120F; --nav-ink:#8E827A; --chip:#241914; --soft:rgba(255,255,255,.06); --hl:linear-gradient(135deg,#1F3A4A,#16252E); --hl-edge:#27485A; color-scheme:dark}
+html:root[data-ui="day"]{--bg:#F4F6F7; --ink:#0F0B09; --muted:#5F676C; --line:#E2E6E8;
+  --glass:#FFFFFF; --glass-strong:#FFFFFF; --glass-edge:#E2E6E8; --ind-bg:#0F0B09;
+  --shadow:0 1px 2px rgba(15,11,9,.05),0 10px 28px -14px rgba(15,11,9,.18); --shadow-sm:none;
+  --a1:#0F0B09; --a2:#0F0B09; --on-acc:#FFFFFF; --acc-soft:#E6F3FA; --acc-ink:#1B6A92;
+  --coral:#C2410C; --coral-soft:#FDEDE6; --coral-ink:#B23A0A; --ok:#0E9F6E; --ok-soft:#E3F6EE;
+  --metal:#FFFFFF; --metal-edge:#E2E6E8; --metal-ink:#0F0B09; --metal-sub:#5F676C; --etch:none;
+  --nav-bg:#FFFFFF; --nav-ink:#6B7378; --chip:#EEF1F3; --soft:rgba(15,11,9,.05); --hl:#1A120F; --hl-edge:#1A120F; color-scheme:light}
+html:root[data-ui]{--f-body:"Assistant","IBM Plex Sans Hebrew",system-ui,-apple-system,sans-serif}
+html:root[data-ui] body{background:var(--bg);color:var(--ink);font-family:var(--f-body)}
+.fig,.u-big,.hero .big,.kpi .v,.u-stats b{font-family:"Familjen Grotesk","Assistant",sans-serif;font-feature-settings:"tnum";letter-spacing:-.02em}
+h1,h2,h3,.u-q h3{font-family:"Assistant",sans-serif;font-weight:800;letter-spacing:-.01em}
+/* toggle icon */
+#uTheme .moon{display:none}
+html[data-ui="day"] #uTheme .sun{display:none}
+html[data-ui="day"] #uTheme .moon{display:block}
+/* hard-coded espresso bits -> tokens */
+.avatar,.u-av{background:var(--chip)!important;color:var(--ink)!important;font-family:"Assistant",sans-serif}
+.u-ic{background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.u-wk button,.u-btn.s,.u-pill.mute,.u-q .u-btn.s{background:var(--soft)}
+.u-wk .u-today,.u-pill{background:var(--acc-soft);color:var(--acc-ink)}
+.u-sug{background:var(--acc-soft);border-color:var(--line)}
+.u-hero{background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow)}
+.u-big{color:var(--ink)}
+.u-grp{background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow)}
+.u-seg button{border-color:var(--line)}
+.u-seg button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg button.on{color:var(--ink)}
+.nav .plus{box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
+html[data-ui="night"] .nav .plus{background:#8CCBEA;color:#0F0B09}
+html[data-ui="night"] .nav .plus svg{stroke:#0F0B09}
+@media (max-width:899px){.nav{background:var(--nav-bg)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)}.nav .ind{background:var(--acc-soft)!important}}
+.u-btn.p{background:var(--ink);color:var(--bg)}
+html[data-ui="night"] .u-btn.p{background:#8CCBEA;color:#0F0B09}
+/* money header */
+.u-money{padding:8px 2px 0;text-align:right}
+.fig{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.um-k b.fig,.um-big.fig{display:block;text-align:right}
+.um-l{color:var(--muted);font-weight:700;font-size:.9rem}
+.um-big{font-size:clamp(2.8rem,14vw,3.4rem);font-weight:700;line-height:1;margin:6px 0 10px;color:var(--ink)}
+.um-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.um-pill{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:3px 8px;font-weight:800;font-size:.82rem}
+.um-pill svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.um-pill.up{background:var(--ok-soft);color:var(--ok)}
+.um-pill.down{background:var(--coral-soft);color:var(--coral-ink)}
+.um-dm{color:var(--muted);font-size:.82rem}
+.um-spark{display:block;width:100%;height:52px;margin:10px 0 2px}
+.um-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.um-k>div{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.um-k b{display:block;font-size:1.35rem;font-weight:700;color:var(--ink)}
+.um-k span{color:var(--muted);font-size:.78rem;font-weight:600}
+.um-wait{margin-top:10px;background:var(--hl);border:1px solid var(--hl-edge);color:#F3F1EE;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.um-wait>div{flex:1;min-width:0}
+.um-wait span{display:block;font-size:.82rem;opacity:.75;font-weight:600}
+.um-wait b{font-size:1.6rem;font-weight:700}
+.um-wait em{font-style:normal;opacity:.7;font-size:.82rem}
+.um-go{border:0;background:#8CCBEA;color:#0F0B09;font:inherit;font-weight:800;border-radius:12px;padding:11px 14px;white-space:nowrap;cursor:pointer}
+</style>
 
 </body>
 </html>
