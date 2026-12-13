@@ -589,7 +589,7 @@ body{background:var(--bg);color:var(--ink)}
       <div class="u-wk"><button type="button" id="wk-prev" aria-label="שבוע קודם">&#8250;</button><span id="satLabel"></span><button type="button" id="wk-next" aria-label="שבוע הבא">&#8249;</button><button type="button" class="u-today" id="wk-today" hidden>חזרה לשבוע הזה</button></div>
       <div class="u-big" id="heroN">0</div>
       <div class="u-lbl">צריכים להסתפר בשבוע הזה</div>
-      <div class="u-stats"><span><b id="uRemind">0</b>מקבלים הודעה</span><span><b id="uLate">0</b>מאחרים</span><span><b id="uMonth">0</b>תספורות החודש</span></div>
+      <div class="u-stats"><span><b id="uRemind">0</b>מקבלים הודעה</span><span><b id="uLate">0</b>מאחרים</span><span><b id="uMonth">0</b>ביקורים החודש</span></div>
       <div class="u-acts"><button type="button" class="u-btn p" id="copyHero">העתק הודעות</button><button type="button" class="u-btn s" id="listHero">פרטי השבוע</button></div>
     </div>
     <div class="u-seg" id="uSeg" role="tablist"><button type="button" data-v="w0" class="on">השבוע</button><button type="button" data-v="w1">שבוע הבא</button><button type="button" data-v="late">מאחרים <span id="uSegLate"></span></button></div>
@@ -777,11 +777,14 @@ function parse(s){ const [y,m,d]=String(s).split("-").map(Number); return Date.U
 function today(){ const n=new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()); }
 function fmt(t){ const d=new Date(t); return d.getUTCDate()+"."+(d.getUTCMonth()+1); }
 function iso(t){ return new Date(t).toISOString().slice(0,10); }
+function todayISO(){ return iso(today()); }
+// one id per visit; a second visit by the same client on the same day gets -2, -3 (never overwrite)
+function visitId(date, cid){ let id = date+"_"+cid, n = 2; while (visits.some(v=>v.id===id)) id = date+"_"+cid+"-"+(n++); return id; }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const $ = id => document.getElementById(id);
 const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
 const MSHORT = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"];
-function money(n){ return "₪"+Math.round(n).toLocaleString("he-IL"); }
+function money(n){ return (n<0?"−":"")+"₪"+Math.abs(Math.round(n)).toLocaleString("he-IL"); }
 
 // ---------- state
 let DB = null, ALL = [], clients = [], clientView = "active", showCheckedLate = false, visits = [], absences = [], expenses = [], sales = [], editingId = null, armedDelete = false, homeView = "sat", fcSel = null, lastWeeks = [];
@@ -828,7 +831,7 @@ function nextDue(c){
 function dueByRhythm(c){
   if(!c.weeks || !c.lastCut) return false;
   const P = c.weeks*7, D = Math.round((SUN - parse(c.lastCut))/DAY);
-  if (D + 6 < 0) return false;
+  if (D <= 0) return false; // already came this week (or later)
   return ((D + 6) % P) < 7;
 }
 function dueDateInWindow(c){ const P=c.weeks*7*DAY, last=parse(c.lastCut); let t=last; while(t<SUN) t+=P; return t; }
@@ -984,8 +987,8 @@ function renderHome(){
   const holdSet = new Set(expAll.filter(isHold).map(c=>c.id));
   const logged = expAll.length>0 && expAll.every(remindLogged);
   const dueRow = (c, extra) => `<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-due">${DN[new Date(dueDateInWindow(c)).getUTCDay()]} ${fmt(dueDateInWindow(c))}</span>${extra||""}${c.phone?`<span class="num">${esc(c.phone)}</span>`:""}</div>`;
-  const gMsg = expAll.filter(c=>!holdSet.has(c.id)), gHold = expAll.filter(c=>holdSet.has(c.id)), gOther = dueAll.filter(c=>!inExperiment(c));
-  const why = c => !c.phone ? '<span class="pill p-warn">אין טלפון</span>' : c.noWa ? '<span class="pill p-warn">אין ווצאפ</span>' : skippedWeek(c) ? '<span class="pill p-miss">הוצא מהבדיקה השבוע</span>' : c.weeks===1 ? '<span class="pill p-miss">כל שבוע</span>' : "";
+  const gMsg = expAll.filter(c=>!holdSet.has(c.id) && !noMsg(c)), gHold = expAll.filter(c=>holdSet.has(c.id)), gOther = dueAll.filter(c=>!inExperiment(c) || (!holdSet.has(c.id) && noMsg(c)));
+  const why = c => noMsg(c) ? '<span class="pill p-warn">ביקש בלי הודעות</span>' : !c.phone ? '<span class="pill p-warn">אין טלפון</span>' : c.noWa ? '<span class="pill p-warn">אין ווצאפ</span>' : skippedWeek(c) ? '<span class="pill p-miss">הוצא מהבדיקה השבוע</span>' : c.weeks===1 ? '<span class="pill p-miss">כל שבוע</span>' : "";
   const grp = (title, note, list, extra) => `<div class="bar"><span><b>${title}</b> <span class="meta">· ${list.length}</span></span></div>${note?`<p class="note" style="padding:8px 16px 0">${note}</p>`:""}${list.length ? list.map(c=>dueRow(c, extra?extra(c):"")).join("") : '<div class="empty">אין.</div>'}`;
   $("dueList").innerHTML = dueAll.length ? [
     grp("מקבלים הודעה", "", gMsg),
@@ -1035,7 +1038,7 @@ function renderHome(){
   $("lostList").innerHTML = lost.length ? lost.map(c=>{
     const w = Math.floor((T-parse(c.lastCut))/DAY/7);
     const sent = lostSentGet(c.id);
-    const wa = c.phone && !noMsg(c) ? `<a class="btn-wa${sent?" done":""}" data-wa="${esc(c.id)}" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(lostText(c))}" target="_blank" rel="noopener">${sent?"נשלח, שלח שוב":"שלח הודעה"}</a>` : `<span class="pill p-miss">אין טלפון</span>`;
+    const wa = c.phone && !noMsg(c) ? `<a class="btn-wa${sent?" done":""}" data-wa="${esc(c.id)}" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(lostText(c))}" target="_blank" rel="noopener">${sent?"נשלח, שלח שוב":"שלח הודעה"}</a>` : `<span class="pill p-miss">${c.phone?"ביקש בלי הודעות":"אין טלפון"}</span>`;
     return `<div class="lost-item${sent?" sent":""}"><div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">${w} שבועות</span><span class="num">אחרונה ${fmt(parse(c.lastCut))}</span>${wa}<button type="button" class="btn ghost sm" data-arch="${esc(c.id)}" title="העבר ללקוחות ישנים">לישנים</button></div></div>`;
   }).join("") : `<div class="empty">אין לקוחות אבודים כרגע.</div>`;
   HS.lost = lost.length; HS.remind = remind.length;
@@ -1055,7 +1058,7 @@ function renderWeekFocus(){
 function monthVisits(){ const k = iso(T).slice(0,7); return visits.filter(v=>v.date && v.date.startsWith(k)).length; }
 function tileData(){
   const fcTot = lastWeeks.reduce((a,w)=>a+w.days.reduce((x,d)=>x+d.length,0),0);
-  const oldN = ALL.filter(c=>c.archived).length;
+  const oldN = ALL.filter(c=>c.archived && c.id!==CASUAL_ID).length;
   return {
     sat:{t:"השבוע", n:Number($("heroN").textContent)||0, s:HS.remind+" מקבלים הודעה במוצ״ש", el:"hv-sat"},
     late:{t:"באיחור", n:HS.late, s:HS.late?`הכי ותיק −${HS.lateTop} ימים`:"כולם בזמן", red:HS.late>0, el:"hv-late"},
@@ -1069,7 +1072,7 @@ function renderTiles(){
   const D = tileData();
   $("copyHero").textContent = HS.remind ? "העתק "+HS.remind+" הודעות" : "אין הודעות השבוע"; $("copyHero").disabled = !HS.remind;
   $("tiles").innerHTML = ["late","lost","old"].map(k=>[k,D[k]]).map(([k,d])=>`<button type="button" class="tile metal${d.red?" red":""}${k===openPanelKey?" lift":""}" data-panel="${k}"><b>${esc(d.t)}</b><span class="k">${d.n}</span><small>${esc(d.s)}</small></button>`).join("");
-  const old = ALL.filter(c=>c.archived).sort((a,b)=>(b.lastCut||"").localeCompare(a.lastCut||""));
+  const old = ALL.filter(c=>c.archived && c.id!==CASUAL_ID).sort((a,b)=>(b.lastCut||"").localeCompare(a.lastCut||""));
   $("oldList").innerHTML = old.length ? old.map(c=>`<div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}</span><span class="num">${c.lastCut?"אחרונה "+fmt(parse(c.lastCut)):"אין תספורת"}</span>${c.phone?`<span class="num">${esc(c.phone)}</span>`:""}</div>`).join("") : `<div class="empty">עוד אין לקוחות ישנים. מעבירים לכאן מהכרטיס של הלקוח או מרשימת האבודים.</div>`;
   if (openPanelKey){ fillPanelHead(openPanelKey); const nt = $("tiles").querySelector(`[data-panel="${openPanelKey}"]`); if (nt) panelTile = nt; }
 }
@@ -1193,7 +1196,8 @@ $("copyBtn").addEventListener("click", async e=>{
   setTimeout(()=>b.textContent="העתק",2000);
   // copying the list = this week's batch is going out: record who got a message and who is in the comparison group
   try {
-    const list = clients.filter(c=>dueByRhythm(c) && inExperiment(c));
+    if (weekOffset!==0) return; // only the current week's batch is recorded
+    const list = clients.filter(c=>dueByRhythm(c) && inExperiment(c) && (isHold(c) || !noMsg(c)));
     const n = await logReminderBatch(list);
     if (n) { renderHome(); renderStats(); toast("נרשמו "+n+" לקוחות בניסוי"); }
   } catch(err){ toast("הרשימה הועתקה, אבל הרישום בניסוי נכשל. לחץ העתק שוב."); }
@@ -1249,14 +1253,14 @@ function renderClients(){
   const W = lastWeek(), missAll = clients.filter(missedInfo), missChk = missAll.filter(c=>c.missChecked).length;
   const mk0 = iso(T).slice(0,7), firstV = {}; visits.forEach(v=>{ if (v.client && (!firstV[v.client] || v.date<firstV[v.client])) firstV[v.client]=v.date; });
   const newM = clients.filter(c=>firstV[c.id] && firstV[c.id].slice(0,7)===mk0).length;
-  $("clientCount").textContent = clientView==="old" ? oldL.length+" לקוחות ישנים. לא נספרים ברשימות, בתזכורות ובנתונים. ההיסטוריה שלהם נשמרת." : clients.length+" פעילים · "+lateL.length+" מאחרים · "+newM+" חדשים החודש";
-  if (false) $("clientCount").textContent = clientView==="old" ? (ALL.length-clients.length)+" לקוחות ישנים. לא נספרים ברשימות, בתזכורות ובנתונים. ההיסטוריה שלהם נשמרת." : clients.length+" לקוחות פעילים · "+missAll.length+" לא הגיעו (⁦"+fmt(W.start)+"–"+fmt(W.end)+"⁩)"+(missChk?" · "+missChk+" נבדקו":"");
+  $("clientCount").textContent = clientView==="old" ? oldL.length+" לקוחות ישנים. לא נספרים ברשימות ובתזכורות. הביקורים והכסף שלהם נשארים בנתונים." : clients.length+" פעילים · "+lateL.length+" מאחרים · "+newM+" חדשים החודש";
+  if (false) $("clientCount").textContent = clientView==="old" ? (ALL.length-clients.length)+" לקוחות ישנים. לא נספרים ברשימות ובתזכורות. הביקורים והכסף שלהם נשארים בנתונים." : clients.length+" לקוחות פעילים · "+missAll.length+" לא הגיעו (⁦"+fmt(W.start)+"–"+fmt(W.end)+"⁩)"+(missChk?" · "+missChk+" נבדקו":"");
   $("f-count").textContent = filterActive() ? `מוצגים ${all.length} מתוך ${base.length}` : "";
   $("clist").innerHTML = all.length ? all.map(c=>{
     const nd = nextDue(c), mi = missedInfo(c);
     const star = lateMark(c);
     const ld = lateBy(c), since = c.lastCut ? Math.floor((T-parse(c.lastCut))/DAY) : null;
-    const life = visits.reduce((a,v)=>v.client===c.id ? a+(v.paid!=null?Number(v.paid)||0:(v.price!=null?Number(v.price)||0:0)) : a, 0) + sales.reduce((a,x)=>x.client===c.id?a+(Number(x.price)||0):a,0);
+    const life = visits.reduce((a,v)=>v.client===c.id ? a+visitPaid(v) : a, 0) + sales.reduce((a,x)=>x.client===c.id?a+(Number(x.price)||0):a,0);
     const badge = c.archived ? '<span class="cb mute">ישן</span>' : ld>=1 ? `<span class="cb w">באיחור ${ld}</span>` : nd && (nd-T)/DAY<7 ? `<span class="cb s">${DFULL[new Date(nd).getUTCDay()]}</span>` : c.lastCut ? '<span class="cb o">בזמן</span>' : '<span class="cb mute">חדש</span>';
     return `<div class="crow" data-open="${esc(c.id)}" tabindex="0" role="button">${avatar(c)}
       <span class="cn">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}${absBadges(c.id)}</span>
@@ -1313,7 +1317,7 @@ const PAY_OPTS = ["מזומן","אשראי","ביט","פייבוקס","העבר�
 function payMoney(id){
   const vs = visits.filter(v=>v.client===id), ps = sales.filter(x=>x.client===id);
   return { tips: vs.reduce((a,v)=>a+(Number(v.tip)||0),0), tipN: vs.filter(v=>Number(v.tip)>0).length,
-           paid: vs.reduce((a,v)=>a+(v.paid!=null?Number(v.paid):(v.price!=null?Number(v.price):0)),0),
+           paid: vs.reduce((a,v)=>a+visitPaid(v),0),
            prod: ps.reduce((a,x)=>a+(Number(x.price)||0),0), n: vs.length, pn: ps.length };
 }
 function payTabHtml(c){
@@ -1533,10 +1537,11 @@ $("sheet").addEventListener("click", async e=>{
     if (tip>0) doc.tip = tip; if (pay) doc.pay = pay;
     t.disabled = true;
     try {
-      await DB.collection("visits").doc(dt+"_"+c.id).set(doc);
+      const vid = visitId(dt, c.id);
+      await DB.collection("visits").doc(vid).set(doc);
       if (!c.lastCut || dt >= c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut = dt; }
-      if (c.archived){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
-      visits = visits.filter(v=>v.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]);
+      if (c.archived && c.id!==CASUAL_ID){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
+      visits = visits.concat([{id:vid, ...doc}]);
       renderAll(); closeSheet(); toast("נרשם: "+c.name+(paid!=null?" · "+money(paid):""));
     } catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
     return;
@@ -1549,12 +1554,15 @@ $("sheet").addEventListener("click", async e=>{
     const patch = { name, phone: r.value || null, soldier: $("soldier-input").checked, weeks: w ? Number(w) : null, notes: $("notes-input").value.trim() || null, price: pv==="" ? null : Number(pv) };
     if (missedInfo(c)){ patch.missChecked = $("miss-checked").checked; patch.missNote = $("miss-note").value.trim() || null; patch.lateCheckedFor = patch.missChecked && dueDate(c)!=null ? iso(dueDate(c)) : null; }
     else if ($("late-checked")){ patch.lateCheckedFor = $("late-checked").checked ? iso(dueDate(c)) : null; }
-    const dateChanged = dt && dt !== c.lastCut;
-    if (dt) patch.lastCut = dt;
+    const hasVisit = dt && visits.some(v=>v.client===c.id && v.date===dt);
+    const newest = visits.filter(v=>v.client===c.id).map(v=>v.date).sort().pop() || null;
+    const dateChanged = dt && dt !== c.lastCut && !hasVisit;
+    if (dt) patch.lastCut = (newest && newest > dt) ? newest : dt;
+    if (dt && newest && newest > dt) toast("יש ביקור מאוחר יותר ("+fmt(parse(newest))+"), אז הוא נשאר התספורת האחרונה.");
     t.disabled = true;
     try {
       await DB.collection("clients").doc(c.id).update(patch);
-      if (dateChanged){ await DB.collection("visits").doc(dt+"_"+c.id).set({client:c.id, date:dt}); visits = visits.concat([{id:dt+"_"+c.id, client:c.id, date:dt}]); }
+      if (dateChanged){ const svc = svcById(S.defaultServiceId), pr = priceFor({...c, ...patch}, svc, dt), vid = visitId(dt, c.id); const vd = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null}; await DB.collection("visits").doc(vid).set(vd); visits = visits.concat([{id:vid, ...vd}]); }
       Object.assign(c, patch); renderAll(); closeSheet(); toast("נשמר: "+name);
     } catch(err){ toast("השמירה נכשלה. נסה שוב."); t.disabled=false; }
     return;
@@ -1583,8 +1591,8 @@ function visitValue(v){
   const p = c ? priceFor(c, v.serviceId ? svcById(v.serviceId) : null, v.date) : null;
   return p!=null ? {val:p, est:true} : {val:null, est:false};
 }
-function monthStats(k){
-  const vs = visits.filter(v=>v.date && monthKey(v.date)===k);
+function monthStats(k, upTo){
+  const vs = visits.filter(v=>v.date && monthKey(v.date)===k && (!upTo || Number(v.date.slice(8,10))<=upTo));
   // a walk-in ("לקוח מזדמן") has no card of his own: every walk-in visit counts as a separate person
   const who = new Set(vs.map(v=>v.client===CASUAL_ID ? v.id : v.client));
   const cas = vs.filter(v=>v.client===CASUAL_ID).length;
@@ -1670,7 +1678,8 @@ function renderStats(){
   const cur = iso(T).slice(0,7);
   if (!statMonth) statMonth = cur;
   $("mLabel").textContent = mLabel(statMonth);
-  const st = monthStats(statMonth), pv = monthStats(shiftMonth(statMonth,-1));
+  const upTo = statMonth===cur ? Number(iso(T).slice(8,10)) : 0;   // current month: compare with the same days of last month
+  const st = monthStats(statMonth), pv = monthStats(shiftMonth(statMonth,-1), upTo);
   const first = visits.map(v=>v.date).filter(Boolean).sort()[0];
   $("statSub").textContent = first ? "ביקורים רשומים מ-"+fmt(parse(first))+"."+" חודשים קודמים לא מכוסים." : "עדיין אין ביקורים רשומים.";
   const hasPrices = S.services.some(s=>s.price!=null) || clients.some(c=>c.price!=null);
@@ -1678,10 +1687,10 @@ function renderStats(){
   hint.hidden = hasPrices;
   if (!hasPrices) hint.textContent = "לא הוגדר מחיר. הגדר מחיר לשירות בהגדרות, ואז ההכנסות יחושבו אוטומטית.";
   const delta = (a,b)=> b ? ((a-b)/b*100) : null;
-  const dBadge = (a,b)=>{ const d=delta(a,b); if (d==null) return ""; const up=d>=0; return `<span class="d ${up?"up":"down"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}% מהחודש הקודם</span>`; };
-  const avg = st.visits-st.unk>0 && st.rev ? st.rev/(st.visits-st.unk) : 0;
-  const salesOf = k => sales.filter(x=>x.date && monthKey(x.date)===k).reduce((a,x)=>a+(Number(x.price)||0),0);
-  const sm = salesOf(statMonth), psm = salesOf(shiftMonth(statMonth,-1));
+  const dBadge = (a,b)=>{ const d=delta(a,b); if (d==null) return ""; const up=d>=0; return `<span class="d ${up?"up":"down"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}% מהחודש הקודם${statMonth===iso(T).slice(0,7)?" עד אותו תאריך":""}</span>`; };
+  const avg = st.visits-st.unk>0 && st.rev ? (st.rev - st.vs.reduce((a,v)=>a+(Number(v.tip)||0),0))/(st.visits-st.unk) : 0;
+  const salesOf = (k,u) => sales.filter(x=>x.date && monthKey(x.date)===k && (!u || Number(x.date.slice(8,10))<=u)).reduce((a,x)=>a+(Number(x.price)||0),0);
+  const sm = salesOf(statMonth), psm = salesOf(shiftMonth(statMonth,-1), upTo);
   const tipsOf = vs => vs.reduce((a,v)=>a+(Number(v.tip)||0),0);
   const tm = tipsOf(st.vs), ptm = tipsOf(pv.vs);
   const tipBy = {}; st.vs.forEach(v=>{ if (Number(v.tip)>0 && v.client!==CASUAL_ID) tipBy[v.client]=(tipBy[v.client]||0)+Number(v.tip); });
@@ -1720,7 +1729,7 @@ function renderStats(){
   $("barChart").innerHTML = barChart(keys, statMonth);
   const base = {regular:0,soldier:0,special:0}; clients.forEach(c=>base[ctype(c)]++);
   $("donutBase").innerHTML = donut(Object.keys(base).map(k=>({label:TYPE_LABEL[k], value:base[k]})));
-  const bySvc = {}; st.vs.forEach(v=>{ const n=v.serviceName||"לא צוין"; bySvc[n]=(bySvc[n]||0)+1; });
+  const bySvc = {}; st.vs.forEach(v=>{ const n=v.serviceName||(svcById(v.serviceId||S.defaultServiceId)||{}).name||"תספורת"; bySvc[n]=(bySvc[n]||0)+1; });
   $("donutSvc").innerHTML = donut(Object.keys(bySvc).map(k=>({label:k, value:bySvc[k]})));
   const notes = [];
   if (st.est) notes.push(st.est+" ביקורים בלי מחיר רשום חושבו לפי ברירת המחדל");
@@ -1730,8 +1739,7 @@ function renderStats(){
 function renderStatSum(mk, st, pv, sm, psm, tm, ex, hasPrices){
   const box = $("stSum"); if (!box) return;
   const rev = st.rev + sm, prevRev = pv.rev + psm, net = rev - ex.total;
-  const pex = expenseStats(shiftMonth(mk,-1)), pnet = prevRev - pex.total;
-  const d = pnet ? (net-pnet)/Math.abs(pnet)*100 : null, up = d!=null && d>=0;
+  const d = prevRev ? (rev-prevRev)/prevRev*100 : null, up = d!=null && d>=0;
   const dim = new Date(Date.UTC(Number(mk.slice(0,4)), Number(mk.slice(5,7)), 0)).getUTCDate();
   const isCur = mk===iso(T).slice(0,7), last = isCur ? Number(iso(T).slice(8,10)) : dim;
   const per = Array(last).fill(0); st.vs.forEach(v=>{ const k=Number(String(v.date).slice(8,10)); if (k>=1 && k<=last) per[k-1]+=visitPaid(v); });
@@ -1746,10 +1754,10 @@ function renderStatSum(mk, st, pv, sm, psm, tm, ex, hasPrices){
   const newC = Object.values(firstV).filter(x=>x.slice(0,7)===mk).length;
   const row = (l,v)=>`<div class="ss-r"><span>${l}</span><b class="fig">${v}</b></div>`;
   box.innerHTML = `<div class="ss-card"><div class="ss-l">רווח נקי</div><div class="ss-big fig">${hasPrices?money0(net):"—"}</div>
-    <div class="ss-d">${d!=null?`<span class="um-pill ${up?"up":"down"} fig">${up?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</span>`:""}<span class="um-dm">הכנסות ${money0(rev)} · הוצאות ${money0(ex.total)}</span></div>
+    <div class="ss-d">${d!=null?`<span class="um-pill ${up?"up":"down"} fig">${up?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</span>`:""}<span class="um-dm">הכנסות ${money0(rev)}${d!=null?" ("+(mk===iso(T).slice(0,7)?"מול אותו תאריך בחודש שעבר":"מול החודש הקודם")+")":""} · הוצאות ${money0(ex.total)}</span></div>
     <div class="ss-bars">${bars}</div><div class="ss-axis">${ticks.map(t=>`<span>${t}</span>`).join("")}</div></div>
     ${ptot?`<div class="ss-h">איך שילמו</div><div class="ss-card"><div class="ss-split">${pk.map(k=>`<i style="flex:${pays[k]};background:${PC[k]}"></i>`).join("")}</div><div class="ss-leg">${pk.map(k=>`<span><i style="background:${PC[k]}"></i>${k} ${Math.round(pays[k]/ptot*100)}%</span>`).join("")}</div></div>`:""}
-    <div class="ss-h">החודש במספרים</div><div class="ss-card ss-list">${row("תספורות", st.visits)}${row("לקוחות שהגיעו", st.clients)}${row("לקוחות חדשים", newC)}${row("ממוצע לביקור", st.visits-st.unk>0&&st.rev?money0(st.rev/(st.visits-st.unk)):"—")}${row("טיפים", money0(tm))}${sm?row("מוצרים", money0(sm)):""}${row("הוצאות", ex.total?"−"+money0(ex.total):money0(0))}</div>`;
+    <div class="ss-h">החודש במספרים</div><div class="ss-card ss-list">${row("תספורות", st.visits)}${row("לקוחות שהגיעו", st.clients)}${row("לקוחות חדשים", newC)}${row("ממוצע לביקור, בלי טיפ", st.visits-st.unk>0&&st.rev?money0((st.rev-tm)/(st.visits-st.unk)):"—")}${row("טיפים", money0(tm))}${sm?row("מוצרים", money0(sm)):""}${row("הוצאות", ex.total?"−"+money0(ex.total):money0(0))}</div>`;
 }
 $("statSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-st]"); if(!b) return; document.querySelectorAll("#statSeg button").forEach(x=>x.classList.toggle("on",x===b)); $("st-money").hidden = b.dataset.st!=="money"; $("st-people").hidden = b.dataset.st!=="people"; syncInds(); });
 $("modeSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; statMode=b.dataset.mode; try{ localStorage.setItem("statMode",statMode); }catch(err){} renderStats(); });
@@ -1870,6 +1878,20 @@ function readServicesFromDom(){
     ...(()=>{ const o = SAVED_SVCS.find(x=>x.id===r.dataset.svc); return o && o.history ? {history:o.history} : {}; })()}));
 }
 $("prefsBox").addEventListener("input", e=>{ if (e.target.closest("#join-card")) return; prefsDirty = true; $("p-state").textContent = "יש שינויים שלא נשמרו"; });
+// keep unsaved edits when the list of services/expenses is re-drawn
+let _pFrom = null;
+$("prefsBox").addEventListener("click", e=>{
+  if (!e.target.closest("#svc-add,#fexp-add,[data-del-svc],[data-del-fexp]")) return;
+  const v = id => { const el=$(id); return el ? el.value : null; };
+  _pFrom = v("p-from");
+  const o = {};
+  if (v("p-defsvc")!=null) o.defaultServiceId = v("p-defsvc");
+  if (v("p-weeks")!=null) o.defaultWeeks = v("p-weeks") ? Number(v("p-weeks")) : null;
+  if (v("p-lost")) o.lostWeeks = Number(v("p-lost"));
+  if (v("p-slost")) o.soldierLostWeeks = Number(v("p-slost"));
+  if (v("p-msg")!=null) o.lostMsg = v("p-msg");
+  S = {...S, ...o};
+}, true);
 $("prefsBox").addEventListener("click", async e=>{
   const dfe = e.target.closest("[data-del-fexp]");
   if (dfe){ const list = readExpensesFromDom().filter(x=>x.id!==dfe.dataset.delFexp); S = {...S, services:readServicesFromDom(), expenses:list}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
@@ -1895,6 +1917,8 @@ $("prefsBox").addEventListener("click", async e=>{
       lostWeeks: Math.max(1, Number($("p-lost").value)||5), soldierLostWeeks: Math.max(1, Number($("p-slost").value)||3),
       lostMsg: $("p-msg").value.trim() || LOST_DEFAULT };
     e.target.disabled = true;
+    const keep = {...S}; ["services","expenses","defaultServiceId","defaultWeeks","lostWeeks","soldierLostWeeks","lostMsg"].forEach(k=>delete keep[k]);
+    Object.assign(next, Object.fromEntries(Object.entries(keep).filter(([k,v])=>v!==undefined && typeof v!=="function")), {...next});
     try { await DB.collection("settings").doc("main").set(next); S = {...defaultSettings(), ...next}; SAVED_SVCS = S.services; prefsDirty=false; $("p-state").textContent=""; renderAll(); toast("ההגדרות נשמרו"); }
     catch(err){ toast("השמירה נכשלה. נסה שוב."); }
     e.target.disabled = false;
@@ -1911,13 +1935,13 @@ function renderU(){
   const lateL = clients.filter(c=>lateBy(c)>=1 && !lateChecked(c)).sort((a,b)=>lateBy(b)-lateBy(a));
   const dueAll = clients.filter(dueByRhythm), expAll = dueAll.filter(inExperiment);
   const hold = new Set(expAll.filter(isHold).map(c=>c.id));
-  $("uRemind").textContent = expAll.length - hold.size;
+  $("uRemind").textContent = expAll.filter(c=>!hold.has(c.id) && !noMsg(c)).length;
   $("uLate").textContent = lateL.length;
   $("uMonth").textContent = monthVisits();
   $("uSegLate").textContent = lateL.length || "";
   $("uBellN").textContent = lateL.length; $("uBellN").hidden = !lateL.length;
   $("uLost").textContent = clients.filter(isLost).length;
-  $("uOld").textContent = ALL.filter(c=>c.archived).length;
+  $("uOld").textContent = ALL.filter(c=>c.archived && c.id!==CASUAL_ID).length;
   document.querySelectorAll("#uSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===uView));
   let html = "";
   if (uView==="late"){
@@ -1935,8 +1959,9 @@ function renderU(){
 }
 const _rh = renderHome; renderHome = function(){ _rh(); renderU(); renderMoney(); };
 // ---------- business header: money this month, trend, KPIs, money waiting in late clients
-const visitPaid = v => v.paid!=null ? Number(v.paid)||0 : (v.price!=null ? Number(v.price)||0 : 0);
-const money0 = n => "₪" + Math.round(n).toLocaleString("en-US");
+// one rule for money on every screen: paid (incl. tip) if recorded, else the price, else the regular price on that date
+const visitPaid = v => { const r = visitValue(v); return r.val!=null ? Number(r.val)||0 : 0; };
+const money0 = n => (n<0?"−":"") + "₪" + Math.abs(Math.round(n)).toLocaleString("en-US");
 function renderMoney(){
   const box = $("uMoney"); if (!box) return;
   const today = iso(T), mk = today.slice(0,7), day = Number(today.slice(8,10));
@@ -1956,26 +1981,30 @@ function renderMoney(){
   const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
   const area = pts.length>1 ? line+` L${pts[pts.length-1][0].toFixed(1)} ${H} L${W} ${H}Z` : "";
   // KPIs
-  const cuts = vm.filter(v=>v.serviceId==="cut" || !v.serviceId).length;
-  const paidVisits = vm.filter(v=>visitPaid(v)>0);
+  const cuts = vm.length;
+  const paidVisits = vm.filter(v=>visitValue(v).val!=null);
   const avg = paidVisits.length ? paidVisits.reduce((a,v)=>a+visitPaid(v)-(Number(v.tip)||0),0)/paidVisits.length : 0;
   const byC = {}; visits.forEach(v=>{ if (v.client && v.client!==CASUAL_ID) (byC[v.client]=byC[v.client]||[]).push(v.date); });
   let onT=0, tot=0;
   vm.forEach(v=>{ const c=ALL.find(x=>x.id===v.client); if(!c||!c.weeks) return; const ds=(byC[v.client]||[]).filter(d=>d<v.date).sort(); if(!ds.length) return; tot++; if ((parse(v.date)-parse(ds[ds.length-1]))/DAY <= c.weeks*7+7) onT++; });
   // money waiting in late clients
-  const late = clients.filter(c=>lateBy(c)>=1 && !c.archived);
+  const late = clients.filter(c=>lateBy(c)>=1 && !c.archived && !isLost(c) && !lateChecked(c));
   const lastPay = id => { const vs = visits.filter(v=>v.client===id && visitPaid(v)>0).sort((a,b)=>b.date.localeCompare(a.date)); return vs.length ? visitPaid(vs[0])-(Number(vs[0].tip)||0) : 0; };
-  const waiting = late.reduce((a,c)=>a+(lastPay(c.id)||avg||0),0);
+  const waiting = late.reduce((a,c)=>{ const p = priceFor(c, null, iso(T)); return a + (p!=null ? Number(p) : (lastPay(c.id)||avg||0)); },0);
   const up = delta!=null && delta>=0;
   box.innerHTML = `
     <div class="um-l">הכנסות ב${MONTHS[Number(mk.slice(5,7))-1]}</div>
     <div class="um-big fig">${money0(rev)}</div>
     <div class="um-d">${delta==null ? `<span class="um-dm">אין נתונים מ${MONTHS[Number(pk.slice(5,7))-1]} להשוואה</span>` : `<span class="um-pill ${up?"up":"down"} fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up?"M7 17 17 7M9 7h8v8":"M7 7l10 10M17 9v8H9"}"/></svg>${Math.abs(delta).toFixed(1)}%</span><span class="um-dm">מול ${MONTHS[Number(pk.slice(5,7))-1]}, עד אותו תאריך (${money0(prev)})</span>`}</div>
     <svg class="um-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="umg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBEA" stop-opacity=".45"/><stop offset="1" stop-color="#8CCBEA" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#umg)"/><path d="${line}" fill="none" stroke="#5FAED6" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:""}</svg>
-    <div class="um-k"><div><b class="fig">${cuts}</b><span>תספורות</span></div><div><b class="fig">${money0(avg)}</b><span>ממוצע לביקור</span></div><div><b class="fig">${tot?Math.round(onT/tot*100)+"%":"—"}</b><span>חזרו בזמן</span></div></div>
+    <div class="um-k"><div><b class="fig">${cuts}</b><span>ביקורים</span></div><div><b class="fig">${money0(avg)}</b><span>ממוצע לביקור</span></div><div><b class="fig">${tot?Math.round(onT/tot*100)+"%":"—"}</b><span>חזרו בזמן</span></div></div>
     ${late.length ? `<div class="um-wait"><div><span>כסף שמחכה בלקוחות שמאחרים</span><b class="fig">${money0(waiting)}</b> <em>${late.length} לקוחות</em></div><button type="button" class="um-go" id="umGo">החזר אותם</button></div>` : ""}`;
 }
 document.addEventListener("click", e=>{ if (e.target.id==="umGo"){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
+// ---------- new day while the app stays open: reload so every date is today's (not while a sheet is open)
+function dayCheck(){ if (today()!==T && $("backdrop").hidden && !prefsDirty) location.reload(); }
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") dayCheck(); });
+setInterval(dayCheck, 60000);
 // ---------- day / night
 function setUI(m){ document.documentElement.dataset.ui = m; try{ localStorage.setItem("usual-ui", m); }catch(e){}
   const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", m==="day" ? "#F4F6F7" : "#0F0B09");
@@ -1989,7 +2018,7 @@ document.querySelector(".u-more").addEventListener("click", e=>{ const b=e.targe
 const REMIND_DEFAULT = "הודעה אוטומטית. מה איתך? שבוע טוב 🙏🏽 אני פותח את התורים לשבוע, מתי לשים אותך?";
 function openQuick(id){
   const c = ALL.find(x=>x.id===id); if(!c) return;
-  const today = iso(Date.now()), done = visits.some(v=>v.client===c.id && v.date===today);
+  const today = todayISO(), done = visits.some(v=>v.client===c.id && v.date===today);
   const wa = c.phone ? `<a class="u-btn s" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(S.remindMsg||REMIND_DEFAULT)}" target="_blank" rel="noopener">שלח הודעה</a>` : `<span class="u-btn s" style="opacity:.5">אין טלפון</span>`;
   openSheet(`<div class="u-q"><h3>${esc(c.name)}</h3><p>${wk(c)}${c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):""}${c.phone?" · "+esc(c.phone):""}</p>
     <div class="u-two"><button type="button" class="u-btn p" data-qa="cut" data-id="${esc(c.id)}" ${done?"disabled":""}>${done?"נרשם היום":"הסתפר היום"}</button>${wa}</div>
@@ -2008,14 +2037,16 @@ $("sheet").addEventListener("click", async e=>{
     return;
   }
   if (b.dataset.qa==="cut"){
-    const dt = iso(Date.now()); b.disabled = true;
+    const dt = todayISO(); b.disabled = true;
     try{
-      const doc = {client:c.id, date:dt};
-      await DB.collection("visits").doc(dt+"_"+c.id).set(doc);
+      const svc = svcById(S.defaultServiceId), pr = priceFor(c, svc, dt);
+      const doc = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null, paid:pr!=null?pr:null};
+      const vid = visitId(dt, c.id);
+      await DB.collection("visits").doc(vid).set(doc);
       if (!c.lastCut || dt>=c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut=dt; }
       if (c.archived){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived=false; }
-      visits = visits.filter(v=>v.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]);
-      renderAll(); closeSheet(); toast("נרשם: "+c.name);
+      visits = visits.concat([{id:vid, ...doc}]);
+      renderAll(); closeSheet(); toast("נרשם: "+c.name+(pr!=null?" · "+money(pr):""));
     }catch(err){ toast("הרישום נכשל. נסה שוב."); b.disabled=false; }
   }
 });
@@ -2111,7 +2142,7 @@ function renderJoin(){
   $("j-n").textContent = JOIN.rows.length;
   $("j-list").innerHTML = JOIN.rows.length ? JOIN.rows.map(r=>`<div class="row" style="padding-inline:0;flex-wrap:wrap"><span class="name">${esc(r.full_name)}</span><span class="num">${esc(fmt(new Date(r.created_at).getTime()))}</span><span class="pill ${r.consent_msgs?"p-ok":"p-warn"}">${r.consent_msgs?"אישר הודעות":"בלי הודעות"}</span><span class="meta" style="flex-basis:100%">תנאים ${esc(r.terms_version)} · ${esc(new Date(r.created_at).toLocaleString("he-IL"))}</span></div>`).join("") : '<div class="empty" style="padding-inline:0">עוד אין הרשמות.</div>';
 }
-{ const _rp = renderPrefs; renderPrefs = function(){ _rp(); renderJoin(); prefIndex(); }; }
+{ const _rp = renderPrefs; renderPrefs = function(){ _rp(); if (_pFrom && $("p-from")){ $("p-from").value = _pFrom; _pFrom = null; } renderJoin(); prefIndex(); }; }
 let joinBusy = false;
 async function pullSignups(){
   const sb = JSB(); if (!sb || !DB || joinBusy) return; joinBusy = true;
@@ -3182,7 +3213,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v14";
+const APP_VERSION = "usual-v15";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3370,6 +3401,9 @@ html[data-ui="night"] .ch-a.p{background:#8CCBEA;border-color:#8CCBEA;color:#0F0
 #clist .crow .cs{grid-area:cs;min-width:0}
 #clist .crow .cv{grid-area:cv}
 #clist .crow .cols,#clist .crow .cx{display:none!important}
+
+input[type=date]{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.fields > *,.fgrid > *,.exp-form > *{min-width:0}
 </style>
 
 </body>
