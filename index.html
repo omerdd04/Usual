@@ -2526,6 +2526,19 @@ document.addEventListener("click", async e=>{
   const {id:_s, ...st} = S;
   const data = JSON.stringify({ _meta:{app:"usual", exportedAt:new Date().toISOString()}, clients:strip(ALL), visits:strip(visits), messages:strip(messages), absences:strip(absences), expenses:strip(expenses), sales:strip(sales), settings:[{id:"main", ...st}] });
   const filename = "usual-backup-"+iso(T)+".json";
+  // also readable tables for Excel (UTF-8 with BOM so Hebrew opens right), shared together on a phone
+  const csv = rows => "\ufeff" + rows.map(r=>r.map(v=>{ const t = v==null ? "" : String(v); return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; }).join(",")).join("\r\n");
+  const cname = id => { const c = ALL.find(x=>x.id===id); return c ? c.name : (id===CASUAL_ID ? "לקוח מזדמן" : id); };
+  const cphone = id => { const c = ALL.find(x=>x.id===id); return c && c.phone ? c.phone : ""; };
+  const visitsCsv = csv([["תאריך","לקוח","טלפון","שירות","מחיר","שולם","טיפ","אמצעי תשלום","הערה"]].concat(
+    visits.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(v=>[v.date, cname(v.client), cphone(v.client), v.serviceName||"", v.price, v.paid, v.tip||"", v.pay||"", v.note||""])));
+  const clientsCsv = csv([["שם","טלפון","כל כמה שבועות","תספורת אחרונה","חייל","בארכיון","אישר הודעות","הערות"]].concat(
+    ALL.filter(c=>c.id!==CASUAL_ID).map(c=>[c.name, c.phone||"", c.weeks||"", c.lastCut||"", c.soldier?"כן":"", c.archived?"כן":"", c.consent?(c.consent.msgs?"כן":"לא"):"", c.notes||""])));
+  const salesCsv = csv([["תאריך","לקוח","מוצר","מחיר","אמצעי תשלום"]].concat(sales.map(x=>[x.date, cname(x.client), x.name, x.price, x.pay||""])));
+  try {
+    const files = [new File([data], filename, {type:"application/json"}), new File([visitsCsv], "usual-visits-"+iso(T)+".csv", {type:"text/csv"}), new File([clientsCsv], "usual-clients-"+iso(T)+".csv", {type:"text/csv"})].concat(sales.length ? [new File([salesCsv], "usual-products-"+iso(T)+".csv", {type:"text/csv"})] : []);
+    if (!window.claude && navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:"גיבוי Usual"}); toast("הגיבוי מוכן לשמירה"); return; }
+  } catch(err){ if (err && err.name==="AbortError") return; }
   let dl = null; try { dl = window.claude ? await window.claude.use("downloads") : null; } catch(err){}
   if (dl){ try { await dl.save({filename, data}); toast("הגיבוי נשמר"); } catch(err){ if (err && err.code!=="declined") toast("השמירה לא הצליחה כאן. נסה מהמחשב."); } return; }
   try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); toast("הגיבוי נשמר"); } catch(err){ toast("השמירה לא הצליחה."); }
@@ -3046,7 +3059,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v11";
+const APP_VERSION = "usual-v12";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
