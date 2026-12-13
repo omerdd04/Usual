@@ -1270,14 +1270,16 @@ function renderClients(){
       <span class="cx">${star}</span></div>`;
   }).join("") : `<div class="empty">${clientView==="old" ? "אין לקוחות ישנים. מעבירים לקוח לכאן מהכרטיס שלו או מרשימת האבודים." : clients.length ? "אין לקוחות שמתאימים לסינון." : "אין לקוחות עדיין. לחץ על הכפתור + כדי להוסיף."}</div>`;
 }
-$("clientSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-cv]"); if(!b) return; clientView=b.dataset.cv; renderClients(); });
+$("clientSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-cv]"); if(!b || b.dataset.cv===clientView) return; clientView=b.dataset.cv; clistFade = true; renderClients(); });
 $("clist").addEventListener("click", e=>{ const r=e.target.closest("[data-open]"); if (r) openEdit(r.dataset.open); });
 $("clist").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ const r=e.target.closest("[data-open]"); if (r){ e.preventDefault(); openEdit(r.dataset.open); } } });
 
 // ---------- SHEET
-function openSheet(html){ $("sheet").innerHTML = '<div class="grab"></div>'+html; $("backdrop").hidden=false; $("sheet").scrollTop=0; document.body.style.overflow="hidden"; }
+const SHX = '<button type="button" class="sh-x" data-act="close" aria-label="סגור"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button>';
+function openSheet(html){ $("sheet").innerHTML = '<div class="grab"></div>'+(/data-act="close"/.test(html) ? "" : SHX)+html; $("backdrop").hidden=false; $("sheet").scrollTop=0; document.body.style.overflow="hidden"; }
 function closeSheet(){ $("backdrop").hidden=true; $("sheet").innerHTML=""; editingId=null; armedDelete=false; document.body.style.overflow=""; }
 $("backdrop").addEventListener("click", e=>{ if (e.target===$("backdrop")) closeSheet(); });
+$("sheet").addEventListener("click", e=>{ if (e.target.closest('[data-act="close"]')) { e.stopPropagation(); closeSheet(); } }, true);
 document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("backdrop").hidden) closeSheet(); });
 const WEEK_OPTS = sel => ['<option value="">לא ידוע</option>'].concat([1,2,3,4,5,6,8].map(w=>`<option value="${w}" ${Number(sel)===w?"selected":""}>${w===1?"כל שבוע":"כל "+w+" שבועות"}</option>`)).join("");
 const svcOpts = sel => S.services.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?"selected":""}>${esc(s.name)}</option>`).join("");
@@ -1753,11 +1755,11 @@ function renderStatSum(mk, st, pv, sm, psm, tm, ex, hasPrices){
   const firstV = {}; visits.forEach(v=>{ if (v.client && v.client!==CASUAL_ID && (!firstV[v.client] || v.date<firstV[v.client])) firstV[v.client]=v.date; });
   const newC = Object.values(firstV).filter(x=>x.slice(0,7)===mk).length;
   const row = (l,v)=>`<div class="ss-r"><span>${l}</span><b class="fig">${v}</b></div>`;
-  box.innerHTML = `<div class="ss-card"><div class="ss-l">רווח נקי</div><div class="ss-big fig">${hasPrices?money0(net):"—"}</div>
-    <div class="ss-d">${d!=null?`<span class="um-pill ${up?"up":"down"} fig">${up?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</span>`:""}<span class="um-dm">הכנסות ${money0(rev)}${d!=null?" ("+(mk===iso(T).slice(0,7)?"מול אותו תאריך בחודש שעבר":"מול החודש הקודם")+")":""} · הוצאות ${money0(ex.total)}</span></div>
+  box.innerHTML = `<div class="ss-card"><div class="ss-l">הכנסות ב${MONTHS[Number(mk.slice(5,7))-1]}</div><div class="ss-big fig">${hasPrices?money0(rev):"—"}</div>
+    <div class="ss-d">${d!=null?`<span class="um-pill ${up?"up":"down"} fig">${up?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</span>`:""}<span class="um-dm">${d!=null?(mk===iso(T).slice(0,7)?"מול "+MONTHS[Number(shiftMonth(mk,-1).slice(5,7))-1]+", עד אותו תאריך":"מול "+MONTHS[Number(shiftMonth(mk,-1).slice(5,7))-1])+" ("+money0(prevRev)+")":""}</span></div>
     <div class="ss-bars">${bars}</div><div class="ss-axis">${ticks.map(t=>`<span>${t}</span>`).join("")}</div></div>
     ${ptot?`<div class="ss-h">איך שילמו</div><div class="ss-card"><div class="ss-split">${pk.map(k=>`<i style="flex:${pays[k]};background:${PC[k]}"></i>`).join("")}</div><div class="ss-leg">${pk.map(k=>`<span><i style="background:${PC[k]}"></i>${k} ${Math.round(pays[k]/ptot*100)}%</span>`).join("")}</div></div>`:""}
-    <div class="ss-h">החודש במספרים</div><div class="ss-card ss-list">${row("תספורות", st.visits)}${row("לקוחות שהגיעו", st.clients)}${row("לקוחות חדשים", newC)}${row("ממוצע לביקור, בלי טיפ", st.visits-st.unk>0&&st.rev?money0((st.rev-tm)/(st.visits-st.unk)):"—")}${row("טיפים", money0(tm))}${sm?row("מוצרים", money0(sm)):""}${row("הוצאות", ex.total?"−"+money0(ex.total):money0(0))}</div>`;
+    <div class="ss-h">החודש במספרים</div><div class="ss-card ss-list">${row("תספורות", st.visits)}${row("לקוחות שהגיעו", st.clients)}${row("לקוחות חדשים", newC)}${row("ממוצע לביקור, בלי טיפ", st.visits-st.unk>0&&st.rev?money0((st.rev-tm)/(st.visits-st.unk)):"—")}${row("טיפים", money0(tm))}${sm?row("מוצרים", money0(sm)):""}${row("הוצאות", ex.total?"−"+money0(ex.total):money0(0))}${row("רווח נקי, אחרי הוצאות", hasPrices?money0(net):"—")}</div>`;
 }
 $("statSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-st]"); if(!b) return; document.querySelectorAll("#statSeg button").forEach(x=>x.classList.toggle("on",x===b)); $("st-money").hidden = b.dataset.st!=="money"; $("st-people").hidden = b.dataset.st!=="people"; syncInds(); });
 $("modeSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; statMode=b.dataset.mode; try{ localStorage.setItem("statMode",statMode); }catch(err){} renderStats(); });
@@ -2001,6 +2003,33 @@ function renderMoney(){
     ${late.length ? `<div class="um-wait"><div><span>כסף שמחכה בלקוחות שמאחרים</span><b class="fig">${money0(waiting)}</b> <em>${late.length} לקוחות</em></div><button type="button" class="um-go" id="umGo">החזר אותם</button></div>` : ""}`;
 }
 document.addEventListener("click", e=>{ if (e.target.id==="umGo"){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
+// ---------- one-time fix (13.12.2026): every regular cut until 5.12.2026 was 33, not 35
+async function migrCut33(){
+  if (!DB) return;
+  try{
+    const m = await DB.collection("settings").doc("migr").get();
+    if (m && m.exists && m.data() && m.data().cut33) return;
+    const svc = S.services.find(x=>x.id==="cut"); if (!svc) return;
+    const UNTIL = "2026-12-05";
+    let hist = Array.isArray(svc.history) ? svc.history.map(h=>({...h})) : [];
+    if (!hist.some(h=>h.until>=UNTIL)) hist.push({until:UNTIL, price:33, soldierPrice:(hist.slice(-1)[0]||{}).soldierPrice ?? 30});
+    hist = hist.map(h=>h.until<=UNTIL || h.until===UNTIL ? {...h, price:33} : h);
+    const services = S.services.map(x=>x.id==="cut" ? {...x, history:hist} : x);
+    const next = {...S, services}; Object.keys(next).forEach(k=>{ if (typeof next[k]==="function" || next[k]===undefined) delete next[k]; });
+    await DB.collection("settings").doc("main").set(next); S = next; SAVED_SVCS = services;
+    let n = 0;
+    for (const v of visits){
+      if (!v.date || v.date>UNTIL) continue;
+      if (v.serviceId && v.serviceId!=="cut") continue;
+      const up = {};
+      if (Number(v.price)===35) up.price = 33;
+      if (Number(v.paid)===35) up.paid = 33;
+      if (Object.keys(up).length){ await DB.collection("visits").doc(v.id).update(up); Object.assign(v, up); n++; }
+    }
+    await DB.collection("settings").doc("migr").set({cut33: new Date().toISOString(), visitsChanged:n});
+    renderAll(); toast("עודכן: תספורת עד 5.12 = ₪33 ("+n+" ביקורים)");
+  }catch(e){ console.warn("migr33", e); }
+}
 // ---------- new day while the app stays open: reload so every date is today's (not while a sheet is open)
 function dayCheck(){ if (today()!==T && $("backdrop").hidden && !prefsDirty) location.reload(); }
 document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") dayCheck(); });
@@ -2107,7 +2136,9 @@ setTimeout(hideSplash, 6000);
     ALL = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(c=>c.name); syncActive();
     renderAll();
   }, err=>{ $("sub").textContent="לא הצלחתי לטעון את הנתונים. רענן את הדף."; });
-  DB.collection("visits").onSnapshot(snap=>{ visits = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
+  let _vL = false, _sL = false, _mig = false;
+  const tryMig = () => { if (_vL && _sL && !_mig){ _mig = true; setTimeout(migrCut33, 800); } };
+  DB.collection("visits").onSnapshot(snap=>{ visits = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); _vL = true; tryMig(); });
   DB.collection("absences").onSnapshot(snap=>{ absences = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
   DB.collection("sales").onSnapshot(snap=>{ sales = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
   DB.collection("expenses").onSnapshot(snap=>{ expenses = snap.docs.map(d=>({id:d.id, ...d.data()})); renderStats(); });
@@ -2118,7 +2149,7 @@ setTimeout(hideSplash, 6000);
     if (!S.services || !S.services.length) S.services = defaultSettings().services;
     SAVED_SVCS = S.services;
     if (!prefsDirty) renderPrefs();
-    renderAll();
+    renderAll(); _sL = true; tryMig();
   });
 })();
 
@@ -3139,7 +3170,8 @@ function flip(box, attr, before, opts={}){
   });
 }
 const _renderClients = renderClients;
-renderClients = function(){ const box = $("clist"), b = snap(box, "data-open"); _renderClients(); flip(box, "data-open", b, {leave:true}); };
+let clistFade = false;
+renderClients = function(){ _renderClients(); if (clistFade && !REDUCED) $("clist").animate([{opacity:0},{opacity:1}], {duration:180, easing:"ease-out"}); clistFade = false; };
 
 /* ---------- 20 Slide direction (tabs, weeks, home switch) */
 const _showTab = showTab;
@@ -3213,7 +3245,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v15";
+const APP_VERSION = "usual-v16";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3404,6 +3436,14 @@ html[data-ui="night"] .ch-a.p{background:#8CCBEA;border-color:#8CCBEA;color:#0F0
 
 input[type=date]{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 .fields > *,.fgrid > *,.exp-form > *{min-width:0}
+
+/* one calm transition for tabs and lists */
+.tab.on,.tab.on.mo-fwd,.tab.on.mo-back{animation:uFade .18s ease-out}
+@keyframes uFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tab.on,.tab.on.mo-fwd,.tab.on.mo-back{animation:none}}
+.sh-x{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--muted);display:grid;place-items:center;cursor:pointer;z-index:2}
+.sh-x svg{width:18px;height:18px;fill:currentColor}
+#sheet{position:relative}
 </style>
 
 </body>
