@@ -989,7 +989,7 @@ function renderHome(){
     grp("בלי הודעה מסיבה אחרת", "", gOther, why)
   ].join("") : `<div class="empty">אף לקוח רשום לא צריך תזכורת השבוע.</div>`;
   const nWeekly = dueAll.filter(c=>c.weeks===1).length, nNoPhone = dueAll.filter(c=>c.weeks>=2 && !c.phone).length;
-  const remind = expAll.filter(c=>!holdSet.has(c.id));
+  const remind = expAll.filter(c=>!holdSet.has(c.id) && !noMsg(c));
   $("heroN").textContent = dueAll.length;
   $("heroChips").textContent = `${remind.length} מקבלים הודעה · ${holdSet.size} בקבוצת השוואה · ${nWeekly} כל שבוע`+(nNoPhone?` · ${nNoPhone} בלי טלפון`:"");
   $("paste").textContent = remind.map(c=>[c.name,c.phone,c.weeks,c.lastCut].join(",")).join("\n") || "אף לקוח לא צריך תזכורת השבוע.";
@@ -1031,7 +1031,7 @@ function renderHome(){
   $("lostList").innerHTML = lost.length ? lost.map(c=>{
     const w = Math.floor((T-parse(c.lastCut))/DAY/7);
     const sent = lostSentGet(c.id);
-    const wa = c.phone ? `<a class="btn-wa${sent?" done":""}" data-wa="${esc(c.id)}" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(lostText(c))}" target="_blank" rel="noopener">${sent?"נשלח, שלח שוב":"שלח הודעה"}</a>` : `<span class="pill p-miss">אין טלפון</span>`;
+    const wa = c.phone && !noMsg(c) ? `<a class="btn-wa${sent?" done":""}" data-wa="${esc(c.id)}" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(lostText(c))}" target="_blank" rel="noopener">${sent?"נשלח, שלח שוב":"שלח הודעה"}</a>` : `<span class="pill p-miss">אין טלפון</span>`;
     return `<div class="lost-item${sent?" sent":""}"><div class="row" data-open="${esc(c.id)}" style="cursor:pointer"><span class="name">${esc(c.name)}${c.soldier?' <span class="pill p-due">חייל</span>':""}</span><span class="pill p-warn">${w} שבועות</span><span class="num">אחרונה ${fmt(parse(c.lastCut))}</span>${wa}<button type="button" class="btn ghost sm" data-arch="${esc(c.id)}" title="העבר ללקוחות ישנים">לישנים</button></div></div>`;
   }).join("") : `<div class="empty">אין לקוחות אבודים כרגע.</div>`;
   HS.lost = lost.length; HS.remind = remind.length;
@@ -1758,6 +1758,16 @@ function renderPrefs(){
         <label class="f">לקוח אבוד אחרי (שבועות)<input id="p-lost" type="number" min="1" inputmode="numeric" value="${S.lostWeeks}"></label>
         <label class="f">חייל אבוד אחרי (שבועות)<input id="p-slost" type="number" min="1" inputmode="numeric" value="${S.soldierLostWeeks}"></label>
       </div></div>
+    <div class="glass card" id="join-card"><h3>דף הרשמה ללקוחות (NFC)</h3>
+      <p class="note" style="margin:0 0 10px">הקישור הזה נכנס למדבקת ה-NFC. לקוח שנרשם נכנס לבד לרשימת הלקוחות, יחד עם האישורים שלו.</p>
+      <div class="fields">
+        <label class="f">שם העסק בדף<input id="j-name" type="text" maxlength="40" placeholder="OD Studio"></label>
+        <label class="f">טלפון לפניות (פרטיות ונגישות)<input id="j-phone" type="tel" maxlength="16" placeholder="050-0000000"></label>
+      </div>
+      <div id="j-link" class="meta" style="word-break:break-all;margin:8px 0" dir="ltr"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="j-copy">העתק קישור</button><a class="btn ghost sm" id="j-open" target="_blank" rel="noopener" style="text-decoration:none">פתח את הדף</a></div>
+      <details style="margin-top:12px"><summary class="meta">נרשמו דרך הדף (<span id="j-n">0</span>)</summary><div id="j-list" class="list"></div></details>
+    </div>
     <div class="glass card"><h3>חיבור אנשי קשר</h3>
       <p class="note" style="margin:0 0 10px">פעולה חד-פעמית: מוסיף מספרי טלפון מאנשי הקשר לכרטיסים שאין בהם מספר. אתה מאשר כל חיבור.</p>
       <button type="button" class="btn ghost sm" id="p-contacts">חבר אנשי קשר</button></div>
@@ -1783,7 +1793,7 @@ function readServicesFromDom(){
     soldierPrice: r.querySelector(".s-sprice").value==="" ? null : Number(r.querySelector(".s-sprice").value),
     ...(()=>{ const o = SAVED_SVCS.find(x=>x.id===r.dataset.svc); return o && o.history ? {history:o.history} : {}; })()}));
 }
-$("prefsBox").addEventListener("input", ()=>{ prefsDirty = true; $("p-state").textContent = "יש שינויים שלא נשמרו"; });
+$("prefsBox").addEventListener("input", e=>{ if (e.target.closest("#join-card")) return; prefsDirty = true; $("p-state").textContent = "יש שינויים שלא נשמרו"; });
 $("prefsBox").addEventListener("click", async e=>{
   const dfe = e.target.closest("[data-del-fexp]");
   if (dfe){ const list = readExpensesFromDom().filter(x=>x.id!==dfe.dataset.delFexp); S = {...S, services:readServicesFromDom(), expenses:list}; renderPrefs(); prefsDirty=true; $("p-state").textContent="יש שינויים שלא נשמרו"; return; }
@@ -1921,6 +1931,8 @@ $("sheet").addEventListener("click", async e=>{
 });
 
 // ---------- boot
+// a client who asked not to get messages (NFC sign-up without consent, or replied "הסר")
+const noMsg = c => !!(c && (c.optout || (c.consent && c.consent.msgs===false)));
 function syncActive(){ clients = ALL.filter(c=>!c.archived && !c.casual); }
 function renderAll(){ syncActive(); renderHome(); renderClients(); renderStats(); }
 applyHomeView(); renderAll(); renderPrefs();
@@ -1954,6 +1966,75 @@ setTimeout(hideSplash, 6000);
     renderAll();
   });
 })();
+
+// ---------- NFC SIGN-UPS: join.html writes rows to the "signups" table; here they become client cards (phone app only)
+let JOIN = {name:"", phone:"", rows:[]};
+const JSB = () => window.USUAL_SB && window.USUAL_UID ? window.USUAL_SB : null;
+function joinLink(){
+  if (!window.USUAL_UID) return "";
+  const u = new URL("join.html", location.href); u.search = "";
+  u.searchParams.set("u", window.USUAL_UID);
+  if (JOIN.name) u.searchParams.set("n", JOIN.name);
+  const ph = String(JOIN.phone||"").replace(/\D/g,"").replace(/^0/,"972"); if (ph) u.searchParams.set("t", ph);
+  return u.toString();
+}
+function renderJoin(){
+  const card = $("join-card"); if (!card) return;
+  if (!JSB()){ card.hidden = true; return; }
+  if (document.activeElement!==$("j-name")) $("j-name").value = JOIN.name||"";
+  if (document.activeElement!==$("j-phone")) $("j-phone").value = JOIN.phone||"";
+  const l = joinLink(); $("j-link").textContent = l; $("j-open").href = l;
+  $("j-n").textContent = JOIN.rows.length;
+  $("j-list").innerHTML = JOIN.rows.length ? JOIN.rows.map(r=>`<div class="row" style="padding-inline:0;flex-wrap:wrap"><span class="name">${esc(r.full_name)}</span><span class="num">${esc(fmt(new Date(r.created_at).getTime()))}</span><span class="pill ${r.consent_msgs?"p-ok":"p-warn"}">${r.consent_msgs?"אישר הודעות":"בלי הודעות"}</span><span class="meta" style="flex-basis:100%">תנאים ${esc(r.terms_version)} · ${esc(new Date(r.created_at).toLocaleString("he-IL"))}</span></div>`).join("") : '<div class="empty" style="padding-inline:0">עוד אין הרשמות.</div>';
+}
+{ const _rp = renderPrefs; renderPrefs = function(){ _rp(); renderJoin(); }; }
+let joinBusy = false;
+async function pullSignups(){
+  const sb = JSB(); if (!sb || !DB || joinBusy) return; joinBusy = true;
+  try{
+    const { data, error } = await sb.from("signups").select("*").eq("owner", window.USUAL_UID).order("created_at",{ascending:false}).limit(500);
+    if (error) throw error;
+    JOIN.rows = data || [];
+    const todo = JOIN.rows.filter(r=>!r.handled).reverse();
+    let added = 0, linked = 0;
+    for (const r of todo){
+      const key = String(r.phone).slice(-9);
+      const consent = { msgs: !!r.consent_msgs, terms: r.terms_version, at: r.created_at, via: "nfc", signup: r.id };
+      const ex = ALL.find(c=>c.phone && String(c.phone).replace(/\D/g,"").slice(-9)===key);
+      if (ex){
+        const up = { consent }; if (ex.archived) up.archived = false; if (r.consent_msgs) up.optout = false;
+        await DB.collection("clients").doc(ex.id).update(up); Object.assign(ex, up); linked++;
+      } else {
+        const id = "j" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+        const doc = { name: r.full_name, phone: r.phone, weeks: r.weeks || S.defaultWeeks || 3, soldier:false, notes:"נרשם בדף ההרשמה (NFC)", consent };
+        await DB.collection("clients").doc(id).set(doc); ALL.push({id, ...doc}); added++;
+      }
+      await sb.from("signups").update({ handled:true }).eq("id", r.id);
+      r.handled = true;
+    }
+    if (added || linked){ syncActive(); renderAll(); toast(`נרשמו דרך ה-NFC: ${added} חדשים${linked?`, ${linked} עודכנו`:""}`); }
+  }catch(e){ console.warn("signups", e); }
+  joinBusy = false; renderJoin();
+}
+(async()=>{
+  for (let i=0;i<60 && !(DB && ALL.length && window.USUAL_UID);i++) await new Promise(r=>setTimeout(r,500));
+  if (!JSB() || !DB) { renderJoin(); return; }
+  try{ const d = await DB.collection("settings").doc("join").get(); if (d && d.exists) JOIN = {...JOIN, ...d.data()}; }catch(e){}
+  renderJoin(); pullSignups();
+  document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") pullSignups(); });
+  setInterval(()=>{ if (document.visibilityState==="visible") pullSignups(); }, 60000);
+})();
+document.addEventListener("input", e=>{
+  if (e.target.id!=="j-name" && e.target.id!=="j-phone") return;
+  JOIN.name = $("j-name").value.trim(); JOIN.phone = $("j-phone").value.trim(); renderJoin();
+  clearTimeout(JOIN.t); JOIN.t = setTimeout(()=>{ if (DB) DB.collection("settings").doc("join").set({name:JOIN.name, phone:JOIN.phone}).catch(()=>{}); }, 700);
+});
+document.addEventListener("click", e=>{
+  if (e.target.id!=="j-copy") return;
+  const l = joinLink(), b = e.target;
+  const done = ()=>{ b.textContent="הועתק"; setTimeout(()=>b.textContent="העתק קישור",1600); };
+  (navigator.clipboard ? navigator.clipboard.writeText(l).then(done) : Promise.reject()).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("j-link")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); });
+});
 
 // ---------- IMPORT FROM FILE (PDF / Excel / photo) -> Claude reads names -> review -> write
 let SAMPLE = null, IMP = null;
@@ -2352,7 +2433,7 @@ async function bcLoad(){
 function bcSave(){ if (!DB||!BC) return Promise.resolve(); const {msg,sent,started,recent,aud,week,freq,pick}=BC; return DB.collection("broadcasts").doc("current").set({msg,sent,started,recent,aud,week,freq,pick}).catch(()=>{}); }
 // expected in the week that starts on Sunday ws (same rule as the home list: the next turn by rhythm that falls in or after that week)
 function bcInWeek(c, ws){ if(!c.weeks || !c.lastCut) return false; const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P; while(t<ws) t+=P; return t<=ws+6*DAY; }
-function bcBase(){ return ALL.filter(c=>c.id!==CASUAL_ID && !c.casual && !c.archived && c.phone); }
+function bcBase(){ return ALL.filter(c=>c.id!==CASUAL_ID && !c.casual && !c.archived && c.phone && !noMsg(c)); }
 function bcAudience(){
   const L = bcBase(), lim = T - 92*DAY;
   let out;
@@ -2955,7 +3036,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v9";
+const APP_VERSION = "usual-v10";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){

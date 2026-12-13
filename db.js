@@ -107,6 +107,7 @@
     let { data: { session } } = await sb.auth.getSession();
     if (!session) session = await loginScreen();
     uid = session.user.id;
+    window.USUAL_SB = sb; window.USUAL_UID = uid;   // for the NFC sign-ups table
     await loadAll();
     live();
     return api;
