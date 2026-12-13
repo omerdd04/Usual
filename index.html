@@ -1765,7 +1765,8 @@ function renderPrefs(){
         <label class="f">טלפון לפניות (פרטיות ונגישות)<input id="j-phone" type="tel" maxlength="16" placeholder="050-0000000"></label>
       </div>
       <div id="j-link" class="meta" style="word-break:break-all;margin:8px 0" dir="ltr"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="j-copy">העתק קישור</button><a class="btn ghost sm" id="j-open" target="_blank" rel="noopener" style="text-decoration:none">פתח את הדף</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="j-copy">העתק קישור</button><a class="btn ghost sm" id="j-open" target="_blank" rel="noopener" style="text-decoration:none">פתח את הדף</a><button type="button" class="btn ghost sm" id="j-qr">קוד QR</button></div>
+      <div id="j-qrbox" hidden style="margin-top:12px;text-align:center"><div id="j-qrimg" style="background:#fff;display:inline-block;padding:14px;border-radius:14px"></div><p class="note" style="margin:8px 0 0">לטלפונים שה-NFC לא עובד בהם: הלקוח מצלם את הקוד במצלמה. אפשר לצלם מסך ולהדפיס ליד המדבקה.</p></div>
       <details style="margin-top:12px"><summary class="meta">נרשמו דרך הדף (<span id="j-n">0</span>)</summary><div id="j-list" class="list"></div></details>
     </div>
     <div class="glass card"><h3>חיבור אנשי קשר</h3>
@@ -2028,6 +2029,15 @@ document.addEventListener("input", e=>{
   if (e.target.id!=="j-name" && e.target.id!=="j-phone") return;
   JOIN.name = $("j-name").value.trim(); JOIN.phone = $("j-phone").value.trim(); renderJoin();
   clearTimeout(JOIN.t); JOIN.t = setTimeout(()=>{ if (DB) DB.collection("settings").doc("join").set({name:JOIN.name, phone:JOIN.phone}).catch(()=>{}); }, 700);
+});
+document.addEventListener("click", async e=>{
+  if (e.target.id!=="j-qr") return;
+  const box=$("j-qrbox"); if (!box.hidden){ box.hidden=true; return; }
+  if (!window.qrcode){ await new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }).catch(()=>{}); }
+  if (!window.qrcode){ toast("לא הצלחתי לטעון את יוצר ה-QR. בדוק אינטרנט."); return; }
+  const q = qrcode(0,"M"); q.addData(joinLink()); q.make();
+  $("j-qrimg").innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true}).replace("<svg ", '<svg style="width:220px;height:220px" role="img" aria-label="קוד QR לדף ההרשמה" ');
+  box.hidden=false;
 });
 document.addEventListener("click", e=>{
   if (e.target.id!=="j-copy") return;
@@ -3036,7 +3046,7 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
-const APP_VERSION = "usual-v10";
+const APP_VERSION = "usual-v11";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
