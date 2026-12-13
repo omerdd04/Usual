@@ -54,6 +54,27 @@ function restoreFlow(){
   });
 }
 document.addEventListener("click", e=>{ if (e.target.id==="signOut" && DB && DB.signOut) DB.signOut(); });
+// ---------- any time: load a data file prepared by Claude (notes photos -> clients and visits). Adds or updates by id, never deletes.
+function importFileFlow(){
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>טעינת קובץ נתונים</h3><div class="meta">קובץ שקיבלת מ-Claude אחרי ששלחת לו צילום של הפתקים. הלקוחות והביקורים נכנסים לחשבון. שום דבר לא נמחק.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <label class="imp-drop"><input id="if-file" type="file" accept=".json,application/json"><b>בחר קובץ</b><span>קובץ JSON שקיבלת</span></label>
+    <div id="if-status" class="meta" aria-live="polite"></div>`);
+  $("if-file").addEventListener("change", async e=>{
+    const f = e.target.files[0]; if (!f) return;
+    const say = t => { $("if-status").textContent = t; };
+    try{
+      const data = JSON.parse(await f.text());
+      const cols = ["clients","visits","absences","expenses","sales"].filter(c=>Array.isArray(data[c]));
+      if (!cols.length) { say("הקובץ לא נראה כמו קובץ נתונים של Usual."); return; }
+      const total = cols.reduce((a,c)=>a+data[c].length,0); let base = 0;
+      for (const c of cols){ await DB.bulk(c, data[c], n=>say(`מכניס… ${base+n} מתוך ${total}`)); base += data[c].length; }
+      if (data.settingsPatch && typeof data.settingsPatch==="object"){ S = {...S, ...data.settingsPatch}; const keep = {...S}; Object.keys(keep).forEach(k=>{ if (typeof keep[k]==="function") delete keep[k]; }); await DB.collection("settings").doc("main").set(keep); }
+      closeSheet(); toast(`נכנסו ${total} רשומות`);
+    }catch(err){ say("לא הצלחתי לקרוא את הקובץ. נסה שוב."); }
+  });
+}
+window.importFileFlow = importFileFlow;
 const APP_VERSION = "__APP_VERSION__";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
