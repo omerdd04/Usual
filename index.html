@@ -1414,7 +1414,7 @@ function openEdit(id){
     <label class="f full" style="margin-top:6px">הערות<textarea id="notes-input" rows="2" placeholder="למשל: 2 בצדדים, מספריים למעלה">${esc(c.notes||"")}</textarea></label>
     </div>
     <div class="acts"><div><button type="button" class="btn" data-act="save">שמור</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div>
-      <div><button type="button" class="btn ghost" data-act="arch">${c.archived?"החזר ללקוחות פעילים":"העבר ללקוחות ישנים"}</button><button type="button" class="btn danger" data-act="del" id="del-btn">מחק לקוח</button></div></div>
+      <div><button type="button" class="btn ghost" data-act="optout">${c.optout?"מאשר שוב לקבל הודעות":"ביקש לא לקבל הודעות"}</button><button type="button" class="btn ghost" data-act="arch">${c.archived?"החזר ללקוחות פעילים":"העבר ללקוחות ישנים"}</button><button type="button" class="btn danger" data-act="del" id="del-btn">מחק לקוח</button></div></div>
     ${c.archived?'<p class="note" style="margin-top:8px">לקוח ישן: לא מופיע ברשימות, בתזכורות ובספירות. ההיסטוריה והטלפון נשמרים. אם תרשום לו תספורת הוא יחזור לפעילים לבד.</p>':""}`);
   phoneHint($("phone-input"), $("phone-out"));
 }
@@ -1520,6 +1520,13 @@ $("sheet").addEventListener("click", async e=>{
     t.disabled = true;
     try { await DB.collection("absences").doc(dt+"_"+c.id).set(doc); absences = absences.filter(a=>a.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]); renderAll(); closeSheet(); toast("נרשם: "+c.name); }
     catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
+    return;
+  }
+  if (act==="optout"){
+    // the client asked to stop (or to resume) messages: kept on the card, every message list leaves him out
+    const v = !c.optout; t.disabled = true;
+    try { await DB.collection("clients").doc(c.id).update({optout:v, optoutAt: v ? todayISO() : null}); c.optout = v; renderAll(); closeSheet(); toast(v ? "לא יקבל יותר הודעות: "+c.name : "חזר לקבל הודעות: "+c.name); }
+    catch(err){ toast("הפעולה נכשלה. נסה שוב."); t.disabled=false; }
     return;
   }
   if (act==="arch"){
@@ -2208,7 +2215,7 @@ async function pullSignups(){
       const consent = { msgs: !!r.consent_msgs, terms: r.terms_version, at: r.created_at, via: "nfc", signup: r.id };
       const ex = ALL.find(c=>c.phone && String(c.phone).replace(/\D/g,"").slice(-9)===key);
       if (ex){
-        const up = { consent }; if (ex.archived) up.archived = false; if (r.consent_msgs) up.optout = false;
+        const up = { consent }; if (ex.archived) up.archived = false; if (ex.optout) consent.msgs = false;
         await DB.collection("clients").doc(ex.id).update(up); Object.assign(ex, up); linked++;
       } else {
         const id = "j" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
@@ -3421,7 +3428,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v23";
+const APP_VERSION = "usual-v24";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){

@@ -22,7 +22,7 @@
     cache.clear();
     const page = 1000;
     for (let from = 0; ; from += page){
-      const { data, error } = await sb.from("docs").select("col,id,data").eq("user_id", uid).range(from, from + page - 1);
+      const { data, error } = await sb.from("docs").select("col,id,data").eq("user_id", uid).order("col").order("id").range(from, from + page - 1);
       if (error) throw error;
       for (const r of data) col(r.col).set(r.id, r.data || {});
       if (data.length < page) break;
@@ -32,6 +32,7 @@
     sb.channel("docs-" + uid)
       .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "user_id=eq." + uid }, p => {
         const r = p.new && p.new.col ? p.new : p.old;
+        if (!r || r.user_id !== uid) return;   // delete events reach every listener: act only on our own rows
         if (!r || !r.col) return;
         if (p.eventType === "DELETE") col(r.col).delete(r.id); else col(r.col).set(r.id, p.new.data || {});
         emit(r.col);
