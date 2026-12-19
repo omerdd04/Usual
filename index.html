@@ -654,7 +654,7 @@ body{background:var(--bg);color:var(--ink)}
     <div class="top"><div><h1>לקוחות</h1><p class="sub" id="clientCount"></p></div></div>
     <div class="cchips" id="clientSeg" role="tablist"><button type="button" data-cv="active" class="on">פעילים<b></b></button><button type="button" data-cv="late">מאחרים<b></b></button><button type="button" data-cv="lost">אבודים<b></b></button><button type="button" data-cv="old">ישנים<b></b></button></div>
     <div class="search">
-      <svg class="pi sic" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="f-q" type="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off">
+      <svg class="pi sic" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><span class="q-wrap"><input id="f-q" type="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off"><button type="button" class="q-x" id="f-qx" aria-label="נקה חיפוש" hidden><svg class="pi" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></span>
       <button type="button" class="btn ghost" id="f-toggle" aria-label="סינון"><svg class="pi" viewBox="0 0 256 256" aria-hidden="true"><path d="M136,120v96a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Zm64,72a8,8,0,0,0-8,8v16a8,8,0,0,0,16,0V200A8,8,0,0,0,200,192Zm24-32H208V40a8,8,0,0,0-16,0V160H176a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16ZM56,160a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V168A8,8,0,0,0,56,160Zm24-32H64V40a8,8,0,0,0-16,0v88H32a8,8,0,0,0,0,16H80a8,8,0,0,0,0-16Zm72-48H136V40a8,8,0,0,0-16,0V80H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Z"/></svg></button>
     </div>
     <div class="glass" id="f-panel" hidden>
@@ -1241,7 +1241,12 @@ function passesFilter(c){
   return true;
 }
 FIDS.forEach(id=>{ const el=$(id); el.addEventListener(el.tagName==="SELECT"?"change":"input", renderClients); });
-$("f-clear").addEventListener("click", ()=>{ FIDS.forEach(id=>$(id).value=""); renderClients(); });
+const qxSync = ()=>{ $("f-qx").hidden = !$("f-q").value; };
+$("f-q").addEventListener("input", qxSync);
+// the X clears the search and keeps the keyboard open for a new name
+$("f-qx").addEventListener("pointerdown", e=>e.preventDefault());
+$("f-qx").addEventListener("click", ()=>{ const q=$("f-q"); q.value=""; qxSync(); renderClients(); q.focus(); });
+$("f-clear").addEventListener("click", ()=>{ FIDS.forEach(id=>$(id).value=""); qxSync(); renderClients(); });
 $("f-toggle").addEventListener("click", ()=>{ $("f-panel").hidden = !$("f-panel").hidden; });
 function renderClients(){
   const oldL = ALL.filter(c=>c.archived && c.id!==CASUAL_ID), lateL = clients.filter(c=>lateBy(c)>=1), lostL = clients.filter(isLost);
@@ -1800,7 +1805,7 @@ function prefIndex(){
     const rows = items.filter(([t])=>byT[t] && !(t==="דף הרשמה ללקוחות (NFC)" && !JSB())).map(([t,icn,col,s0])=>`<button type="button" class="pr-row" data-pref="${esc(t)}"><span class="pr-tile" style="background:${col}">${ICONS[icn]||""}</span><span class="pr-t">${esc(t)}<small>${esc(sub(t)||s0)}</small></span>${ICONS["caret-left"]}</button>`).join("");
     if (rows) h += `<div class="pr-h">${g}</div><div class="pr-grp">${rows}</div>`;
   });
-  h += `<div class="pr-h">נתונים ומראה</div><div class="pr-grp">${typeof window.importFileFlow==="function" ? `<button type="button" class="pr-row" data-pref-act="import-file"><span class="pr-tile" style="background:#1B6A92">${ICONS["database"]}</span><span class="pr-t">טעינת קובץ נתונים<small>קובץ פתקים שקיבלת מ-Claude</small></span>${ICONS["caret-left"]}</button>` : ""}<button type="button" class="pr-row" data-pref-act="backup"><span class="pr-tile" style="background:#0F0B09">${ICONS["database"]}</span><span class="pr-t">גיבוי לאקסל<small>לקוחות, תספורות, תשלומים</small></span>${ICONS["caret-left"]}</button><button type="button" class="pr-row" data-pref-act="theme"><span class="pr-tile" style="background:#1A120F">${ICONS["moon"]}</span><span class="pr-t">מצב לילה<small>אפשר להחליף גם מהשמש והירח במסך הבית</small></span><span class="pr-tog ${document.documentElement.dataset.ui!=="day"?"on":""}" aria-hidden="true"></span></button></div>`;
+  h += `<div class="pr-h">נתונים ומראה</div><div class="pr-grp">${typeof window.importFileFlow==="function" ? `<button type="button" class="pr-row" data-pref-act="import-file"><span class="pr-tile" style="background:#1B6A92">${ICONS["database"]}</span><span class="pr-t">טעינת קובץ נתונים<small>קובץ פתקים שקיבלת מ-Claude</small></span>${ICONS["caret-left"]}</button>` : ""}<button type="button" class="pr-row" data-pref-act="fix-day"><span class="pr-tile" style="background:#8A5A12">${ICONS["database"]}</span><span class="pr-t">תיקון יום<small>להעביר או למחוק תספורות שנרשמו בתאריך הלא נכון</small></span>${ICONS["caret-left"]}</button><button type="button" class="pr-row" data-pref-act="backup"><span class="pr-tile" style="background:#0F0B09">${ICONS["database"]}</span><span class="pr-t">גיבוי לאקסל<small>לקוחות, תספורות, תשלומים</small></span>${ICONS["caret-left"]}</button><button type="button" class="pr-row" data-pref-act="theme"><span class="pr-tile" style="background:#1A120F">${ICONS["moon"]}</span><span class="pr-t">מצב לילה<small>אפשר להחליף גם מהשמש והירח במסך הבית</small></span><span class="pr-tog ${document.documentElement.dataset.ui!=="day"?"on":""}" aria-hidden="true"></span></button></div>`;
   let ix = $("prefIdx"); if (!ix){ ix = document.createElement("div"); ix.id="prefIdx"; $("prefsBox").before(ix); }
   ix.innerHTML = h;
   const open = prefsOpen && byT[prefsOpen];
@@ -1818,6 +1823,7 @@ document.addEventListener("click", e=>{
   const a = e.target.closest("[data-pref-act]"); if (!a) return;
   if (a.dataset.prefAct==="backup") $("backupBtn").click();
   if (a.dataset.prefAct==="import-file" && window.importFileFlow) window.importFileFlow();
+  if (a.dataset.prefAct==="fix-day") openFixDay();
   if (a.dataset.prefAct==="theme"){ setUI(document.documentElement.dataset.ui==="day"?"night":"day"); prefIndex(); }
 });
 function renderPrefs(){
@@ -2449,6 +2455,57 @@ $("sheet").addEventListener("click", async e=>{
   $("imp-status").textContent = IMP.rows.length ? `נמצאו ${IMP.rows.length} שורות. עבור עליהן ואשר.` : "לא נמצאו שורות. בדוק שהעתקת את הטקסט.";
   impRender();
 });
+// ---------- fix a day: move or delete every visit recorded on one date
+function openFixDay(d){
+  const day = d || todayISO();
+  const vs = visits.filter(v=>v.date===day);
+  const y = new Date(parse(day)); y.setUTCDate(y.getUTCDate()-1);
+  const nameOf = v => v.client===CASUAL_ID ? "לקוח מזדמן" : ((ALL.find(c=>c.id===v.client)||{}).name || "לקוח שנמחק");
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>תיקון יום</h3><div class="meta">כל התספורות שנרשמו בתאריך אחד. אפשר להעביר את כולן לתאריך הנכון או למחוק אותן.</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="fields"><label class="f">התאריך שנרשם בטעות<input id="fd-day" type="date" value="${day}" max="${todayISO()}"></label></div>
+    <div class="meta" style="margin:6px 0 4px"><b>${vs.length}</b> תספורות רשומות ב-${fmt(parse(day))}</div>
+    <div style="max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px">${vs.length ? vs.map(v=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(nameOf(v))}</span><span class="meta">${esc(money(visitPaid(v)))}</span></div>`).join("") : `<div class="meta" style="padding:8px 0">אין תספורות בתאריך הזה.</div>`}</div>
+    ${vs.length ? `
+    <div class="fields" style="margin-top:12px"><label class="f">להעביר לתאריך<input id="fd-to" type="date" value="${iso(y.getTime())}" max="${todayISO()}"></label></div>
+    <div class="acts"><div><button type="button" class="btn" id="fd-move">העבר ${vs.length} לתאריך הזה</button><button type="button" class="btn ghost" id="fd-del" style="color:#C2410C">מחק את כל ${vs.length}</button></div></div>
+    <div id="fd-st" class="meta" aria-live="polite"></div>` : ""}`);
+}
+async function fixDayRun(mode){
+  const day = $("fd-day").value, to = mode==="move" ? $("fd-to").value : null;
+  if (mode==="move" && (!to || to===day)){ toast("בחר תאריך אחר להעברה."); return; }
+  const b = $(mode==="move"?"fd-move":"fd-del");
+  if (!b.dataset.sure){ b.dataset.sure="1"; b.textContent = mode==="move" ? "לחץ שוב לאישור ההעברה" : "לחץ שוב: המחיקה סופית"; return; }
+  const vs = visits.filter(v=>v.date===day); if (!vs.length) return;
+  $("fd-move").disabled = $("fd-del").disabled = true;
+  const touched = new Set(); let n = 0;
+  try{
+    for (const v of vs){
+      $("fd-st").textContent = `${++n} מתוך ${vs.length}`;
+      const {id, ...doc} = v;
+      if (mode==="move"){
+        const nid = v.client===CASUAL_ID ? (()=>{ let k=1; while(visits.some(x=>x.id===`${to}_casual-${k}`)) k++; return `${to}_casual-${k}`; })() : visitId(to, v.client);
+        await DB.collection("visits").doc(nid).set({...doc, date:to});
+        visits.push({id:nid, ...doc, date:to});
+      }
+      await DB.collection("visits").doc(id).delete();
+      visits = visits.filter(x=>x.id!==id);
+      if (v.client!==CASUAL_ID) touched.add(v.client);
+    }
+    // a client's "last cut" follows his visits that remain
+    for (const cid of touched){
+      const c = ALL.find(x=>x.id===cid); if (!c) continue;
+      const last = visits.filter(x=>x.client===cid).map(x=>x.date).sort().pop() || null;
+      if (c.lastCut===day || (last && (!c.lastCut || last>c.lastCut))){ await DB.collection("clients").doc(cid).update({lastCut:last}); c.lastCut = last; }
+    }
+    closeSheet(); renderAll(); toast(mode==="move" ? `הועברו ${vs.length} תספורות ל-${fmt(parse(to))}` : `נמחקו ${vs.length} תספורות`);
+  }catch(e){ toast(`נעצר אחרי ${n-1}. מה שבוצע נשמר, אפשר לנסות שוב.`); openFixDay(day); }
+}
+$("sheet").addEventListener("click", e=>{
+  if (e.target.id==="fd-move") fixDayRun("move");
+  if (e.target.id==="fd-del") fixDayRun("del");
+});
+$("sheet").addEventListener("change", e=>{ if (e.target.id==="fd-day" && e.target.value) openFixDay(e.target.value); });
 function impPrepare(raw){
   const seen = {};
   return raw.filter(r=>r && (r.name||r.raw)).map((r,i)=>{
@@ -3355,7 +3412,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v19";
+const APP_VERSION = "usual-v20";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3472,7 +3529,13 @@ html[data-ui="day"] #uTheme .pi.moon{display:block}
 .cchips button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .cchips button.on b{color:var(--bg)}
 #tab-clients .search{position:relative;display:flex;gap:8px}
-#tab-clients .search .sic{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);width:20px;height:20px;pointer-events:none}
+.q-wrap{position:relative;flex:1;min-width:0;display:flex}
+.q-wrap input{flex:1;min-width:0;padding-left:48px!important}
+.q-wrap input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.q-x{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.q-x[hidden]{display:none!important}
+.q-x .pi{width:16px;height:16px;fill:currentColor}
+#tab-clients .search .sic{position:absolute;z-index:2;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);width:20px;height:20px;pointer-events:none}
 #tab-clients .search input{padding-right:44px!important;background:var(--glass);border:1px solid var(--line);border-radius:14px;min-height:48px}
 #f-toggle{width:48px;min-width:48px;padding:0;display:grid;place-items:center;border-radius:14px}
 #clist{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:var(--shadow)}
