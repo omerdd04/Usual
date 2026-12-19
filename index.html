@@ -1806,6 +1806,9 @@ function prefIndex(){
     if (rows) h += `<div class="pr-h">${g}</div><div class="pr-grp">${rows}</div>`;
   });
   h += `<div class="pr-h">נתונים ומראה</div><div class="pr-grp">${typeof window.importFileFlow==="function" ? `<button type="button" class="pr-row" data-pref-act="import-file"><span class="pr-tile" style="background:#1B6A92">${ICONS["database"]}</span><span class="pr-t">טעינת קובץ נתונים<small>קובץ פתקים שקיבלת מ-Claude</small></span>${ICONS["caret-left"]}</button>` : ""}<button type="button" class="pr-row" data-pref-act="fix-day"><span class="pr-tile" style="background:#8A5A12">${ICONS["database"]}</span><span class="pr-t">תיקון יום<small>להעביר או למחוק תספורות שנרשמו בתאריך הלא נכון</small></span>${ICONS["caret-left"]}</button><button type="button" class="pr-row" data-pref-act="backup"><span class="pr-tile" style="background:#0F0B09">${ICONS["database"]}</span><span class="pr-t">גיבוי לאקסל<small>לקוחות, תספורות, תשלומים</small></span>${ICONS["caret-left"]}</button><button type="button" class="pr-row" data-pref-act="theme"><span class="pr-tile" style="background:#1A120F">${ICONS["moon"]}</span><span class="pr-t">מצב לילה<small>אפשר להחליף גם מהשמש והירח במסך הבית</small></span><span class="pr-tog ${document.documentElement.dataset.ui!=="day"?"on":""}" aria-hidden="true"></span></button></div>`;
+  // version line: lets a screenshot tell which build a user has
+  { const v = (typeof APP_VERSION!=="undefined" && !/^__/.test(APP_VERSION)) ? APP_VERSION : ""; const n = (v.match(/(\d+)$/)||[])[1];
+    h += `<div class="pr-ver">${n ? "גרסה "+n : "גרסת Claude"}</div>`; }
   let ix = $("prefIdx"); if (!ix){ ix = document.createElement("div"); ix.id="prefIdx"; $("prefsBox").before(ix); }
   ix.innerHTML = h;
   const open = prefsOpen && byT[prefsOpen];
@@ -3412,7 +3415,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v20";
+const APP_VERSION = "usual-v21";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3530,6 +3533,7 @@ html[data-ui="day"] #uTheme .pi.moon{display:block}
 .cchips button.on b{color:var(--bg)}
 #tab-clients .search{position:relative;display:flex;gap:8px}
 .q-wrap{position:relative;flex:1;min-width:0;display:flex}
+.pr-ver{text-align:center;font-size:12px;color:var(--muted,#8a8580);opacity:.75;margin:22px 0 8px;letter-spacing:.02em}
 .q-wrap input{flex:1;min-width:0;padding-left:48px!important}
 .q-wrap input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .q-x{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
