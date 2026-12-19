@@ -4,8 +4,12 @@
 (function(){
   const CFG = window.USUAL_CONFIG || {};
   const ready = CFG.supabaseUrl && CFG.supabaseKey && !/YOUR_/.test(CFG.supabaseUrl + CFG.supabaseKey);
+  // a password-reset email opens the app with "type=recovery" in the address: remember it before the client reads it
+  let RECOVERY = /type=recovery/.test(location.hash + location.search);
+  let LINK_EXPIRED = /otp_expired|access_denied/.test(location.hash + location.search);
   const sb = ready ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
+  if (sb) sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") RECOVERY = true; });
   const cache = new Map();      // collection -> Map(id -> data)
   const subs = new Map();       // collection -> Set(callback)
   let uid = null;
@@ -78,24 +82,56 @@
   };
 
   // ---------- login screen
-  function loginScreen(){
+  function loginScreen(start){
     return new Promise(resolve => {
       const box = document.getElementById("login");
       box.hidden = false;
       const sp = document.getElementById("splash"); if (sp) sp.remove();
-      const f = document.getElementById("lg-form"), msg = document.getElementById("lg-msg"), btn = document.getElementById("lg-go"), sw = document.getElementById("lg-switch");
+      const f = document.getElementById("lg-form"), msg = document.getElementById("lg-msg"), btn = document.getElementById("lg-go"), sw = document.getElementById("lg-switch"), fg = document.getElementById("lg-forgot");
+      const emailRow = f.email.closest("label"), pwRow = f.password.closest("label"), pwLbl = document.getElementById("lg-pwl");
       let mode = "in";
-      const setMode = m => { mode = m; btn.textContent = m === "in" ? "כניסה" : "יצירת חשבון"; sw.textContent = m === "in" ? "אין לך חשבון? יצירת חשבון" : "יש לך חשבון? כניסה"; msg.textContent = ""; };
+      const setMode = m => {
+        mode = m; msg.textContent = ""; msg.classList.remove("ok");
+        btn.textContent = {in:"כניסה", up:"יצירת חשבון", forgot:"שלח לי קישור לאיפוס", reset:"שמור סיסמה חדשה"}[m];
+        sw.textContent = m === "up" ? "יש לך חשבון? כניסה" : m === "in" ? "אין לך חשבון? יצירת חשבון" : "חזרה לכניסה";
+        sw.hidden = m === "reset"; fg.hidden = m !== "in";
+        emailRow.hidden = m === "reset"; pwRow.hidden = m === "forgot";
+        pwLbl.textContent = m === "reset" ? "סיסמה חדשה" : "סיסמה";
+        f.password.autocomplete = m === "in" ? "current-password" : "new-password";
+        if (m === "reset") f.password.value = "";
+      };
+      const ok = t => { msg.textContent = t; msg.classList.add("ok"); };
       sw.addEventListener("click", () => setMode(mode === "in" ? "up" : "in"));
+      fg.addEventListener("click", () => setMode("forgot"));
+      setMode(start || "in");
+      if (LINK_EXPIRED){ LINK_EXPIRED = false; msg.textContent = "הקישור לאיפוס פג תוקף או כבר נוצל. בקש קישור חדש."; history.replaceState(null, "", location.pathname); }
       f.addEventListener("submit", async e => {
         e.preventDefault();
         const email = f.email.value.trim(), password = f.password.value;
+        if (mode === "forgot"){
+          if (!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = "כתוב את האימייל שאיתו נרשמת."; return; }
+          btn.disabled = true; msg.textContent = "שולח…";
+          const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+          btn.disabled = false;
+          if (r.error){ msg.textContent = /rate|seconds/i.test(r.error.message) ? "נשלחו יותר מדי בקשות. נסה שוב בעוד כמה דקות." : "לא הצלחתי לשלוח: " + r.error.message; return; }
+          ok("אם יש חשבון עם האימייל הזה, שלחנו אליו קישור. פתח אותו מהטלפון הזה ובחר סיסמה חדשה."); return;
+        }
+        if (mode === "reset"){
+          if (password.length < 6){ msg.textContent = "סיסמה של 6 תווים לפחות."; return; }
+          btn.disabled = true; msg.textContent = "שומר…";
+          const r = await sb.auth.updateUser({ password });
+          btn.disabled = false;
+          if (r.error){ msg.textContent = /different|same/i.test(r.error.message) ? "זו הסיסמה הקודמת. בחר סיסמה אחרת." : "לא הצלחתי: " + r.error.message; return; }
+          RECOVERY = false; history.replaceState(null, "", location.pathname);
+          const { data: { session } } = await sb.auth.getSession();
+          box.hidden = true; resolve(session); return;
+        }
         if (!email || password.length < 6){ msg.textContent = "כתוב אימייל וסיסמה של 6 תווים לפחות."; return; }
         btn.disabled = true; msg.textContent = mode === "in" ? "נכנס…" : "יוצר חשבון…";
         const r = mode === "in" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
         btn.disabled = false;
         if (r.error){ msg.textContent = /Invalid login/i.test(r.error.message) ? "האימייל או הסיסמה לא נכונים." : /already registered/i.test(r.error.message) ? "כבר יש חשבון עם האימייל הזה. עבור לכניסה." : "לא הצלחתי: " + r.error.message; return; }
-        if (!r.data.session){ msg.textContent = "שלחנו לך אימייל לאישור. אשר אותו וחזור לכאן כדי להיכנס."; setMode("in"); return; }
+        if (!r.data.session){ ok("שלחנו לך אימייל לאישור. אשר אותו וחזור לכאן כדי להיכנס."); setMode("in"); return; }
         box.hidden = true; resolve(r.data.session);
       });
     });
@@ -105,6 +141,8 @@
   async function getDb(){
     if (!sb) return null;
     let { data: { session } } = await sb.auth.getSession();
+    if (RECOVERY && session) session = await loginScreen("reset");   // came from a reset email: choose a new password first
+    else if (RECOVERY) { history.replaceState(null, "", location.pathname); session = await loginScreen("in"); }   // the link expired
     if (!session) session = await loginScreen();
     uid = session.user.id;
     window.USUAL_SB = sb; window.USUAL_UID = uid;   // for the NFC sign-ups table

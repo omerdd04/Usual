@@ -134,14 +134,18 @@ LOGIN = '''
 #lg-go{background:#8CCBEA;color:#14100E}
 #lg-go:disabled{opacity:.6}
 #lg-switch{background:none;color:#B9AEA6;text-decoration:underline;padding:6px}
+#lg-forgot{background:none;color:#8CCBEA;padding:4px;font-weight:500;font-size:15px}
+#login label[hidden],#login button[hidden]{display:none}
+#lg-msg.ok{color:#9AD8B0}
 #lg-msg{min-height:1.4em;font-size:14px;color:#F6A893;text-align:center;margin:0}
 </style><form class="lg" id="lg-form" novalidate>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2A1D17"/><path d="M19 16v18a13 13 0 0 0 26 0V16" fill="none" stroke="#8CCBEA" stroke-width="8" stroke-linecap="round"/></svg>
   <h1>usual</h1>
   <label>אימייל<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
-  <label>סיסמה<input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+  <label><span id="lg-pwl">סיסמה</span><input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
   <button type="submit" id="lg-go">כניסה</button>
   <p id="lg-msg" aria-live="polite"></p>
+  <button type="button" id="lg-forgot">שכחתי סיסמה</button>
   <button type="button" id="lg-switch">אין לך חשבון? יצירת חשבון</button>
 </form></div>
 <script src="vendor/supabase.js"></script>
