@@ -1237,9 +1237,10 @@ function passesFilter(c){
     if (!c.weeks || !c.lastCut) return false;
     if (due==="late"){ if ((T-parse(c.lastCut))/DAY <= c.weeks*7) return false; }
     else {
-      const start = due==="week" ? SUN : SUN+7*DAY;
-      const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P; while(t<start) t+=P;
-      if (t > start+6*DAY) return false;
+      // "this week" = due by Saturday, overdue ones included (not lost); "the week after" = due in that week only
+      const d = dueDate(c);
+      if (due==="week"){ if (d > SUN+6*DAY || isLost(c)) return false; }
+      else if (d < SUN+7*DAY || d > SUN+13*DAY) return false;
     }
   }
   return true;
@@ -2779,7 +2780,8 @@ async function bcLoad(){
 }
 function bcSave(){ if (!DB||!BC) return Promise.resolve(); const {msg,sent,started,recent,aud,week,freq,pick}=BC; return DB.collection("broadcasts").doc("current").set({msg,sent,started,recent,aud,week,freq,pick}).catch(()=>{}); }
 // expected in the week that starts on Sunday ws (same rule as the home list: the next turn by rhythm that falls in or after that week)
-function bcInWeek(c, ws){ if(!c.weeks || !c.lastCut) return false; const P=c.weeks*7*DAY; let t=parse(c.lastCut)+P; while(t<ws) t+=P; return t<=ws+6*DAY; }
+// "should come by the end of that week": due in that week, OR already overdue and not back yet (only lost clients are left out)
+function bcInWeek(c, ws){ const d = dueDate(c); if (d==null) return false; return d <= ws+6*DAY && !isLost(c); }
 function bcBase(){ return ALL.filter(c=>c.id!==CASUAL_ID && !c.casual && !c.archived && c.phone && !noMsg(c)); }
 function bcAudience(){
   const L = bcBase(), lim = T - 92*DAY;
@@ -2799,7 +2801,7 @@ function bcWeekOpts(){
 }
 function bcFreqOpts(){ const ws=[...new Set(bcBase().map(c=>Number(c.weeks)).filter(Boolean))].sort((a,b)=>a-b); return ws.map(w=>`<option value="${w}" ${w===Number(BC.freq)?"selected":""}>${wTxt(w)} (${bcBase().filter(c=>Number(c.weeks)===w).length})</option>`).join(""); }
 function bcFilterHtml(){
-  if (BC.aud==="week") return `<label class="f">שבוע<select id="bc-week">${bcWeekOpts()}</select></label><p class="note" style="margin:6px 0 0">לקוחות שהתור שלהם לפי הקצב נופל בשבוע הזה.</p>`;
+  if (BC.aud==="week") return `<label class="f">שבוע<select id="bc-week">${bcWeekOpts()}</select></label><p class="note" style="margin:6px 0 0">לקוחות שהתור שלהם לפי הקצב נופל עד סוף השבוע הזה, כולל מי שכבר מאחר ועוד לא חזר. לקוחות אבודים לא נכללים.</p>`;
   if (BC.aud==="freq") return `<label class="f">תדירות<select id="bc-freq">${bcFreqOpts()}</select></label>`;
   if (BC.aud==="late") return `<p class="note" style="margin:0">לקוחות שהתור שלהם כבר עבר ועוד לא הסתפרו.</p>`;
   if (BC.aud==="pick") return `<input id="bc-q" type="search" placeholder="חיפוש שם" style="width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink)"><div class="meta" style="margin:8px 0"><b style="color:var(--ink)" id="bc-pn">${Object.keys(BC.pick).length}</b> נבחרו · <button type="button" class="x" id="bc-pclear" style="color:var(--acc-ink)">נקה בחירה</button></div><div id="bc-plist" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px"></div>`;
@@ -3419,7 +3421,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v22";
+const APP_VERSION = "usual-v23";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
