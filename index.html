@@ -667,7 +667,7 @@ body{background:var(--bg);color:var(--ink)}
           <option value="">הכל</option><option value="week">השבוע הקרוב</option><option value="next">בשבוע שאחריו</option>
           <option value="late">באיחור</option><option value="missed">לא הגיעו בשבוע שעבר</option></select></label>
         <label class="f">טלפון<select id="f-phone"><option value="">הכל</option><option value="yes">עם טלפון</option><option value="no">בלי טלפון</option></select></label>
-        <label class="f">דרך תשלום<select id="f-pay"><option value="">הכל</option>${PAY_OPTS.map(o=>`<option value="${o}">שילם ב${o==="העברה"?"העברה":o}</option>`).join("")}<option value="debt">יש חוב</option></select></label>
+        <label class="f">דרך תשלום<select id="f-pay"><option value="">הכל</option><option value="מזומן">מזומן</option><option value="אשראי">אשראי</option><option value="ביט">ביט</option><option value="פייבוקס">פייבוקס</option><option value="העברה">העברה</option><option value="debt">יש חוב</option></select></label>
         <label class="f full">לא הסתפר יותר מ<select id="f-ago"><option value="">—</option><option value="14">שבועיים</option><option value="21">3 שבועות</option><option value="28">4 שבועות</option><option value="42">6 שבועות</option></select></label>
         <label class="f">הסתפר מתאריך<input id="f-from" type="date"></label>
         <label class="f">עד תאריך<input id="f-to" type="date"></label>
@@ -1373,6 +1373,13 @@ document.addEventListener("click", async e=>{
     try { await DB.collection("sales").doc(x.id).delete(); sales = sales.filter(y=>y.id!==x.id); refreshPayTab(ALL.find(c=>c.id===x.client)); renderStats(); toast("נמחק"); } catch(err){ toast("המחיקה נכשלה."); }
   }
 });
+// after an action inside a client card, the card stays open on the same tab and scroll position
+function reopenCard(id){
+  const sh = $("sheet"), on = sh.querySelector("#stabs .on"), tab = on ? on.dataset.stab : null, y = sh.scrollTop;
+  openEdit(id);
+  if (tab && tab!=="cut"){ const b = document.querySelector(`#stabs [data-stab="${tab}"]`); if (b) b.click(); }
+  requestAnimationFrame(()=>{ sh.scrollTop = y; });
+}
 function openEdit(id){
   const c = ALL.find(x=>x.id===id); if(!c) return;
   editingId = id; armedDelete = false;
@@ -1524,20 +1531,20 @@ $("sheet").addEventListener("click", async e=>{
     const dt = $("a-date").value; if(!dt){ toast("בחר תאריך."); return; }
     const doc = { client:c.id, date:dt, type:$("a-type").value, note:$("a-note").value.trim()||null };
     t.disabled = true;
-    try { await DB.collection("absences").doc(dt+"_"+c.id).set(doc); absences = absences.filter(a=>a.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]); renderAll(); closeSheet(); toast("נרשם: "+c.name); }
+    try { await DB.collection("absences").doc(dt+"_"+c.id).set(doc); absences = absences.filter(a=>a.id!==dt+"_"+c.id).concat([{id:dt+"_"+c.id, ...doc}]); renderAll(); reopenCard(c.id); toast("נרשם: "+c.name); }
     catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
     return;
   }
   if (act==="optout"){
     // the client asked to stop (or to resume) messages: kept on the card, every message list leaves him out
     const v = !c.optout; t.disabled = true;
-    try { await DB.collection("clients").doc(c.id).update({optout:v, optoutAt: v ? todayISO() : null}); c.optout = v; renderAll(); closeSheet(); toast(v ? "לא יקבל יותר הודעות: "+c.name : "חזר לקבל הודעות: "+c.name); }
+    try { await DB.collection("clients").doc(c.id).update({optout:v, optoutAt: v ? todayISO() : null}); c.optout = v; renderAll(); reopenCard(c.id); toast(v ? "לא יקבל יותר הודעות: "+c.name : "חזר לקבל הודעות: "+c.name); }
     catch(err){ toast("הפעולה נכשלה. נסה שוב."); t.disabled=false; }
     return;
   }
   if (act==="arch"){
     const v = !c.archived; t.disabled = true;
-    try { await DB.collection("clients").doc(c.id).update({archived:v}); c.archived = v; renderAll(); closeSheet(); toast(v ? "הועבר ללקוחות ישנים: "+c.name : "חזר ללקוחות פעילים: "+c.name); }
+    try { await DB.collection("clients").doc(c.id).update({archived:v}); c.archived = v; renderAll(); reopenCard(c.id); toast(v ? "הועבר ללקוחות ישנים: "+c.name : "חזר ללקוחות פעילים: "+c.name); }
     catch(err){ toast("הפעולה נכשלה. נסה שוב."); t.disabled=false; }
     return;
   }
@@ -1548,7 +1555,7 @@ $("sheet").addEventListener("click", async e=>{
       await DB.collection("visits").doc(v.id).delete();
       visits = visits.filter(x=>x.id!==v.id);
       if (v.date===c.lastCut){ const nd = ($("dv-date")||{}).value || null; await DB.collection("clients").doc(c.id).update({lastCut:nd}); c.lastCut = nd; }
-      renderAll(); closeSheet(); toast("התספורת נמחקה");
+      renderAll(); reopenCard(c.id); toast("התספורת נמחקה");
     } catch(err){ toast("המחיקה נכשלה. נסה שוב."); t.disabled=false; }
     return;
   }
@@ -1574,7 +1581,7 @@ $("sheet").addEventListener("click", async e=>{
       if (!c.lastCut || dt >= c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut = dt; }
       if (c.archived && c.id!==CASUAL_ID){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
       visits = visits.concat([{id:vid, ...doc}]);
-      renderAll(); closeSheet(); toast("נרשם: "+c.name+(unpaidNow?" · חוב "+money(doc.owed):paid!=null?" · "+money(paid):"")+(toDebt>0?" · נסגר חוב "+money(toDebt):""));
+      renderAll(); reopenCard(c.id); toast("נרשם: "+c.name+(unpaidNow?" · חוב "+money(doc.owed):paid!=null?" · "+money(paid):"")+(toDebt>0?" · נסגר חוב "+money(toDebt):""));
     } catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
     return;
   }
@@ -1595,7 +1602,7 @@ $("sheet").addEventListener("click", async e=>{
     try {
       await DB.collection("clients").doc(c.id).update(patch);
       if (dateChanged){ const svc = svcById(S.defaultServiceId), pr = priceFor({...c, ...patch}, svc, dt), vid = visitId(dt, c.id); const vd = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null}; await DB.collection("visits").doc(vid).set(vd); visits = visits.concat([{id:vid, ...vd}]); }
-      Object.assign(c, patch); renderAll(); closeSheet(); toast("נשמר: "+name);
+      Object.assign(c, patch); renderAll(); reopenCard(c.id); toast("נשמר: "+name);
     } catch(err){ toast("השמירה נכשלה. נסה שוב."); t.disabled=false; }
     return;
   }
@@ -2054,7 +2061,7 @@ document.addEventListener("click", async e=>{
     for (const v of debtsOf(id)){ if (forgive) { sum += visitOwed(v); await forgiveDebt(v); } else sum += await settleDebt(v, visitOwed(v), todayISO()); }
     const c = ALL.find(x=>x.id===id);
     renderAll(); toast((forgive ? "החוב נמחק: " : "שולם: ")+(c?c.name:"")+" · "+money0(sum));
-    if (p.closest("#sheet") && $("sheet").querySelector(".debt-row")) openDebts(); else if (editingId===id) openEdit(id);
+    if (p.closest("#sheet") && $("sheet").querySelector(".debt-row")) openDebts(); else if (editingId===id) reopenCard(id);
   }catch(err){ toast("לא נשמר. נסה שוב."); p.disabled = false; }
 });
 function debtBoxHtml(c){
@@ -3584,7 +3591,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v24";
+const APP_VERSION = "usual-v25";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
