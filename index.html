@@ -667,9 +667,10 @@ body{background:var(--bg);color:var(--ink)}
           <option value="">הכל</option><option value="week">השבוע הקרוב</option><option value="next">בשבוע שאחריו</option>
           <option value="late">באיחור</option><option value="missed">לא הגיעו בשבוע שעבר</option></select></label>
         <label class="f">טלפון<select id="f-phone"><option value="">הכל</option><option value="yes">עם טלפון</option><option value="no">בלי טלפון</option></select></label>
+        <label class="f">דרך תשלום<select id="f-pay"><option value="">הכל</option>${PAY_OPTS.map(o=>`<option value="${o}">שילם ב${o==="העברה"?"העברה":o}</option>`).join("")}<option value="debt">יש חוב</option></select></label>
+        <label class="f full">לא הסתפר יותר מ<select id="f-ago"><option value="">—</option><option value="14">שבועיים</option><option value="21">3 שבועות</option><option value="28">4 שבועות</option><option value="42">6 שבועות</option></select></label>
         <label class="f">הסתפר מתאריך<input id="f-from" type="date"></label>
         <label class="f">עד תאריך<input id="f-to" type="date"></label>
-        <label class="f">לא הסתפר יותר מ<select id="f-ago"><option value="">—</option><option value="14">שבועיים</option><option value="21">3 שבועות</option><option value="28">4 שבועות</option><option value="42">6 שבועות</option></select></label>
       </div>
       <div class="bar" style="border-top:1px solid var(--line);border-bottom:0"><span class="meta" id="f-count"></span><button type="button" class="btn ghost sm" id="f-clear">נקה סינון</button></div>
     </div>
@@ -1208,7 +1209,7 @@ $("copyBtn").addEventListener("click", async e=>{
 });
 
 // ---------- CLIENTS
-const FIDS = ["f-q","f-weeks","f-due","f-phone","f-from","f-to","f-ago"];
+const FIDS = ["f-q","f-weeks","f-due","f-phone","f-pay","f-from","f-to","f-ago"];
 function fv(id){ return $(id).value; }
 function filterActive(){ return FIDS.some(id=>fv(id)); }
 function passesFilter(c){
@@ -1229,6 +1230,9 @@ function passesFilter(c){
   if ((from||to) && !c.lastCut) return false;
   if (from && c.lastCut < from) return false;
   if (to && c.lastCut > to) return false;
+  const pay = fv("f-pay");
+  if (pay==="debt"){ if (!(debtOf(c.id)>0)) return false; }
+  else if (pay){ if (!visits.some(v=>v.client===c.id && String(v.pay||"").includes(pay))) return false; }
   const ago = fv("f-ago");
   if (ago){ if (!c.lastCut || (T-parse(c.lastCut))/DAY <= Number(ago)) return false; }
   const due = fv("f-due");
@@ -1273,7 +1277,7 @@ function renderClients(){
     const life = visits.reduce((a,v)=>v.client===c.id ? a+visitPaid(v) : a, 0) + sales.reduce((a,x)=>x.client===c.id?a+(Number(x.price)||0):a,0);
     const badge = c.archived ? '<span class="cb mute">ישן</span>' : ld>=1 ? `<span class="cb w">באיחור ${ld}</span>` : nd && (nd-T)/DAY<7 ? `<span class="cb s">${DFULL[new Date(nd).getUTCDay()]}</span>` : c.lastCut ? '<span class="cb o">בזמן</span>' : '<span class="cb mute">חדש</span>';
     return `<div class="crow" data-open="${esc(c.id)}" tabindex="0" role="button">${avatar(c)}
-      <span class="cn">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}${absBadges(c.id)}</span>
+      <span class="cn">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}${absBadges(c.id)}${debtPill(c.id)}</span>
       <span class="cs">${wk(c)}${since!=null?" · היה לפני "+(since===0?"היום":since===1?"יום":since+" ימים").replace("לפני היום","היום"):" · אין תספורת"}${c.phone?"":" · בלי טלפון"}</span>
       <span class="cv"><b class="fig">${money0(life)}</b>${badge}</span>
       <span class="cols">${c.lastCut?fmt(parse(c.lastCut)):"—"}</span><span class="cols">${wk(c)}</span><span class="cols">${nd?fmt(nd):"—"}</span><span class="cols ph">${c.phone?esc(c.phone):'<span class="pill p-miss">חסר</span>'}</span>
@@ -1381,6 +1385,7 @@ function openEdit(id){
       <div class="ch-k"><button type="button" data-stab-go="pay"><b class="fig">${money0(m.paid+m.prod)}</b><span>שילם סה"כ</span></button><button type="button" data-stab-go="pay"><b class="fig">${m.n}</b><span>ביקורים</span></button><button type="button" data-stab-go="pay"><b class="fig">${money0(m.tips)}</b><span>טיפים${m.tipN?` · ${m.tipN} פעמים`:""}</span></button><button type="button" data-stab-go="info"><b>${wk(c)}</b><span>${ld>=1?`באיחור ${ld} ${ld===1?"יום":"ימים"}`:c.lastCut?"אחרונה "+fmt(parse(c.lastCut)):"אין תספורת"}</span></button></div>`; })()}
     <div class="seg stabs" id="stabs"><button type="button" data-stab="cut" class="on">תספורת</button><button type="button" data-stab="pay">תשלומים</button><button type="button" data-stab="info">פרטים</button><button type="button" data-stab="beh">התנהגות${(lateBy(c)>=1||missedInfo(c))?" ·":""}</button></div>
     <div data-sec="cut">
+    ${debtBoxHtml(c)}
     <div class="box" id="logBox"><h4>רשום תספורת</h4>
       <div class="fields">
         <label class="f">תאריך<input id="v-date" type="date" value="${iso(T)}"></label>
@@ -1390,7 +1395,8 @@ function openEdit(id){
         <label class="f">טיפ<input id="v-tip" type="number" inputmode="decimal" min="0" placeholder="0"></label>
         <label class="f">אמצעי תשלום<select id="v-pay"><option value="">—</option>${PAY_OPTS.map(o=>`<option>${o}</option>`).join("")}</select></label>
       </div>
-      <p class="note" style="margin:4px 0 8px">"שולם" זה כל הסכום שקיבלת, כולל הטיפ.</p>
+      <label class="chk"><input type="checkbox" id="v-unpaid"> לא שילם (נרשם כחוב)</label>
+      <p class="note" style="margin:4px 0 8px">"שולם" זה כל הסכום שקיבלת, כולל הטיפ.${debtOf(c.id)>0?` אם שילם גם על החוב (${money0(debtOf(c.id))}), כתוב את כל הסכום: מה שמעל המחיר והטיפ סוגר את החוב.`:""}</p>
       <div><button type="button" class="btn" data-act="log">רשום</button></div>
       ${vh?`<div class="vh">${vh}</div>`:""}<div id="delVisitBox"></div>
     </div>
@@ -1552,16 +1558,23 @@ $("sheet").addEventListener("click", async e=>{
     const price = $("v-price").value==="" ? null : Number($("v-price").value);
     const paid = $("v-paid").value==="" ? null : Number($("v-paid").value);
     const tip = Number($("v-tip").value)||0, pay = $("v-pay").value;
-    const doc = { client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price, paid };
-    if (tip>0) doc.tip = tip; if (pay) doc.pay = pay;
+    const unpaidNow = $("v-unpaid") && $("v-unpaid").checked;
+    const doc = { client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price, paid: unpaidNow ? 0 : paid };
+    if (unpaidNow){ doc.owed = Number(price)||0; doc.note = "לא שילם"; }
+    else { if (tip>0) doc.tip = tip; if (pay) doc.pay = pay; }
+    // money above price + tip pays off an open debt first
+    const owedBefore = debtsOf(c.id).filter(v=>v.date<=dt), extra = !unpaidNow && paid!=null && price!=null ? paid - price - tip : 0;
+    const toDebt = Math.min(Math.max(0,extra), owedBefore.reduce((a,v)=>a+visitOwed(v),0));
+    if (toDebt>0) doc.paid = paid - toDebt;
     t.disabled = true;
     try {
       const vid = visitId(dt, c.id);
       await DB.collection("visits").doc(vid).set(doc);
+      let left = toDebt; for (const ov of owedBefore){ if (left<=0) break; left -= await settleDebt(ov, left, dt, pay||null); }
       if (!c.lastCut || dt >= c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut = dt; }
       if (c.archived && c.id!==CASUAL_ID){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
       visits = visits.concat([{id:vid, ...doc}]);
-      renderAll(); closeSheet(); toast("נרשם: "+c.name+(paid!=null?" · "+money(paid):""));
+      renderAll(); closeSheet(); toast("נרשם: "+c.name+(unpaidNow?" · חוב "+money(doc.owed):paid!=null?" · "+money(paid):"")+(toDebt>0?" · נסגר חוב "+money(toDebt):""));
     } catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
     return;
   }
@@ -1987,6 +2000,69 @@ const _rh = renderHome; renderHome = function(){ _rh(); renderU(); renderMoney()
 // one rule for money on every screen: paid (incl. tip) if recorded, else the price, else the regular price on that date
 const visitPaid = v => { const r = visitValue(v); return r.val!=null ? Number(r.val)||0 : 0; };
 const money0 = n => (n<0?"−":"") + "₪" + Math.abs(Math.round(n)).toLocaleString("en-US");
+// ---------- DEBTS: a visit that wasn't paid stays open until the client pays for it
+// v.owed = what is still owed. Older visits saved before this only have paid 0 and the note "לא שילם".
+function visitOwed(v){
+  if (!v || v.client===CASUAL_ID) return 0;
+  if (v.owed!=null) return Math.max(0, Number(v.owed)||0);
+  if (Number(v.paid)===0 && !v.settledOn && /לא שילם/.test(v.note||"")){
+    if (v.price!=null) return Number(v.price)||0;
+    const c = ALL.find(x=>x.id===v.client), p = c ? priceFor(c, v.serviceId ? svcById(v.serviceId) : null, v.date) : null;
+    return p!=null ? Number(p)||0 : 0;
+  }
+  return 0;
+}
+function debtsOf(id){ return visits.filter(v=>v.client===id && visitOwed(v)>0).sort((a,b)=>a.date.localeCompare(b.date)); }
+function debtOf(id){ return debtsOf(id).reduce((a,v)=>a+visitOwed(v),0); }
+function debtList(){
+  const m = {}; visits.forEach(v=>{ const o = visitOwed(v); if (o>0) (m[v.client]=m[v.client]||[]).push(v); });
+  return Object.entries(m).map(([id,vs])=>({c:ALL.find(x=>x.id===id), id, vs:vs.sort((a,b)=>a.date.localeCompare(b.date)), sum:vs.reduce((a,v)=>a+visitOwed(v),0)})).sort((a,b)=>a.vs[0].date.localeCompare(b.vs[0].date));
+}
+// money paid later goes onto the visit that was owed, so the tip and the new visit stay clean
+async function settleDebt(v, amt, onDate, pay){
+  const o = visitOwed(v), a = Math.min(o, Number(amt)||0); if (a<=0) return 0;
+  const patch = {owed: o-a, paid: (Number(v.paid)||0)+a};
+  if (o-a<=0) patch.settledOn = onDate || todayISO();
+  if (pay && !v.pay) patch.pay = pay;
+  await DB.collection("visits").doc(v.id).update(patch); Object.assign(v, patch);
+  return a;
+}
+async function forgiveDebt(v){
+  const patch = {owed: 0, forgiven: true, settledOn: todayISO()};
+  await DB.collection("visits").doc(v.id).update(patch); Object.assign(v, patch);
+}
+const debtPill = id => { const d = debtOf(id); return d>0 ? ` <span class="pill p-debt">חוב ${money0(d)}</span>` : ""; };
+function openDebts(){
+  const L = debtList(), tot = L.reduce((a,x)=>a+x.sum,0);
+  openSheet(`
+    <div class="sh-head"><div style="flex:1"><h3>חובות פתוחים</h3><div class="meta">${L.length ? `${L.length===1?"לקוח אחד חייב":L.length+" לקוחות חייבים"} ${money0(tot)} בסך הכול. כשלקוח משלם, לחץ "שילם" והחוב נסגר.` : "אין חובות פתוחים."}</div></div><button type="button" class="btn ghost sm" data-act="close">סגור</button></div>
+    <div class="list">${L.map(x=>`<div class="debt-row">
+      <div class="debt-who" data-open="${esc(x.id)}"><b>${esc(x.c ? x.c.name : "לקוח שנמחק")}</b><span class="meta">${x.vs.map(v=>fmt(parse(v.date))+(x.vs.length>1?" · "+money0(visitOwed(v)):"")).join(" , ")}${x.vs[0].note?" · "+esc(x.vs[0].note):""}</span></div>
+      <b class="fig debt-sum">${money0(x.sum)}</b>
+      <div class="debt-acts"><button type="button" class="btn sm" data-debt-pay="${esc(x.id)}">שילם</button><button type="button" class="btn ghost sm" data-debt-forgive="${esc(x.id)}">ויתרתי</button></div>
+    </div>`).join("")}</div>`);
+}
+document.addEventListener("click", async e=>{
+  if (e.target.closest("#umDebt")){ openDebts(); return; }
+  const who = e.target.closest(".debt-who[data-open]"); if (who){ openEdit(who.dataset.open); return; }
+  const p = e.target.closest("[data-debt-pay],[data-debt-forgive]"); if (!p) return;
+  const id = p.dataset.debtPay || p.dataset.debtForgive, forgive = !!p.dataset.debtForgive;
+  if (forgive && !p.dataset.sure){ p.dataset.sure = "1"; p.textContent = "לחץ שוב לוויתור"; return; }
+  p.disabled = true;
+  try{
+    let sum = 0;
+    for (const v of debtsOf(id)){ if (forgive) { sum += visitOwed(v); await forgiveDebt(v); } else sum += await settleDebt(v, visitOwed(v), todayISO()); }
+    const c = ALL.find(x=>x.id===id);
+    renderAll(); toast((forgive ? "החוב נמחק: " : "שולם: ")+(c?c.name:"")+" · "+money0(sum));
+    if (p.closest("#sheet") && $("sheet").querySelector(".debt-row")) openDebts(); else if (editingId===id) openEdit(id);
+  }catch(err){ toast("לא נשמר. נסה שוב."); p.disabled = false; }
+});
+function debtBoxHtml(c){
+  const ds = debtsOf(c.id); if (!ds.length) return "";
+  const sum = ds.reduce((a,v)=>a+visitOwed(v),0);
+  return `<div class="box debt-box"><h4>חוב פתוח: <span class="fig">${money0(sum)}</span></h4><div class="meta">${ds.map(v=>fmt(parse(v.date))+" · "+money0(visitOwed(v))).join(" , ")}</div>
+    <div style="margin-top:8px;display:flex;gap:8px"><button type="button" class="btn sm" data-debt-pay="${esc(c.id)}">שילם את החוב</button><button type="button" class="btn ghost sm" data-debt-forgive="${esc(c.id)}">ויתרתי</button></div></div>`;
+}
 function renderMoney(){
   const box = $("uMoney"); if (!box) return;
   const today = iso(T), mk = today.slice(0,7), day = Number(today.slice(8,10));
@@ -2023,6 +2099,7 @@ function renderMoney(){
     <div class="um-d">${delta==null ? `<span class="um-dm">אין נתונים מ${MONTHS[Number(pk.slice(5,7))-1]} להשוואה</span>` : `<span class="um-pill ${up?"up":"down"} fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up?"M7 17 17 7M9 7h8v8":"M7 7l10 10M17 9v8H9"}"/></svg>${Math.abs(delta).toFixed(1)}%</span><span class="um-dm">מול ${MONTHS[Number(pk.slice(5,7))-1]}, עד אותו תאריך (${money0(prev)})</span>`}</div>
     <svg class="um-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="umg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBEA" stop-opacity=".45"/><stop offset="1" stop-color="#8CCBEA" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#umg)"/><path d="${line}" fill="none" stroke="#5FAED6" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:""}</svg>
     <div class="um-k"><div><b class="fig">${cuts}</b><span>ביקורים</span></div><div><b class="fig">${money0(avg)}</b><span>ממוצע לביקור</span></div><div><b class="fig">${tot?Math.round(onT/tot*100)+"%":"—"}</b><span>חזרו בזמן</span></div></div>
+    ${(()=>{ const L = debtList(); if (!L.length) return ""; const t = L.reduce((a,x)=>a+x.sum,0); return `<button type="button" class="um-debt" id="umDebt"><span><em>חובות פתוחים</em><b class="fig">${money0(t)}</b><i>${L.length===1 ? (L[0].c?esc(L[0].c.name):"לקוח אחד") : L.length+" לקוחות"} · מהוותיק: ${fmt(parse(L[0].vs[0].date))}</i></span><span class="um-go">לרשימה</span></button>`; })()}
     ${late.length ? `<div class="um-wait"><div><span>כסף שמחכה בלקוחות שמאחרים</span><b class="fig">${money0(waiting)}</b> <em>${late.length} לקוחות</em></div><button type="button" class="um-go" id="umGo">החזר אותם</button></div>` : ""}`;
 }
 document.addEventListener("click", e=>{ if (e.target.id==="umGo"){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
@@ -2412,20 +2489,35 @@ async function impRun(){
 // ---------- paste a typed note (e.g. from the iPhone Notes app): no AI, read line by line
 const PAYW = {"מזומן":"מזומן","אשראי":"אשראי","ביט":"ביט","פייבוקס":"פייבוקס","paybox":"פייבוקס","כרטיסייה":"כרטיסייה","כרטיסיה":"כרטיסייה","העברה":"העברה","צ'ק":"צ'ק"};
 function noteYear(d, m){ const t = new Date(T), y = t.getUTCFullYear(); const c = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; return c<=iso(T) ? c : `${y-1}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+// what a line says about the visit, read before the name: these words are never part of a name
+const NOTE_RX = {
+  noshow: /(?:^|\s)(?:לא\s+הגיע[ה]?|לא\s+בא[ה]?|הבריז[ה]?|הבריח[ה]?|לא\s+הופיע[ה]?)(?=[\s.,!]|$)/,
+  late: /(?:^|\s)(?:איחר[ה]?|הגיע[ה]?\s+באיחור|באיחור)(?:\s+של)?\s*(?:ב[-־]?\s*)?(\d{1,3})?\s*(?:דק(?:ות|ה|'|׳)?)?(?=[\s.,!]|$)/,
+  unpaid: /(?:^|\s)(?:לא\s+שילמ?[ה]?|לא\s+שולם|ישלם|תשלם|בהקפה|חייב[ת]?(?:\s+לי)?|(?:ב)?פעם\s+ה?באה(?:\s+(?:כפול|ישלם|תשלם|משלם|משלמת))?)(?=[\s.,!]|$)/g,
+  debtPay: /(?:^|\s)(?:שילמ?[ה]?\s+)?(?:גם\s+)?(?:על|ל|את)?\s*ה?(?:פעם|תספורת|תור)\s+(?:ה?קודמ[ת]?|ה?קודם|ש?עבר[ה]?|הקודמת)|(?:^|\s)(?:החזיר[ה]?|סגר[ה]?|כיס[הת]|שילמ?[ה]?)\s+(?:את\s+)?ה?חוב|(?:^|\s)(?:על|כולל|\+)\s*ה?חוב|(?:^|\s)שילמ?[ה]?\s+כפול|(?:^|\s)כפול(?=[\s.,!]|$)/g
+};
 function parseNoteText(text, fallback){
   const out = []; let date = fallback || null;
   String(text||"").split(/\r?\n/).forEach(line0=>{
     let line = line0.replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
     if (!line) return;
-    const dm = line.match(/^(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?$/);
+    const dm = line.match(/^(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?[.:]?$/);
     if (dm){ const d=+dm[1], m=+dm[2]; if (d>=1&&d<=31&&m>=1&&m<=12){ date = dm[3] ? `${dm[3].length===2?"20"+dm[3]:dm[3]}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}` : noteYear(d,m); } return; }
     if (/^\d{1,2} \S+ \d{4}/.test(line) || /^\d{1,2}:\d{2}/.test(line)) return;   // "16 December 2026 at 20:16"
     const notes = []; line = line.replace(/\(([^)]*)\)/g, (_,x)=>{ notes.push(x.trim()); return " "; });
-    let unpaid = false, cancel = false;
-    if (/לא שילם|לא שילמה/.test(line)){ unpaid = true; line = line.replace(/לא שילם[ה]?/g," "); notes.unshift("לא שילם"); }
+    line = " "+line.replace(/[.,;!]+(?=\s|$)/g," ").replace(/\s+/g," ").trim()+" ";
+    // 1. read the status words first and take them out, so they never end up in the name
+    let noshow = false, unpaid = false, debtPay = false, cancel = false;
+    if (NOTE_RX.noshow.test(line)){ noshow = true; line = line.replace(NOTE_RX.noshow," "); notes.unshift("לא הגיע"); }
+    const lm = line.match(NOTE_RX.late);
+    if (lm){ notes.push(lm[1] ? `איחר ${lm[1]} דקות` : "איחר"); line = line.replace(NOTE_RX.late," "); }
+    line = line.replace(NOTE_RX.unpaid, m=>{ unpaid = true; notes.push(m.trim()); return " "; });
+    line = line.replace(NOTE_RX.debtPay, m=>{ debtPay = true; notes.push(m.trim()); return " "; });
     const cm = line.match(/(?:^|\s)ביטל[ה]?(?=\s|$)(.*)$/);
     if (cm){ cancel = true; if (cm[1].trim()) notes.push("ביטל "+cm[1].trim()); line = line.slice(0, cm.index); }
-    const tk = line.replace(/₪/g," ₪ ").replace(/(\d)([^\d\s.])/g,"$1 $2").split(" ").filter(Boolean);
+    if (unpaid && !notes.some(n=>/לא שילם/.test(n))) notes.unshift("לא שילם");
+    // 2. money and payment method
+    const tk = line.replace(/₪/g," ₪ ").replace(/(\d)([^\d\s.])/g,"$1 $2").replace(/([^\d\s.₪])(\d)/g,"$1 $2").split(" ").filter(Boolean);
     const name = [], parts = []; let tip = 0, pending = null, nameDone = false;
     for (let i=0;i<tk.length;i++){
       const w = tk[i];
@@ -2437,21 +2529,32 @@ function parseNoteText(text, fallback){
         parts.push({amt, pay:null}); continue;
       }
       if (PAYW[w]){ nameDone = true; const last = parts[parts.length-1]; if (last && !last.pay) last.pay = PAYW[w]; else pending = PAYW[w]; continue; }
-      if (w==="טיפ" || w==="שילם" || w==="שילמה") { nameDone = true; continue; }
+      if (w==="טיפ" || w==="שילם" || w==="שילמה" || w==="ב" || w==="ו" || w==="עם" || w==="גם") { if (name.length) nameDone = true; continue; }
       if (!nameDone) name.push(w); else notes.push(w);
     }
     if (pending){ const p = parts.find(x=>!x.pay); if (p) p.pay = pending; else if (!parts.length) notes.push(pending); }
     let nm0 = name.join(" ").replace(/(^|\s)(חיל הים|חיל האוויר|חיילת|חייל)(?=\s|$)/g," ").replace(/\s+/g," ").trim();
     let soldierHint = nm0 !== name.join(" ").trim();
     if (/(^| )ילד( |$)/.test(nm0) && nm0.split(" ").length>1) nm0 = nm0.replace(/(^| )ילד( |$)/," ").replace(/\s+/g," ").trim()+" ילד";
+    // 3. think about the name: the longest start of it that is a client we know wins; the rest is a note
+    let longName = false;
+    const ws = nm0.split(" ").filter(Boolean);
+    if (ws.length>2){
+      let hit = null;
+      for (let k=Math.min(4, ws.length-1); k>=2 && !hit; k--){ const m = matchClient(ws.slice(0,k).join(" ")); if (m) hit = k; }
+      if (hit){ notes.push(ws.slice(hit).join(" ")); nm0 = ws.slice(0,hit).join(" "); }
+      else if (ws.length>3) longName = true;
+    }
     const kind = !nm0 || /^(בחור|בחורה|ילד|ילדה|לקוח|לקוחה)$/.test(nm0) || !nm0.includes(" ") ? "casual" : "full";
     const paidSum = parts.reduce((a,x)=>a+x.amt,0) + tip;
     const pays = parts.filter(x=>x.pay); const pay = pays.length>1 ? pays.map(x=>x.pay+" "+x.amt+"₪").join(" + ") : (pays[0]||{}).pay || null;
     out.push({date, raw: line0.trim().slice(0,120), name: kind==="casual" && !nm0.includes(" ") ? (nm0||"לקוח מזדמן") : nm0, kind,
-      paid: unpaid ? 0 : (parts.length||tip ? paidSum : null), tip, tipExplicit: tip>0, pay, note: notes.filter(Boolean).join(" · ") || null, cancel, unpaid, soldierHint});
+      paid: unpaid ? 0 : (parts.length||tip ? paidSum : null), tip: unpaid ? 0 : tip, tipExplicit: !unpaid && tip>0, pay: unpaid ? null : pay, owedHint: unpaid && parts.length ? paidSum : null,
+      note: [...new Set(notes.filter(Boolean))].join(" · ") || null, cancel, noshow, unpaid, debtPay, soldierHint, longName});
   });
   return out;
 }
+
 function openPaste(){
   IMP = { files:[], rows:[], busy:false, paste:true };
   openSheet(`
@@ -2522,7 +2625,6 @@ $("sheet").addEventListener("click", e=>{
 });
 $("sheet").addEventListener("change", e=>{ if (e.target.id==="fd-day" && e.target.value) openFixDay(e.target.value); });
 function impPrepare(raw){
-  const seen = {};
   return raw.filter(r=>r && (r.name||r.raw)).map((r,i)=>{
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date||"")) && String(r.date)<=iso(T) ? String(r.date) : null;
     const kind = ["full","casual","ask"].includes(r.kind) ? r.kind : "ask";
@@ -2537,29 +2639,66 @@ function impPrepare(raw){
       if (!m){ m = fuzzyClient(name); if (m) how = "fuzzy"; }
     }
     let act = kind==="casual" && !m ? "casual" : kind==="ask" ? (m?"c:"+m.id:"skip") : m ? "c:"+m.id : "new";
-    let flag = kind==="ask" ? "צריך החלטה" : (how==="ai"||how==="fuzzy") && nm(m.name)!==nm(name) ? "לבדוק: "+m.name : "";
-    if (m && date && visits.some(v=>v.client===m.id && v.date===date)){ act="skip"; flag="כבר רשום ביומן"; }
-    const key = date+"|"+(m?m.id:nm(name));
-    if (kind!=="casual" && date){ seen[key]=(seen[key]||0)+1; if (seen[key]>1){ flag="פעמיים באותו יום"; } }
-    let fl2 = flag;
-    if (r.cancel){ act = m ? "c:"+m.id : "skip"; fl2 = m ? "ביטול (לא ביקור)" : "ביטול: לא נמצא לקוח"; }
-    if (!fl2 && r.unpaid) fl2 = "לא שילם";
-    if (!fl2 && r.soldierHint && m && !m.soldier) fl2 = "חייל?";
-    // money from a typed note: paid is the total, anything above the regular price that day is a tip
-    let paid = r.paid!=null ? Number(r.paid) : null, tip = Number(r.tip)||0, base = price;
-    if (paid!=null && date && !r.cancel){
-      const ds = svcById(S.defaultServiceId), at = ds ? svcPriceAt(ds, date) : null;
-      const reg = at ? ((m && m.soldier && at.soldierPrice!=null) ? at.soldierPrice : at.price) : null;
-      if (r.unpaid) base = reg;
-      else if (r.tipExplicit) base = paid - tip;
-      else if (reg!=null && paid > reg){ base = reg; tip = paid - reg; }
-      else base = paid;
+    const flags = [];
+    if (kind==="ask") flags.push("צריך החלטה");
+    else if ((how==="ai"||how==="fuzzy") && nm(m.name)!==nm(name)) flags.push("לבדוק: "+m.name);
+    if (r.longName && !m) flags.push("שם ארוך: לבדוק");
+    const away = r.cancel ? "cancel" : r.noshow ? "noshow" : null;
+    if (away){ act = m ? "c:"+m.id : "skip"; flags.length = 0; flags.push(m ? (away==="cancel" ? "ביטל: לא נרשם ביקור" : "לא הגיע: נרשם כהברזה, לא כביקור") : (away==="cancel" ? "ביטל: לא נמצא כרטיס" : "לא הגיע: לא נמצא כרטיס")); }
+    else if (m && date && visits.some(v=>v.client===m.id && v.date===date)){ act="skip"; flags.push("כבר רשום ביומן"); }
+    if (!away && r.soldierHint && m && !m.soldier) flags.push("חייל?");
+    return {i, date, raw:String(r.raw||name).slice(0,120), name, kind, priceIn: price ?? (r.owedHint!=null ? Number(r.owedHint) : null), phone, act, flags,
+      paidIn: r.paid!=null ? Number(r.paid) : null, tipIn: Number(r.tip)||0, tipExplicit: !!r.tipExplicit, unpaid: !!r.unpaid, debtPay: !!r.debtPay,
+      pay: r.pay||null, note: r.note||null, cancel: away==="cancel", noshow: away==="noshow"};
+  });
+}
+// money per row, recalculated whenever a row changes: price, tip, a new debt, or an old debt this payment closes
+function impMoney(){
+  const rows = IMP.rows, open = {};
+  const key = r => r.act.startsWith("c:") ? r.act.slice(2) : r.act==="new" ? "n:"+nm(r.name) : null;
+  const order = [...rows].sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.i-b.i);
+  // the same person twice on the same day: both rows are marked, so one can be skipped
+  const cnt = {}; rows.forEach(r=>{ const k = key(r); if (k && r.date && r.act!=="skip" && !r.cancel && !r.noshow) cnt[r.date+"|"+k]=(cnt[r.date+"|"+k]||0)+1; });
+  order.forEach(r=>{
+    r.price = r.priceIn; r.paid = r.paidIn; r.tip = r.tipIn; r.owed = 0; r.settle = []; r.debtBefore = 0; r.mflags = [];
+    const k = key(r);
+    r.dup = !!(k && r.date && cnt[r.date+"|"+k]>1 && r.act!=="skip");
+    if (r.dup) r.mflags.push("רשום פעמיים ביום הזה");
+    if (!k || r.act==="skip" || r.cancel || r.noshow || !r.date) return;
+    if (!open[k]) open[k] = k.startsWith("n:") ? [] : debtsOf(k).map(v=>({v, amt:visitOwed(v), date:v.date}));
+    const c = k.startsWith("n:") ? null : ALL.find(x=>x.id===k);
+    const ds = svcById(S.defaultServiceId);
+    const reg = c ? priceFor(c, ds, r.date) : ds ? svcPriceAt(ds, r.date).price : null;
+    const avail = open[k].filter(d=>d.amt>0 && d.date<r.date);
+    const owedNow = avail.reduce((a,d)=>a+d.amt,0); r.debtBefore = owedNow;
+    if (r.unpaid){
+      r.price = r.priceIn!=null ? r.priceIn : reg; r.paid = 0; r.tip = 0; r.owed = Number(r.price)||0;
+      if (r.owed) open[k].push({row:r, amt:r.owed, date:r.date});
+      r.mflags.push(r.owed ? `לא שילם: נרשם חוב ${money(r.owed)}` : "לא שילם: אין מחיר, כתוב סכום");
+      return;
     }
-    return {i, date, raw:String(r.raw||name).slice(0,120), name, kind, price: base, phone, act, flag: fl2, paid, tip, pay: r.pay||null, note: r.note||null, cancel: !!r.cancel};
+    if (r.paidIn==null){ if (owedNow) r.mflags.push(`יש לו חוב ${money(owedNow)}`); return; }
+    let paid = r.paidIn, tip = r.tipIn, base, toDebt = 0;
+    if (r.tipExplicit) base = paid - tip;
+    else if (reg!=null && paid > reg){ base = reg; tip = paid - reg; }
+    else base = paid;
+    if (owedNow>0){
+      // money above today's price closes old debt first; only what is left is a tip
+      if (!r.tipExplicit && tip>0) { toDebt = Math.min(tip, owedNow); tip -= toDebt; }
+      else if (r.debtPay && !tip){ toDebt = Math.min(paid, owedNow); base = paid - toDebt; r.mflags.push("לבדוק: גם התספורת של היום שולמה?"); }
+      let left = toDebt;
+      for (const d of avail){ if (!left) break; const a = Math.min(d.amt, left); d.amt -= a; left -= a; r.settle.push({d, amt:a}); }
+      r.mflags.push(toDebt>0 ? `סוגר חוב ${money(toDebt)}`+(owedNow-toDebt>0 ? ` · נשאר ${money(owedNow-toDebt)}` : "") : `יש לו חוב ${money(owedNow)}`);
+    } else if (r.debtPay && tip>0 && !r.tipExplicit){
+      // "paid for last time" but no debt on record: the money is real, it just isn't a tip
+      r.mflags.push(`על פעם קודמת, אין חוב רשום: ${money(tip)} לא נספר כטיפ`); base += tip; tip = 0;
+    }
+    r.price = base; r.paid = paid - toDebt; r.tip = tip;
   });
 }
 function impRender(){
   const rows = IMP.rows; if (!rows.length){ $("imp-review").innerHTML=""; return; }
+  impMoney();
   const pool = ALL.filter(c=>c.id!==CASUAL_ID).sort((a,b)=>a.name.localeCompare(b.name,"he"));
   const groups = {}; rows.forEach(r=>{ (groups[r.date||"none"]=groups[r.date||"none"]||[]).push(r); });
   const html = Object.keys(groups).sort().map(d=>{
@@ -2567,8 +2706,11 @@ function impRender(){
     return `<div class="imp-day"><h4>${d==="none"?"בלי תאריך: יווצרו כרטיסים בלבד":"יום "+DN[new Date(parse(d)).getUTCDay()]+" "+fmt(parse(d))}${d!=="none"?` <span class="meta">${groups[d].length} בקובץ · ${inDb} כבר ביומן</span>`:""}</h4>`+
     groups[d].map(r=>{
       const m = r.act.startsWith("c:") ? ALL.find(c=>c.id===r.act.slice(2)) : null;
-      return `<div class="imp-row${r.act==="skip"?" off":""}" data-ir="${r.i}">
-        <div class="imp-raw">${esc(r.raw)}${r.paid!=null&&!r.cancel?` <span class="pill p-ok">שולם ${esc(money(r.paid))}${r.tip?` · טיפ ${esc(money(r.tip))}`:""}</span>`:r.price!=null&&!r.cancel?` <span class="pill p-ok">${esc(money(r.price))}</span>`:""}${r.pay?` <span class="pill">${esc(r.pay)}</span>`:""}${r.flag?` <span class="pill p-warn">${esc(r.flag)}</span>`:""}</div>
+      const away = r.cancel || r.noshow;
+      const moneyPill = away ? "" : r.unpaid ? "" : r.paid!=null ? `<span class="pill p-ok">שולם ${esc(money(r.paid))}${r.tip?` · טיפ ${esc(money(r.tip))}`:""}</span>` : r.price!=null ? `<span class="pill p-ok">${esc(money(r.price))}</span>` : "";
+      const fl = [...r.flags, ...r.mflags];
+      return `<div class="imp-row${r.act==="skip"?" off":""}${r.dup?" dup":""}" data-ir="${r.i}">
+        <div class="imp-raw">${esc(r.raw)} ${moneyPill}${r.pay&&!away?` <span class="pill">${esc(r.pay)}</span>`:""}${fl.map(f=>` <span class="pill ${/חוב|לא שילם/.test(f)?"p-debt":"p-warn"}">${esc(f)}</span>`).join("")}</div>
         <div class="imp-ctl">
           <select data-ia="${r.i}" aria-label="מה לעשות עם ${esc(r.raw)}">
             <option value="new" ${r.act==="new"?"selected":""}>כרטיס חדש</option>
@@ -2578,20 +2720,23 @@ function impRender(){
             <optgroup label="כרטיס קיים">${pool.filter(c=>!m||c.id!==m.id).map(c=>`<option value="c:${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>
           </select>
           ${r.act==="new"?`<input type="text" data-in="${r.i}" value="${esc(r.name)}" aria-label="שם לכרטיס">`:""}
+          ${r.dup?`<button type="button" class="btn ghost sm" data-iskip="${r.i}">דלג על השורה הזו</button>`:""}
         </div></div>`;
     }).join("")+`</div>`;
   }).join("");
-  const n = rows.filter(r=>r.act!=="skip").length;
-  $("imp-review").innerHTML = html + `<div class="acts imp-foot"><div><button type="button" class="btn" id="imp-save" ${n?"":"disabled"}>רשום ${n} שורות</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div><div class="meta">${impSummary()}</div></div>`;
+  const n = rows.filter(r=>r.act!=="skip").length, dups = rows.filter(r=>r.dup).length;
+  $("imp-review").innerHTML = (dups ? `<div class="hint" style="margin:8px 0">${dups} שורות של אותו אדם באותו יום. דלג על אחת או השאר את שתיהן אם באמת היו שני תורים.</div>` : "") + html + `<div class="acts imp-foot"><div><button type="button" class="btn" id="imp-save" ${n?"":"disabled"}>רשום ${n} שורות</button><button type="button" class="btn ghost" data-act="close">ביטול</button></div><div class="meta">${impSummary()}</div></div>`;
 }
 function impSummary(){
   const r = IMP.rows, c = a => r.filter(x=>a(x.act)).length;
-  return `${c(a=>a.startsWith("c:"))} לכרטיסים קיימים · ${c(a=>a==="new")} כרטיסים חדשים · ${c(a=>a==="casual")} מזדמנים · ${c(a=>a==="skip")} מדולגים`;
+  const debt = r.filter(x=>x.act!=="skip").reduce((a,x)=>a+(x.owed||0),0), back = r.filter(x=>x.act!=="skip").reduce((a,x)=>a+(x.settle||[]).reduce((b,s)=>b+s.amt,0),0);
+  return `${c(a=>a.startsWith("c:"))} לכרטיסים קיימים · ${c(a=>a==="new")} כרטיסים חדשים · ${c(a=>a==="casual")} מזדמנים · ${c(a=>a==="skip")} מדולגים`+(debt?` · חובות חדשים ${money(debt)}`:"")+(back?` · חובות שנסגרו ${money(back)}`:"");
 }
 async function impSave(){
   if (!DB){ toast("אין חיבור לנתונים."); return; }
   const btn=$("imp-save"); btn.disabled=true;
-  const todo = IMP.rows.filter(r=>r.act!=="skip");
+  impMoney();
+  const todo = IMP.rows.filter(r=>r.act!=="skip").sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.i-b.i);
   const usedIds = new Set(visits.map(v=>v.id)), newCards = {};
   let done=0, made=0, vis=0;
   try{
@@ -2606,14 +2751,14 @@ async function impSave(){
         if (newCards[key]) cid = newCards[key];
         else {
           cid = "i"+Date.now().toString(36)+r.i;
-          const doc = {name:r.name, weeks:S.defaultWeeks||3, lastCut:r.date||null};
+          const doc = {name:r.name, weeks:S.defaultWeeks||3, lastCut:r.noshow||r.cancel ? null : r.date||null};
           if (r.phone && r.phone.length>=9) doc.phone = r.phone.startsWith("0") ? "972"+r.phone.slice(1) : r.phone;
           await DB.collection("clients").doc(cid).set(doc); newCards[key]=cid; made++;
           ALL.push({id:cid, ...doc});
         }
       }
       if (!r.date) continue;
-      if (r.cancel){ if (cid && cid!==CASUAL_ID){ const aid = r.date+"_"+cid, ad = {client:cid, date:r.date, type:"cancel", note:r.note||null}; await DB.collection("absences").doc(aid).set(ad); absences = absences.filter(a=>a.id!==aid).concat([{id:aid, ...ad}]); } continue; }
+      if (r.cancel || r.noshow){ if (cid && cid!==CASUAL_ID){ const aid = r.date+"_"+cid, ad = {client:cid, date:r.date, type:r.cancel?"cancel":"noshow", note:r.note||null}; await DB.collection("absences").doc(aid).set(ad); absences = absences.filter(a=>a.id!==aid).concat([{id:aid, ...ad}]); } r.done = true; continue; }
       let vid;
       if (cid===CASUAL_ID){ let k=1; while(usedIds.has(`${r.date}_casual-${k}`)) k++; vid=`${r.date}_casual-${k}`; }
       else { vid=`${r.date}_${cid}`; let k=2; while(usedIds.has(vid)) vid=`${r.date}_${cid}-${k++}`; }
@@ -2626,16 +2771,27 @@ async function impSave(){
         else v.price = r.price;
       }
       if (r.paid!=null){ v.paid = r.paid; if (r.tip) v.tip = r.tip; }
+      if (r.owed) v.owed = r.owed;
       if (r.pay) v.pay = r.pay;
       if (r.note) v.note = r.note;
       if (!v.serviceId){ const ds = svcById(S.defaultServiceId); if (ds){ v.serviceId = ds.id; v.serviceName = ds.name; } }
       await DB.collection("visits").doc(vid).set(v); visits = visits.filter(x=>x.id!==vid).concat([{id:vid, ...v}]); vis++;
+      r.vid = vid; r.done = true;
+      // this payment also closes older debts: the money moves to the visit that was owed
+      for (const s of r.settle||[]){
+        const old = s.d.v ? visits.find(x=>x.id===s.d.v.id) : s.d.row && s.d.row.vid ? visits.find(x=>x.id===s.d.row.vid) : null;
+        if (old) await settleDebt(old, s.amt, r.date);
+      }
       const c = ALL.find(x=>x.id===cid);
       if (c && cid!==CASUAL_ID && (!c.lastCut || r.date>c.lastCut)){ await DB.collection("clients").doc(cid).update({lastCut:r.date, ...(c.archived?{archived:false}:{})}); c.lastCut=r.date; }
     }
     closeSheet(); renderAll(); toast(`נרשמו ${vis} תספורות${made?`, ${made} כרטיסים חדשים`:""}`);
-  }catch(e){ toast(`נעצר אחרי ${done-1} שורות. מה שנרשם נשמר.`); btn.disabled=false; btn.textContent="נסה שוב את השאר"; IMP.rows.forEach((r,ix)=>{ if (todo.indexOf(r)>-1 && todo.indexOf(r)<done-1) r.act="skip"; }); }
+  }catch(e){ toast(`נעצר אחרי ${done-1} שורות. מה שנרשם נשמר.`); btn.disabled=false; btn.textContent="נסה שוב את השאר"; IMP.rows.forEach(r=>{ if (r.done) r.act="skip"; }); }
 }
+$("sheet").addEventListener("click", e=>{
+  const sk = e.target.closest("[data-iskip]");
+  if (sk && IMP){ const r = IMP.rows.find(x=>x.i===Number(sk.dataset.iskip)); if (r){ r.act="skip"; impRender(); } }
+});
 $("sheet").addEventListener("click", e=>{
   if (e.target.id==="imp-go") impRun();
   if (e.target.id==="imp-save") impSave();
@@ -3634,7 +3790,34 @@ input[type=date]{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 .sh-x{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--muted);display:grid;place-items:center;cursor:pointer;z-index:2}
 .sh-x svg{width:18px;height:18px;fill:currentColor}
 #sheet{position:relative}
+
+/* filters: two even columns that never spill past the card (iOS date fields have a wide built-in size) */
+.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:14px 14px 12px}
+.fgrid .f.full{grid-column:1/-1}
+.fgrid .f{display:flex;flex-direction:column;gap:5px;font-weight:600}
+.fgrid input,.fgrid select{display:block;width:100%;max-width:100%;min-width:0;height:44px;margin:0;font:inherit;font-size:.95rem;font-weight:500;text-align:start}
+.fgrid input[type=date]{-webkit-appearance:none;appearance:none;line-height:42px;padding-block:0}
+.fgrid input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
+.fgrid input[type=date]::-webkit-calendar-picker-indicator{margin:0}
+#f-panel{overflow:hidden;max-width:100%}
+@media(min-width:760px){.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.fgrid .f.full{grid-column:auto}}
+/* debts */
+.p-debt{background:var(--coral-soft);color:var(--coral-ink);font-weight:700}
+.um-debt{all:unset;box-sizing:border-box;cursor:pointer;margin-top:10px;width:100%;display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px 16px;background:var(--coral-soft);color:var(--coral-ink);border:1px solid color-mix(in srgb,var(--coral-ink) 25%,transparent)}
+.um-debt>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.um-debt em{font-style:normal;font-size:.82rem;font-weight:700;opacity:.85}
+.um-debt b{font-size:1.6rem;font-weight:700}
+.um-debt i{font-style:normal;font-size:.82rem;opacity:.8}
+.um-debt .um-go{background:var(--coral-ink);color:#fff}
+.debt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.debt-who{display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
+.debt-sum{font-size:1.15rem;color:var(--coral-ink)}
+.debt-acts{grid-column:1/-1;display:flex;gap:8px}
+.debt-box{border:1px solid color-mix(in srgb,var(--coral-ink) 30%,transparent);background:var(--coral-soft)}
+.debt-box h4{color:var(--coral-ink)}
+.imp-row.dup{background:color-mix(in srgb,var(--coral-soft) 60%,transparent);border-radius:12px;padding-inline:8px}
 </style>
+
 
 </body>
 </html>
