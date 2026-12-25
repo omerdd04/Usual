@@ -699,7 +699,7 @@ body{background:var(--bg);color:var(--ink)}
         <div class="glass card"><h3>ביקורים בחודש לפי שירות</h3><div id="donutSvc"></div></div>
       </div>
       <div class="glass card" id="absCard"></div>
-      <div class="glass card" id="trialCard"></div>
+      <div class="glass card" id="trialCard" hidden></div>
     </div>
   </section>
 
@@ -784,6 +784,8 @@ function fmt(t){ const d=new Date(t); return d.getUTCDate()+"."+(d.getUTCMonth()
 function iso(t){ return new Date(t).toISOString().slice(0,10); }
 function todayISO(){ return iso(today()); }
 // one id per visit; a second visit by the same client on the same day gets -2, -3 (never overwrite)
+// the server may already have sent the new row before this line runs: replace, never add a second copy
+function upsertById(arr, item){ return arr.filter(x=>x.id!==item.id).concat([item]); }
 function visitId(date, cid){ let id = date+"_"+cid, n = 2; while (visits.some(v=>v.id===id)) id = date+"_"+cid+"-"+(n++); return id; }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const $ = id => document.getElementById(id);
@@ -861,7 +863,8 @@ function skippedWeek(c){ const m = messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.i
 function inExperiment(c){ return c.phone && c.weeks>=2 && !c.noWa && !skippedWeek(c); }
 function bookBtn(c){ return isBooked(c) ? `<button type="button" class="pill p-ok bk" data-book="${esc(c.id)}" title="לחץ כדי לבטל">קבע תור ✓</button>` : `<button type="button" class="btn ghost sm bk" data-book="${esc(c.id)}">קבע כבר</button>`; }
 // Every week a fresh random 20% of the clients due for a reminder get no message.
-function isHold(c){ const m = messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.id); if (m) return m.group==="hold"; return hash(c.id+"|"+iso(SAT)) % 100 < HOLD_PCT; }
+// launch (26.12): the reminder experiment is off. Every due client with a phone gets a reminder; nobody is held back.
+function isHold(c){ return false; }
 function remindLogged(c){ return messages.find(x=>x.id==="r_"+iso(SAT)+"_"+c.id); }
 async function logReminderBatch(list){
   if (!DB) return 0;
@@ -997,15 +1000,14 @@ function renderHome(){
   const grp = (title, note, list, extra) => `<div class="bar"><span><b>${title}</b> <span class="meta">· ${list.length}</span></span></div>${note?`<p class="note" style="padding:8px 16px 0">${note}</p>`:""}${list.length ? list.map(c=>dueRow(c, extra?extra(c):"")).join("") : '<div class="empty">אין.</div>'}`;
   $("dueList").innerHTML = dueAll.length ? [
     grp("מקבלים הודעה", "", gMsg),
-    grp("קבוצת השוואה, לא מקבלים הודעה", "הוגרלו השבוע. לא לשלוח להם, כדי שאפשר יהיה לבדוק אם ההודעות עובדות.", gHold),
     grp("בלי הודעה מסיבה אחרת", "", gOther, why)
   ].join("") : `<div class="empty">אף לקוח רשום לא צריך תזכורת השבוע.</div>`;
   const nWeekly = dueAll.filter(c=>c.weeks===1).length, nNoPhone = dueAll.filter(c=>c.weeks>=2 && !c.phone).length;
   const remind = expAll.filter(c=>!holdSet.has(c.id) && !noMsg(c));
   $("heroN").textContent = dueAll.length;
-  $("heroChips").textContent = `${remind.length} מקבלים הודעה · ${holdSet.size} בקבוצת השוואה · ${nWeekly} כל שבוע`+(nNoPhone?` · ${nNoPhone} בלי טלפון`:"");
+  $("heroChips").textContent = `${remind.length} מקבלים הודעה · ${nWeekly} כל שבוע`+(nNoPhone?` · ${nNoPhone} בלי טלפון`:"");
   $("paste").textContent = remind.map(c=>[c.name,c.phone,c.weeks,c.lastCut].join(",")).join("\n") || "אף לקוח לא צריך תזכורת השבוע.";
-  $("pasteCount").textContent = remind.length+" לקוחות למוצ״ש "+fmt(SAT)+(logged?" · נרשם בניסוי":"");
+  $("pasteCount").textContent = remind.length+" לקוחות למוצ״ש "+fmt(SAT)+(logged?" · נשלח":"");
 
   // forecast
   const reg = clients.filter(c=>c.weeks && c.lastCut);
@@ -1204,8 +1206,8 @@ $("copyBtn").addEventListener("click", async e=>{
     if (weekOffset!==0) return; // only the current week's batch is recorded
     const list = clients.filter(c=>dueByRhythm(c) && inExperiment(c) && (isHold(c) || !noMsg(c)));
     const n = await logReminderBatch(list);
-    if (n) { renderHome(); renderStats(); toast("נרשמו "+n+" לקוחות בניסוי"); }
-  } catch(err){ toast("הרשימה הועתקה, אבל הרישום בניסוי נכשל. לחץ העתק שוב."); }
+    if (n) { renderHome(); renderStats(); toast("נרשמו "+n+" לקוחות שקיבלו תזכורת"); }
+  } catch(err){ toast("הרשימה הועתקה, אבל הרישום נכשל. לחץ העתק שוב."); }
 });
 
 // ---------- CLIENTS
@@ -1521,7 +1523,7 @@ $("sheet").addEventListener("click", async e=>{
     try {
       await DB.collection("clients").doc(id).set(doc);
       if (dt) await DB.collection("visits").doc(dt+"_"+id).set({client:id, date:dt});
-      ALL = ALL.concat([{id, ...doc}]); syncActive(); if (dt) visits = visits.concat([{id:dt+"_"+id, client:id, date:dt}]);
+      ALL = upsertById(ALL, {id, ...doc}); syncActive(); if (dt) visits = upsertById(visits, {id:dt+"_"+id, client:id, date:dt});
       renderAll(); closeSheet(); toast("נוסף: "+name);
     } catch(err){ toast("ההוספה נכשלה. נסה שוב."); t.disabled=false; }
     return;
@@ -1580,7 +1582,7 @@ $("sheet").addEventListener("click", async e=>{
       let left = toDebt; for (const ov of owedBefore){ if (left<=0) break; left -= await settleDebt(ov, left, dt, pay||null); }
       if (!c.lastCut || dt >= c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut = dt; }
       if (c.archived && c.id!==CASUAL_ID){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived = false; }
-      visits = visits.concat([{id:vid, ...doc}]);
+      visits = upsertById(visits, {id:vid, ...doc});
       renderAll(); reopenCard(c.id); toast("נרשם: "+c.name+(unpaidNow?" · חוב "+money(doc.owed):paid!=null?" · "+money(paid):"")+(toDebt>0?" · נסגר חוב "+money(toDebt):""));
     } catch(err){ toast("הרישום נכשל. נסה שוב."); t.disabled=false; }
     return;
@@ -1601,7 +1603,7 @@ $("sheet").addEventListener("click", async e=>{
     t.disabled = true;
     try {
       await DB.collection("clients").doc(c.id).update(patch);
-      if (dateChanged){ const svc = svcById(S.defaultServiceId), pr = priceFor({...c, ...patch}, svc, dt), vid = visitId(dt, c.id); const vd = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null}; await DB.collection("visits").doc(vid).set(vd); visits = visits.concat([{id:vid, ...vd}]); }
+      if (dateChanged){ const svc = svcById(S.defaultServiceId), pr = priceFor({...c, ...patch}, svc, dt), vid = visitId(dt, c.id); const vd = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null}; await DB.collection("visits").doc(vid).set(vd); visits = upsertById(visits, {id:vid, ...vd}); }
       Object.assign(c, patch); renderAll(); reopenCard(c.id); toast("נשמר: "+name);
     } catch(err){ toast("השמירה נכשלה. נסה שוב."); t.disabled=false; }
     return;
@@ -1713,7 +1715,7 @@ function renderTrial(){
     <p class="note" style="margin-top:8px">לקוחות אבודים: נשלחו ${lost.length} הודעות, ${lostBack} חזרו תוך 30 יום.</p>`;
 }
 function renderStats(){
-  renderTrial();
+  /* renderTrial(): reminder experiment removed for launch */
   const cur = iso(T).slice(0,7);
   if (!statMonth) statMonth = cur;
   $("mLabel").textContent = mLabel(statMonth);
@@ -2183,7 +2185,7 @@ $("sheet").addEventListener("click", async e=>{
       await DB.collection("visits").doc(vid).set(doc);
       if (!c.lastCut || dt>=c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut=dt; }
       if (c.archived){ await DB.collection("clients").doc(c.id).update({archived:false}); c.archived=false; }
-      visits = visits.concat([{id:vid, ...doc}]);
+      visits = upsertById(visits, {id:vid, ...doc});
       renderAll(); closeSheet(); toast("נרשם: "+c.name+(pr!=null?" · "+money(pr):""));
     }catch(err){ toast("הרישום נכשל. נסה שוב."); b.disabled=false; }
   }
@@ -2304,7 +2306,7 @@ async function pullSignups(){
       } else {
         const id = "j" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
         const doc = { name: r.full_name, phone: r.phone, weeks: r.weeks || S.defaultWeeks || 3, soldier:false, notes:"נרשם בדף ההרשמה (NFC)", consent };
-        await DB.collection("clients").doc(id).set(doc); ALL.push({id, ...doc}); added++;
+        await DB.collection("clients").doc(id).set(doc); ALL = upsertById(ALL, {id, ...doc}); added++;
       }
       await sb.from("signups").update({ handled:true }).eq("id", r.id);
       r.handled = true;
@@ -2761,7 +2763,7 @@ async function impSave(){
           const doc = {name:r.name, weeks:S.defaultWeeks||3, lastCut:r.noshow||r.cancel ? null : r.date||null};
           if (r.phone && r.phone.length>=9) doc.phone = r.phone.startsWith("0") ? "972"+r.phone.slice(1) : r.phone;
           await DB.collection("clients").doc(cid).set(doc); newCards[key]=cid; made++;
-          ALL.push({id:cid, ...doc});
+          ALL = upsertById(ALL, {id:cid, ...doc});
         }
       }
       if (!r.date) continue;
@@ -3591,7 +3593,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "usual-v25";
+const APP_VERSION = "usual-v26";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
