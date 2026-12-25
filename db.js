@@ -7,7 +7,7 @@
   // a password-reset email opens the app with "type=recovery" in the address: remember it before the client reads it
   let RECOVERY = /type=recovery/.test(location.hash + location.search);
   let LINK_EXPIRED = /otp_expired|access_denied/.test(location.hash + location.search);
-  const sb = ready ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+  const sb = ready ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, ...(CFG.storageKey ? { storageKey: CFG.storageKey } : {}) } }) : null;
 
   if (sb) sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") RECOVERY = true; });
   const cache = new Map();      // collection -> Map(id -> data)

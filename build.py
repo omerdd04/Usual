@@ -9,8 +9,11 @@ login, the Supabase data layer (db.js), a first-run backup restore, and offline 
 """
 import sys, re, pathlib
 
-SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "../usual/usual_app.html")
-OUT = pathlib.Path(__file__).with_name("index.html")
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+STAGING = "--staging" in sys.argv   # build the test copy into staging/ (fake barbers, separate login) instead of the real app
+SRC = pathlib.Path(ARGS[0] if ARGS else "../usual/usual_app.html")
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE/("staging/index.html" if STAGING else "index.html")
 s = SRC.read_text(encoding="utf-8")
 
 def swap(old, new, count=1):
@@ -93,7 +96,7 @@ document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState
 window.addEventListener("load", ()=>setTimeout(checkUpdate, 1500));
 '''
 import re as _re
-_ver = _re.search(r'VERSION = "([^"]+)"', (pathlib.Path(__file__).resolve().parent/"sw.js").read_text()).group(1)
+_ver = _re.search(r'VERSION = "([^"]+)"', (HERE/("staging/sw.js" if STAGING else "sw.js")).read_text()).group(1)
 RESTORE = RESTORE.replace('__APP_VERSION__', _ver)
 j = s.rindex('</script>')
 s = s[:j] + RESTORE + s[j:]
@@ -157,5 +160,33 @@ LOGIN = '''
 k = s.index('<script>\nconst DAY')  if '<script>\nconst DAY' in s else s.index('<script>')
 s = s[:k] + LOGIN + s[k:]
 
+if STAGING:
+    # same app, one folder down: shared files come from the parent folder, the login is kept apart from the real app
+    s = s.replace('<script src="vendor/supabase.js"></script>', '<script src="../vendor/supabase.js"></script>')
+    s = s.replace('<script src="db.js"></script>', '<script src="../db.js"></script>')
+    HEAD = HEAD.replace('<title>Usual</title>', '<title>Usual בדיקות</title>').replace('href="icons/', 'href="../icons/').replace('content="Usual">', 'content="Usual בדיקות">')
+    BANNER = """<div id="stg-banner" style="position:fixed;top:0;left:0;right:0;z-index:20000;background:#E8590C;color:#fff;font:700 12px/1.2 system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 3px) 8px 3px;pointer-events:none">סביבת בדיקות · ספרים מזויפים · <span id="stg-who"></span></div>
+<script>try{const a=JSON.parse(localStorage.getItem("usual-staging-auth")||"null");document.getElementById("stg-who").textContent=a&&a.user&&a.user.email?a.user.email:"לא מחובר";}catch(e){}</script>
+"""
+    s = BANNER + s
+    STG = r'''
+// staging only: never let the real account work here, and offer fake data on an empty account
+setTimeout(()=>{ try{ if (ALL.length>150) openSheet(`<div class="sh-head"><div style="flex:1"><h3>זה נראה כמו החשבון האמיתי</h3><div class="meta">בסביבת הבדיקות עובדים רק עם חשבון בדיקה. התנתק והיכנס עם אימייל הבדיקה.</div></div></div><button type="button" class="btn" id="signOut">התנתק</button>`); }catch(e){} }, 6000);
+document.addEventListener("click", async e=>{
+  if (e.target.id!=="stg-load") return;
+  const say = t => { const el = $("rs-status"); if (el) el.textContent = t; };
+  try{
+    const data = await (await fetch("test-data.json", {cache:"no-store"})).json();
+    const cols = ["clients","visits","absences","messages"].filter(c=>Array.isArray(data[c]));
+    const total = cols.reduce((a,c)=>a+data[c].length,0); let base = 0;
+    for (const c of cols){ await DB.bulk(c, data[c], n=>say(`מכניס נתוני בדיקה… ${base+n} מתוך ${total}`)); base += data[c].length; }
+    for (const st of (data.settings||[])){ const {id,...d} = st; await DB.collection("settings").doc(id).set(d); }
+    closeSheet(); toast(`נכנסו ${total} רשומות בדיקה`); setTimeout(()=>location.reload(), 900);
+  }catch(err){ say("טעינת נתוני הבדיקה נכשלה."); }
+});
+'''
+    s = s.replace('<label class="imp-drop"><input id="rs-file"', '<button type="button" class="btn" id="stg-load" style="margin-bottom:10px">טען נתוני בדיקה (60 לקוחות מזויפים)</button>\n    <label class="imp-drop"><input id="rs-file"', 1)
+    j2 = s.rindex('</script>'); s = s[:j2] + STG + s[j2:]
+    s = s.replace('<script src="config.js"></script>', '<script src="config.js"></script>')
 OUT.write_text(HEAD + s + '\n</body>\n</html>\n', encoding="utf-8")
 print("wrote", OUT, len(HEAD + s), "chars")
