@@ -1280,16 +1280,50 @@ function renderClients(){
     const ld = lateBy(c), since = c.lastCut ? Math.floor((T-parse(c.lastCut))/DAY) : null;
     const life = visits.reduce((a,v)=>v.client===c.id ? a+visitPaid(v) : a, 0) + sales.reduce((a,x)=>x.client===c.id?a+(Number(x.price)||0):a,0);
     const badge = c.archived ? '<span class="cb mute">ישן</span>' : ld>=1 ? `<span class="cb w">באיחור ${ld}</span>` : nd && (nd-T)/DAY<7 ? `<span class="cb s">${DFULL[new Date(nd).getUTCDay()]}</span>` : c.lastCut ? '<span class="cb o">בזמן</span>' : '<span class="cb mute">חדש</span>';
-    return `<div class="crow" data-open="${esc(c.id)}" tabindex="0" role="button">${avatar(c)}
+    return `<div class="crow-w" data-cid="${esc(c.id)}"><div class="crow-a" aria-hidden="true"><span class="ca-cut"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3L20 17M8.2 15.7L20 7"/></svg>הסתפר היום</span><span class="ca-wa">וואטסאפ<svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/></svg></span></div><div class="crow" data-open="${esc(c.id)}" tabindex="0" role="button">${avatar(c)}
       <span class="cn">${esc(c.name)}${loyalBadge(c)}${c.soldier?' <span class="pill p-due">חייל</span>':""}${absBadges(c.id)}${debtPill(c.id)}</span>
       <span class="cs">${wk(c)}${since!=null?" · היה לפני "+(since===0?"היום":since===1?"יום":since+" ימים").replace("לפני היום","היום"):" · אין תספורת"}${c.phone?"":" · בלי טלפון"}</span>
       <span class="cv"><b class="fig">${money0(life)}</b>${badge}</span>
       <span class="cols">${c.lastCut?fmt(parse(c.lastCut)):"—"}</span><span class="cols">${wk(c)}</span><span class="cols">${nd?fmt(nd):"—"}</span><span class="cols ph">${c.phone?esc(c.phone):'<span class="pill p-miss">חסר</span>'}</span>
-      <span class="cx">${star}</span></div>`;
+      <span class="cx">${star}</span></div></div>`;
   }).join("") : `<div class="empty">${clientView==="old" ? "אין לקוחות ישנים. מעבירים לקוח לכאן מהכרטיס שלו או מרשימת האבודים." : clients.length ? "אין לקוחות שמתאימים לסינון." : "אין לקוחות עדיין. לחץ על הכפתור + כדי להוסיף."}</div>`;
 }
 $("clientSeg").addEventListener("click", e=>{ const b=e.target.closest("[data-cv]"); if(!b || b.dataset.cv===clientView) return; clientView=b.dataset.cv; clistFade = true; renderClients(); });
-$("clist").addEventListener("click", e=>{ const r=e.target.closest("[data-open]"); if (r) openEdit(r.dataset.open); });
+$("clist").addEventListener("click", e=>{ if (rowSwiped){ rowSwiped=false; e.stopPropagation(); return; } const r=e.target.closest("[data-open]"); if (r) openEdit(r.dataset.open); });
+let rowSwiped=false;
+async function quickCutToday(c){
+  const dt = todayISO(), svc = svcById(S.defaultServiceId), pr = priceFor(c, svc, dt), prevLast = c.lastCut||null;
+  const doc = {client:c.id, date:dt, serviceId:svc.id, serviceName:svc.name, price:pr!=null?pr:null, paid:pr!=null?pr:null};
+  const vid = visitId(dt, c.id);
+  await DB.collection("visits").doc(vid).set(doc); visits = upsertById(visits, {id:vid, ...doc});
+  if (!c.lastCut || dt>=c.lastCut){ await DB.collection("clients").doc(c.id).update({lastCut:dt}); c.lastCut=dt; }
+  renderAll();
+  toastUndo(`נרשם: ${c.name} הסתפר היום`, async ()=>{
+    await DB.collection("visits").doc(vid).delete(); visits = visits.filter(v=>v.id!==vid);
+    await DB.collection("clients").doc(c.id).update({lastCut:prevLast}); c.lastCut=prevLast; renderAll(); toast("בוטל");
+  });
+}
+function toastUndo(text, fn){
+  let t=$("undoToast"); if(!t){ t=document.createElement("div"); t.id="undoToast"; t.className="undo-toast"; t.setAttribute("role","status"); t.innerHTML='<i></i><span></span><button type="button">בטל</button>'; document.body.appendChild(t); }
+  t.querySelector("span").textContent=text; t.classList.add("on");
+  const b=t.querySelector("button"); b.onclick=async()=>{ t.classList.remove("on"); try{ await fn(); }catch(e){ toast("הביטול נכשל"); } };
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),4500);
+}
+(function(){ const L=$("clist"); let w=null,row=null,x0=0,y0=0,t0=0,dx=0,mode=null;
+  L.addEventListener("pointerdown", e=>{ if(e.button>0||!e.isPrimary) return; row=e.target.closest(".crow"); if(!row) return; w=row.parentElement; x0=e.clientX; y0=e.clientY; t0=performance.now(); dx=0; mode=null; });
+  L.addEventListener("pointermove", e=>{ if(!row) return; const mx=e.clientX-x0, my=e.clientY-y0;
+    if(!mode && Math.abs(mx)>10 && Math.abs(mx)>Math.abs(my)*1.3){ mode="swipe"; row.classList.add("drag"); try{row.setPointerCapture(e.pointerId)}catch(_){} }
+    if(!mode && Math.abs(my)>10){ row=null; return; }
+    if(mode==="swipe"){ dx=Math.max(-150,Math.min(150,mx)); row.style.transform=`translateX(${dx}px)`; w.classList.toggle("r",dx>0); w.classList.toggle("l",dx<0);
+      const arm=Math.abs(dx)>90; if(arm!==w.classList.contains("arm")){ w.classList.toggle("arm",arm); if(arm) hbuzz(10); } } });
+  const up=ok=>{ if(!row) return; const r=row, ww=w; row=null; r.classList.remove("drag");
+    if(mode==="swipe"){ rowSwiped=true; setTimeout(()=>{ rowSwiped=false; },400); const v=dx/Math.max(1,performance.now()-t0), c=ALL.find(x=>x.id===ww.dataset.cid);
+      r.style.transform=""; setTimeout(()=>ww.classList.remove("r","l","arm"),300);
+      if(c && ok && (dx>90||(dx>48&&v>.6))){ hbuzz(15); if(!c.phone){ toast("אין טלפון ל"+c.name); } else if(noMsg(c)){ toast(c.name+" ביקש בלי הודעות"); } else window.open(`https://wa.me/${c.phone}?text=${encodeURIComponent(S.remindMsg||REMIND_DEFAULT)}`,"_blank","noopener"); }
+      else if(c && ok && (dx<-90||(dx<-48&&v<-.6))){ hbuzz([12,30,12]); setTimeout(()=>quickCutToday(c).catch(()=>toast("לא נשמר. נסה שוב.")),250); } }
+    mode=null; };
+  L.addEventListener("pointerup", ()=>up(true)); L.addEventListener("pointercancel", ()=>up(false));
+})();
 $("clist").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ const r=e.target.closest("[data-open]"); if (r){ e.preventDefault(); openEdit(r.dataset.open); } } });
 
 // ---------- SHEET
@@ -1980,7 +2014,9 @@ let uView = "w0";
 const ini = n => (n||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("");
 function sinceTxt(c){ if(!c.lastCut) return ""; const d=Math.floor((T-parse(c.lastCut))/DAY); if(d<14) return d+" ימים"; const w=Math.floor(d/7), r=d%7; return (w+" שבועות")+(r?" ו-"+r+(r===1?" יום":" ימים"):""); }
 function uRow(c, pill, sub){ return `<button type="button" class="u-row" data-q="${esc(c.id)}"><span class="u-av">${esc(ini(c.name))}</span><span class="u-nm"><b>${esc(c.name)}</b><small>${sub!=null?sub:wk(c)+(c.lastCut?" · אחרונה "+fmt(parse(c.lastCut)):"")}</small></span>${pill||""}</button>`; }
-function renderU(){
+const __renderU = function(){ };
+function renderU(){ __renderUImpl(); if (typeof nhSlideLabel==="function") nhSlideLabel(); }
+function __renderUImpl(){
   const lateL = clients.filter(c=>lateBy(c)>=1 && !lateChecked(c)).sort((a,b)=>lateBy(b)-lateBy(a));
   const dueAll = clients.filter(dueByRhythm), expAll = dueAll.filter(inExperiment);
   const hold = new Set(expAll.filter(isHold).map(c=>c.id));
@@ -2103,17 +2139,60 @@ function renderMoney(){
   const late = clients.filter(c=>lateBy(c)>=1 && !c.archived && !isLost(c) && !lateChecked(c));
   const lastPay = id => { const vs = visits.filter(v=>v.client===id && visitPaid(v)>0).sort((a,b)=>b.date.localeCompare(a.date)); return vs.length ? visitPaid(vs[0])-(Number(vs[0].tip)||0) : 0; };
   const waiting = late.reduce((a,c)=>{ const p = priceFor(c, null, iso(T)); return a + (p!=null ? Number(p) : (lastPay(c.id)||avg||0)); },0);
-  const up = delta!=null && delta>=0;
+  // returned after a reminder this month: got a Saturday reminder and had a haircut within 21 days after it
+  const retSet = new Map();
+  messages.forEach(m=>{ const p = String(m.id).match(/^r_(\d{4}-\d{2}-\d{2})_(.+)$/); if(!p || m.group==="hold") return;
+    const sat = p[1], cid = p[2], lim = iso(new Date(parse(sat)+21*DAY));
+    visits.forEach(v=>{ if (v.client===cid && v.date>sat && v.date<=lim && inMonth(v.date,mk) && !retSet.has(v.id)) retSet.set(v.id, v); }); });
+  const retClients = new Set([...retSet.values()].map(v=>v.client)).size, retMoney = [...retSet.values()].reduce((a,v)=>a+visitPaid(v),0);
+  const debtL = debtList(), debtT = debtL.reduce((a,x)=>a+x.sum,0);
+  const showUp = delta!=null && delta>0.5;
+  const firstToday = (()=>{ try{ const k="usual-countup", t=iso(T); if (localStorage.getItem(k)===t) return false; localStorage.setItem(k,t); return true; }catch(e){ return false; } })();
+  const hr = new Date().getHours(), hi = hr<5?"לילה טוב":hr<12?"בוקר טוב":hr<17?"צהריים טובים":hr<21?"ערב טוב":"לילה טוב";
   box.innerHTML = `
-    <div class="um-l">הכנסות ב${MONTHS[Number(mk.slice(5,7))-1]}</div>
-    <div class="um-big fig">${money0(rev)}</div>
-    <div class="um-d">${delta==null ? `<span class="um-dm">אין נתונים מ${MONTHS[Number(pk.slice(5,7))-1]} להשוואה</span>` : `<span class="um-pill ${up?"up":"down"} fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up?"M7 17 17 7M9 7h8v8":"M7 7l10 10M17 9v8H9"}"/></svg>${Math.abs(delta).toFixed(1)}%</span><span class="um-dm">מול ${MONTHS[Number(pk.slice(5,7))-1]}, עד אותו תאריך (${money0(prev)})</span>`}</div>
-    <svg class="um-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="umg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBEA" stop-opacity=".45"/><stop offset="1" stop-color="#8CCBEA" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#umg)"/><path d="${line}" fill="none" stroke="#5FAED6" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:""}</svg>
-    <div class="um-k"><div><b class="fig">${cuts}</b><span>ביקורים</span></div><div><b class="fig">${money0(avg)}</b><span>ממוצע לביקור</span></div><div><b class="fig">${tot?Math.round(onT/tot*100)+"%":"—"}</b><span>חזרו בזמן</span></div></div>
-    ${(()=>{ const L = debtList(); if (!L.length) return ""; const t = L.reduce((a,x)=>a+x.sum,0); return `<button type="button" class="um-debt" id="umDebt"><span><em>חובות פתוחים</em><b class="fig">${money0(t)}</b><i>${L.length===1 ? (L[0].c?esc(L[0].c.name):"לקוח אחד") : L.length+" לקוחות"} · מהוותיק: ${fmt(parse(L[0].vs[0].date))}</i></span><span class="um-go">לרשימה</span></button>`; })()}
-    ${late.length ? `<div class="um-wait"><div><span>כסף שמחכה בלקוחות שמאחרים</span><b class="fig">${money0(waiting)}</b> <em>${late.length} לקוחות</em></div><button type="button" class="um-go" id="umGo">החזר אותם</button></div>` : ""}`;
+    <div class="nh-hi">${hi}${S.ownerName?", "+esc(S.ownerName):""}</div>
+    <div class="nh-hero">
+      <svg class="nh-u" viewBox="0 0 110 100" aria-hidden="true"><path d="M14 6v42a41 41 0 0 0 82 0V6" fill="none" stroke="#8CCBEA" stroke-opacity=".16" stroke-width="10" stroke-linecap="round"/></svg>
+      <div class="nh-in">
+        <div class="nh-l">הכנסות ב${MONTHS[Number(mk.slice(5,7))-1]}${showUp?` <em dir="ltr">+${Math.round(delta)}%</em>`:""}</div>
+        <div class="nh-big fig" dir="ltr"><span class="nh-cur">₪</span><span id="nhRev" data-to="${Math.round(rev)}">${firstToday?"0":Math.round(rev).toLocaleString("en-US")}</span></div>
+        ${retClients?`<div class="nh-ret"><b class="fig">${money0(retMoney)}</b> מ-${retClients} לקוחות שהסתפרו<br>תוך 3 שבועות מתזכורת</div>`:`<div class="nh-ret">${cuts} תספורות החודש</div>`}
+      </div>
+    </div>
+    <div class="nh-stats">
+      <button type="button" class="nh-stat" id="umGo"><span>${late.length?`אם ${late.length} באיחור יחזרו`:"אין לקוחות באיחור"}</span><b class="fig">${late.length?money0(waiting):"✓"}</b></button>
+      <button type="button" class="nh-stat${debtT?" debt":""}" ${debtT?'id="umDebt"':'disabled'}><span>חוב פתוח</span><b class="fig">${debtT?money0(debtT):"אין"}</b></button>
+    </div>
+    <div class="nh-slide${Date.now()<nhSentUntil?" sent":""}" id="nhSlide"><div class="nh-fill" id="nhFill"></div>
+      <div class="nh-txt" id="nhTxt"><b id="nhCount">תזכורות השבוע</b><span>החלק להעתקת ההודעות</span></div>
+      <div class="nh-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>ההודעות הועתקו. הדבק בקיצור</span></div>
+      <button type="button" class="nh-knob" id="nhKnob" aria-label="העתק את הודעות התזכורת של השבוע"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>`;
+  if (firstToday) nhCount();
+  nhSlideLabel();
 }
-document.addEventListener("click", e=>{ if (e.target.id==="umGo"){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
+document.addEventListener("click", e=>{ if (e.target.closest("#umGo")){ uView="late"; renderU(); $("uSeg").scrollIntoView({behavior:"smooth", block:"start"}); } });
+// ---------- new home (28.12): count-up, slide to copy this week's reminders
+const hbuzz = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(e){} };
+var nhSentUntil = 0;
+const nhReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function nhCount(){ const el=$("nhRev"); if(!el) return; const end=Number(el.dataset.to)||0; if (nhReduce()){ el.textContent=end.toLocaleString("en-US"); return; }
+  const t0=performance.now(), D=1100; const f=t=>{ if(!el.isConnected) return; const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=Math.round(end*e).toLocaleString("en-US"); if(p<1) requestAnimationFrame(f); else hbuzz(12); }; requestAnimationFrame(f); }
+function nhSlideLabel(){ const n = Number(($("uRemind")||{}).textContent)||0, b=$("nhCount"); if(!b) return;
+  b.textContent = n ? `${n} לקוחות מקבלים תזכורת השבוע` : "אין תזכורות השבוע"; $("nhSlide").classList.toggle("off", !n); }
+(function(){ let x0=null,max=0,dx=0,sent=false,rt,moved=false;
+  const els=()=>({s:$("nhSlide"),k:$("nhKnob"),f:$("nhFill"),t:$("nhTxt")});
+  const set=v=>{ const {k,f,t}=els(); if(!k) return; k.style.transform=`translateX(${-v}px)`; f.style.width=(48+v)+"px"; t.style.opacity=max?Math.max(0,1-v/max*1.5):1; };
+  const reset=()=>{ sent=false; nhSentUntil=0; const {s,t}=els(); if(!s) return; s.classList.remove("sent"); set(0); t.style.opacity=""; };
+  const fire=()=>{ const {s}=els(); sent=true; max=s.clientWidth-66; set(max); s.classList.add("sent"); nhSentUntil=Date.now()+3200; hbuzz([15,40,25]); $("copyBtn").click(); clearTimeout(rt); rt=setTimeout(reset,3200); };
+  document.addEventListener("pointerdown", e=>{ const k=e.target.closest("#nhKnob"); if(!k||sent||!e.isPrimary||e.button>0||$("nhSlide").classList.contains("off")) return; x0=e.clientX; max=$("nhSlide").clientWidth-66; dx=0; $("nhSlide").classList.add("drag"); try{k.setPointerCapture(e.pointerId)}catch(_){} });
+  document.addEventListener("pointermove", e=>{ if(x0===null) return; dx=Math.max(0,Math.min(max,x0-e.clientX)); set(dx); });
+  const end=ok=>{ if(x0===null) return; x0=null; const {s,t}=els(); s&&s.classList.remove("drag"); moved=dx>6; if(ok&&dx>max*.8) fire(); else { set(0); if(t) t.style.opacity=""; } dx=0; };
+  document.addEventListener("pointerup", ()=>end(true)); document.addEventListener("pointercancel", ()=>end(false));
+  document.addEventListener("click", e=>{ const k=e.target.closest("#nhKnob"); if(!k||sent) return; if($("nhSlide").classList.contains("off")) return;
+    if (e.detail===0){ fire(); return; } if (moved){ moved=false; return; }
+    if (!nhReduce()) k.animate([{transform:"translateX(0)"},{transform:"translateX(-40px)"},{transform:"translateX(0)"}],{duration:500,easing:"ease-out"}); });
+})();
 // ---------- one-time fix (13.12.2026): every regular cut until 5.12.2026 was 33, not 35
 async function migrCut33(){
   if (!DB) return;
@@ -3596,7 +3675,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "staging-1";
+const APP_VERSION = "staging-2";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
@@ -3843,6 +3922,62 @@ input[type=date]{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 .debt-box{border:1px solid color-mix(in srgb,var(--coral-ink) 30%,transparent);background:var(--coral-soft)}
 .debt-box h4{color:var(--coral-ink)}
 .imp-row.dup{background:color-mix(in srgb,var(--coral-soft) 60%,transparent);border-radius:12px;padding-inline:8px}
+
+/* ===== 28.12 redesign: cool black, white and ice blue. No brown. ===== */
+html:root[data-ui="day"]{--bg:#F8FAFC; --ink:#0B1220; --muted:#5B6678; --line:#EAEEF3;
+  --glass:#FFFFFF; --glass-strong:#FFFFFF; --glass-edge:#EAEEF3; --ind-bg:#0B1220;
+  --shadow:0 1px 2px rgba(11,18,32,.06); --a1:#0B1220; --a2:#0B1220; --on-acc:#FFFFFF; --acc-soft:#E3F1FA; --acc-ink:#0B3A57;
+  --coral:#C2410C; --coral-soft:#FDEDE6; --coral-ink:#C2410C; --ok:#0F7B52; --ok-soft:#E3F4EC;
+  --metal:#FFFFFF; --metal-edge:#EAEEF3; --metal-ink:#0B1220; --metal-sub:#5B6678;
+  --nav-bg:rgba(255,255,255,.92); --nav-ink:#64748B; --chip:#EEF2F6; --soft:rgba(11,18,32,.05); --hl:#0B1220; --hl-edge:#0B1220}
+html:root[data-ui="night"]{--bg:#0D1320; --ink:#EAF0F8; --muted:#8D9AAF; --line:#212B3C;
+  --glass:#141C2B; --glass-strong:#182133; --glass-edge:#212B3C; --ind-bg:#8CCBEA;
+  --shadow:0 10px 28px rgba(0,0,0,.35); --a1:#8CCBEA; --a2:#8CCBEA; --on-acc:#0D1320; --acc-soft:rgba(140,203,234,.14); --acc-ink:#A9D9F1;
+  --coral:#FF9D7A; --coral-soft:rgba(255,157,122,.14); --coral-ink:#FFA184; --ok:#63D6A4; --ok-soft:rgba(99,214,164,.13);
+  --metal:#141C2B; --metal-edge:#212B3C; --metal-ink:#EAF0F8; --metal-sub:#8D9AAF;
+  --nav-bg:rgba(20,28,43,.92); --nav-ink:#8D9AAF; --chip:#1A2335; --soft:rgba(255,255,255,.06); --hl:#8CCBEA; --hl-edge:#8CCBEA}
+#hero{display:none!important}
+.u-money{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.nh-hi{font-size:1.75rem;font-weight:800;line-height:1.1;margin:6px 0 0}
+.nh-hero{position:relative;height:270px;display:grid;place-items:center;text-align:center}
+.nh-u{position:absolute;inset:0;margin:auto;width:310px;height:280px;max-width:100%}
+.nh-in{position:relative}
+.nh-l{font-size:.88rem;font-weight:700;color:var(--muted)}.nh-l em{font-style:normal;color:var(--ok);font-weight:800}
+.nh-big{font-size:clamp(3.4rem,17vw,4.5rem);font-weight:700;line-height:1;margin-top:6px;color:var(--ink)}
+.nh-cur{font-size:.5em;font-weight:600;opacity:.45;vertical-align:.45em;margin-right:4px}
+.nh-ret{margin-top:14px;font-size:.95rem;font-weight:600;color:var(--acc-ink)}.nh-ret b{font-size:1.35rem;color:var(--ink);margin-inline-end:4px}
+.nh-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nh-stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:11px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);text-align:start;font:inherit;cursor:pointer}
+.nh-stat span{font-size:.82rem;font-weight:600;color:var(--muted)}.nh-stat b{font-size:1.25rem}
+.nh-stat.debt b{color:var(--coral-ink)}.nh-stat[disabled]{cursor:default}.nh-stat[disabled] b{color:var(--muted);font-family:inherit;font-size:1.05rem}
+.nh-slide{margin:22px 0 8px;height:66px;border-radius:999px;background:#0B1220;color:#fff;position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(11,18,32,.16);touch-action:none}
+html[data-ui="night"] .nh-slide{background:#1A2335}
+.nh-slide.off{opacity:.55}
+.nh-txt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 74px 0 22px;text-align:start}
+.nh-txt b{font-size:1rem;font-weight:700}.nh-txt span{font-size:.8rem;opacity:.65;font-weight:600}
+.nh-fill{position:absolute;top:9px;bottom:9px;right:9px;width:48px;border-radius:999px;background:rgba(140,203,234,.22);transition:width .35s cubic-bezier(.2,.9,.3,1.1)}
+.nh-knob{position:absolute;top:9px;right:9px;width:48px;height:48px;border-radius:50%;background:#8CCBEA;color:#0B1220;display:grid;place-items:center;cursor:grab;z-index:2;border:0;padding:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.1);touch-action:none}
+.nh-knob svg,.nh-done svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nh-slide.drag .nh-knob,.nh-slide.drag .nh-fill{transition:none}
+.nh-done{position:absolute;inset:9px;border-radius:999px;background:#8CCBEA;color:#0B1220;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:800;opacity:0;transform:scale(.96);transition:.3s;pointer-events:none;z-index:3}
+.nh-slide.sent .nh-done{opacity:1;transform:none}
+.crow-w{position:relative;overflow:hidden}
+.crow-w .crow{position:relative;background:var(--glass);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.crow-w .crow.drag{transition:none}
+.crow-a{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-weight:700;font-size:.88rem;opacity:0}
+.crow-a span{display:flex;align-items:center;gap:8px;opacity:.45;transition:opacity .15s,transform .15s}
+.crow-a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.crow-w.r .crow-a,.crow-w.l .crow-a{opacity:1}
+.crow-w.r .crow-a{background:var(--acc-soft);color:var(--acc-ink)}.crow-w.l .crow-a{background:#0B1220;color:#fff}
+.crow-w.r .ca-cut,.crow-w.l .ca-wa{visibility:hidden}
+.crow-w.arm .crow-a span{opacity:1;transform:scale(1.12)}
+.cb.w{background:var(--acc-soft);color:var(--acc-ink)}
+.cb.o{background:transparent;color:var(--muted);padding-inline:0}
+.undo-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,16px);display:flex;align-items:center;gap:12px;background:rgba(11,18,32,.94);color:#fff;font-weight:600;font-size:14px;padding:6px 6px 6px 18px;min-height:46px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:9999;white-space:nowrap}
+.undo-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo-toast i{width:6px;height:6px;border-radius:50%;background:#8CCBEA}
+.undo-toast button{border:0;background:rgba(255,255,255,.14);color:#fff;font:700 13.5px inherit;min-height:36px;padding:0 14px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.nh-knob,.nh-fill,.nh-done,.crow-w .crow{transition:none}}
 </style>
 
 
