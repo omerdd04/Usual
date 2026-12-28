@@ -2583,8 +2583,8 @@ function noteYear(d, m){ const t = new Date(T), y = t.getUTCFullYear(); const c 
 const NOTE_RX = {
   noshow: /(?:^|\s)(?:לא\s+הגיע[ה]?|לא\s+בא[ה]?|הבריז[ה]?|הבריח[ה]?|לא\s+הופיע[ה]?)(?=[\s.,!]|$)/,
   late: /(?:^|\s)(?:איחר[ה]?|הגיע[ה]?\s+באיחור|באיחור)(?:\s+של)?\s*(?:ב[-־]?\s*)?(\d{1,3})?\s*(?:דק(?:ות|ה|'|׳)?)?(?=[\s.,!]|$)/,
-  unpaid: /(?:^|\s)(?:לא\s+שילמ?[ה]?|לא\s+שולם|ישלם|תשלם|בהקפה|חייב[ת]?(?:\s+לי)?|(?:ב)?פעם\s+ה?באה(?:\s+(?:כפול|ישלם|תשלם|משלם|משלמת))?)(?=[\s.,!]|$)/g,
-  debtPay: /(?:^|\s)(?:שילמ?[ה]?\s+)?(?:גם\s+)?(?:על|ל|את)?\s*ה?(?:פעם|תספורת|תור)\s+(?:ה?קודמ[ת]?|ה?קודם|ש?עבר[ה]?|הקודמת)|(?:^|\s)(?:החזיר[ה]?|סגר[ה]?|כיס[הת]|שילמ?[ה]?)\s+(?:את\s+)?ה?חוב|(?:^|\s)(?:על|כולל|\+)\s*ה?חוב|(?:^|\s)שילמ?[ה]?\s+כפול|(?:^|\s)כפול(?=[\s.,!]|$)/g
+  unpaid: /(?:^|\s)(?:לא\s+(?:שילם|שילמה)|לא\s+שולם|ישלם|תשלם|בהקפה|חייב[ת]?(?:\s+לי)?|(?:ב)?פעם\s+ה?באה(?:\s+(?:כפול|ישלם|תשלם|משלם|משלמת))?)(?=[\s.,!]|$)/g,
+  debtPay: /(?:^|\s)(?:(?:שילם|שילמה)\s+)?(?:גם\s+)?(?:על|ל|את)?\s*ה?(?:פעם|תספורת|תור)\s+(?:ה?קודמ[ת]?|ה?קודם|ש?עבר[ה]?|הקודמת)|(?:^|\s)(?:החזיר[ה]?|סגר[ה]?|כיס[הת]|(?:שילם|שילמה))\s+(?:את\s+)?ה?חוב|(?:^|\s)(?:על|כולל|\+)\s*ה?חוב|(?:^|\s)(?:שילם|שילמה)\s+כפול|(?:^|\s)כפול(?=[\s.,!]|$)/g
 };
 function parseNoteText(text, fallback){
   const out = []; let date = fallback || null;
@@ -3675,7 +3675,7 @@ function importFileFlow(){
   });
 }
 window.importFileFlow = importFileFlow;
-const APP_VERSION = "staging-2";
+const APP_VERSION = "staging-3";
 if ("serviceWorker" in navigator) window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{}));
 // the home-screen app stays open in the background, so look for a new release whenever it comes back to the screen
 async function checkUpdate(){
